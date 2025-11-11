@@ -10,7 +10,8 @@ const ConstructorCard = ({ constructor, onClick }: { constructor: Constructor, o
     <motion.div
         layoutId={`constructor-card-${constructor.id}`}
         onClick={onClick}
-        className="cursor-pointer bg-card border-border/50 rounded-lg p-6 hover:bg-border/20 transition-colors"
+        className="cursor-pointer bg-card border-l-4 rounded-lg p-6 hover:bg-border/20 transition-colors"
+        style={{ borderLeftColor: constructor.teamColor }}
         whileHover={{ y: -5 }}
     >
         <CardHeader className="p-0 mb-4">
@@ -35,7 +36,7 @@ const ConstructorDetail = ({ constructor, onClose }: { constructor: Constructor,
         <DialogContent className="max-w-2xl">
             <motion.div layoutId={`constructor-card-${constructor.id}`}>
                 <DialogHeader>
-                    <DialogTitle className="text-3xl font-extrabold text-primary">{constructor.name}</DialogTitle>
+                    <DialogTitle className="text-3xl font-extrabold" style={{ color: constructor.teamColor }}>{constructor.name}</DialogTitle>
                     <DialogDescription className="text-base">{constructor.base}</DialogDescription>
                 </DialogHeader>
             </motion.div>
