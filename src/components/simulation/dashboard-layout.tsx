@@ -21,6 +21,7 @@ import TelemetryPanel from "./telemetry-panel";
 import StrategyPanel from "./strategy-panel";
 import DriversView from "./views/drivers-view";
 import ConstructorsView from "./views/constructors-view";
+import LeaderboardView from "./views/leaderboard-view";
 
 const seriesIcons = {
     F1: <Car className="size-5" />,
@@ -69,6 +70,8 @@ const DashboardContent = () => {
                 return <DriversView />;
             case 'constructors':
                 return <ConstructorsView />;
+            case 'leaderboard':
+                return <LeaderboardView />;
             // Add other views here
             default:
                 return <MainDashboard />;
