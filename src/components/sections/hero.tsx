@@ -23,11 +23,17 @@ const MotionShape = () => (
 );
 
 const TelemetryPanel = () => (
-    <div className="relative w-full h-64 bg-gradient-to-b from-border/20 to-transparent rounded-lg p-4 overflow-hidden">
+    <div 
+        className="relative w-full h-64 rounded-lg p-4 overflow-hidden border border-primary/20"
+        style={{
+             background: 'linear-gradient(180deg, rgba(230,0,43,0.08), rgba(0,0,0,0))'
+        }}
+    >
         <div className="absolute inset-0 bg-grid-pattern opacity-10" />
         <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
+        <div className="absolute top-0 left-0 right-0 h-1/2 bg-gradient-to-b from-primary/20 via-primary/10 to-transparent animate-pulse" />
         <div className="relative h-full w-full">
-            <p className="text-xs font-mono text-primary/70">TELEMETRY</p>
+            <p className="text-xs font-mono text-primary animate-pulse">LIVE TELEMETRY</p>
         </div>
         <style jsx>{`
             .bg-grid-pattern {
@@ -57,10 +63,10 @@ export default function Hero() {
         
         <div className="col-span-12 lg:col-span-6 flex flex-col items-center text-center">
           <h1 
-            className="font-extrabold text-foreground tracking-tighter"
+            className="font-black tracking-tighter text-foreground"
             style={{ fontSize: 'clamp(40px, 8vw, 96px)', lineHeight: 1.05 }}
           >
-            Simulate the Unpredictable.
+            <span className="font-extrabold">Simulate</span> the Unpredictable.
           </h1>
           <p className="max-w-xl mt-6 text-base md:text-lg text-foreground/80">
             Experience live event simulations for Formula 1, Formula E, and intelligent traffic systems — powered by Monte Carlo intelligence.
@@ -75,16 +81,16 @@ export default function Hero() {
             <Button 
               variant="outline" 
               size="lg" 
-              className="font-semibold text-base bg-background/20 backdrop-blur-sm transition-transform duration-300 hover:scale-105 hover:bg-accent/80"
+              className="font-semibold text-base bg-transparent border-primary text-foreground backdrop-blur-sm transition-transform duration-300 hover:scale-105 hover:bg-primary/10"
             >
               View Demo
             </Button>
           </div>
-            <div className="mt-12 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground font-mono">
+            <div className="mt-12 flex flex-wrap justify-center items-center gap-x-4 gap-y-2 text-sm text-muted-foreground font-mono">
                 <span>Agents Active: 120</span>
-                <span className="text-border">|</span>
+                <span className="text-primary/50 text-xs">•</span>
                 <span>Avg Update: 180 ms</span>
-                <span className="text-border">|</span>
+                <span className="text-primary/50 text-xs">•</span>
                 <span>Domains: 3</span>
             </div>
         </div>

@@ -8,6 +8,8 @@ html {
 
 body {
   font-family: 'Inter', sans-serif;
+  background-position: 0% 0%;
+  animation: move-background 30s linear infinite;
 }
 
 @layer base {
@@ -75,9 +77,12 @@ body {
   }
   body {
     @apply bg-background text-foreground;
-    background: radial-gradient(ellipse at top left, rgba(230,0,43,0.06), transparent 25%), linear-gradient(180deg,#0B0B0B,#070707 60%);
+    background: radial-gradient(ellipse at top left, rgba(230,0,43,0.06), transparent 25%), 
+                      radial-gradient(at 20% 30%, rgba(230,0,43,0.2), transparent 60%),
+                      linear-gradient(180deg,#0B0B0B,#070707 60%);
     background-image: repeating-linear-gradient(120deg, rgba(0,0,0,0) 0 40px, rgba(0,0,0,0.02) 40px 80px),
                       radial-gradient(ellipse at top left, rgba(230,0,43,0.06), transparent 25%), 
+                      radial-gradient(at 20% 30%, rgba(230,0,43,0.2), transparent 60%),
                       linear-gradient(180deg,#0B0B0B,#070707 60%);
   }
 }
@@ -116,5 +121,14 @@ body {
   }
   100% {
     transform: translateX(-1000px);
+  }
+}
+
+@keyframes move-background {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 200% 0%;
   }
 }

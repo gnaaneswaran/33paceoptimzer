@@ -31,7 +31,7 @@ export default function Header() {
         isScrolled ? 'bg-background/80 backdrop-blur-sm border-b border-border/50' : 'bg-transparent'
       }`}
     >
-      <div className="container mx-auto flex h-20 items-center justify-between px-4 md:px-6">
+      <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
         <Link href="/" className="flex items-center gap-2">
           <Zap className="h-6 w-6 text-primary" />
           <span className="text-xl font-bold text-foreground tracking-tight">
@@ -50,7 +50,7 @@ export default function Header() {
           ))}
         </nav>
         <div className="hidden md:flex items-center gap-2">
-          <Button variant="outline" size="sm" className="font-semibold">
+          <Button variant="outline" size="sm" className="font-semibold border-primary text-foreground bg-transparent hover:bg-primary/10 hover:text-foreground">
             View Demo
           </Button>
           <Button size="sm" className="font-semibold haas-glow haas-glow-hover">Start Simulation</Button>
@@ -84,7 +84,7 @@ export default function Header() {
                   ))}
                 </nav>
                 <div className="mt-16 flex flex-col gap-4 w-4/5">
-                    <Button variant="outline" size="lg" className="font-semibold" onClick={() => setIsSheetOpen(false)}>View Demo</Button>
+                    <Button variant="outline" size="lg" className="font-semibold border-primary text-foreground bg-transparent hover:bg-primary/10 hover:text-foreground" onClick={() => setIsSheetOpen(false)}>View Demo</Button>
                     <Button size="lg" className="font-semibold haas-glow" onClick={() => setIsSheetOpen(false)}>Start Simulation</Button>
                 </div>
               </div>
