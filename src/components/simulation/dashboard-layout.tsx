@@ -36,7 +36,7 @@ const DashboardContent = () => {
     const { selectedSeries } = useSimulation();
     
     return (
-        <div className="flex flex-col flex-1">
+        <div className="flex flex-col flex-1 h-full">
             <div className="p-4 md:p-6 border-b border-border">
                 <div className="flex flex-col md:flex-row items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
@@ -88,7 +88,7 @@ const DashboardContent = () => {
 export default function DashboardLayout() {
   return (
     <SidebarProvider>
-        <div className="flex min-h-[calc(100vh-theme(spacing.16))]">
+        <div className="flex">
             <Sidebar>
                 <SidebarItems />
             </Sidebar>
