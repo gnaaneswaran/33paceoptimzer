@@ -9,6 +9,7 @@ export const BarcelonaCatalunyaCircuit = () => (
         height="100%"
         preserveAspectRatio="xMidYMid meet"
     >
+      <g transform="translate(0, -30)">
         <g strokeMiterlimit="10">
             <path
                 id="centerline"
@@ -35,5 +36,6 @@ export const BarcelonaCatalunyaCircuit = () => (
                 <mpath href="#centerline" />
             </animateMotion>
         </circle>
+      </g>
     </svg>
 );
