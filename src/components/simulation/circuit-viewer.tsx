@@ -19,7 +19,7 @@ export default function CircuitViewer() {
     const CircuitComponent = selectedCircuit.component;
 
     return (
-        <Card className="h-[400px] lg:h-full bg-card border-border/50">
+        <Card className="h-[380px] lg:h-full bg-card border-border/50 flex flex-col">
             <CardHeader>
                 <CardTitle className="text-lg flex justify-between items-center">
                     <AnimatePresence mode="wait">
@@ -37,7 +37,7 @@ export default function CircuitViewer() {
                         <span className="text-xs font-mono text-muted-foreground">{selectedSeries}</span>
                         {currentView === 'simulate' && (
                             <Select onValueChange={handleCircuitChange} defaultValue={selectedCircuit.id}>
-                                <SelectTrigger className="w-[200px] text-xs h-8">
+                                <SelectTrigger className="w-[200px] text-xs h-8 bg-zinc-900 border-primary/20 hover:ring-2 hover:ring-primary/50 focus:ring-primary/50">
                                     <SelectValue placeholder="Select circuit..." />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -50,16 +50,20 @@ export default function CircuitViewer() {
                     </div>
                 </CardTitle>
             </CardHeader>
-            <CardContent className="h-full pb-6">
-                 <div className="w-full h-full rounded-md bg-zinc-900/50 p-4">
+            <CardContent className="flex-1 pb-6 flex items-center justify-center">
+                 <div className="w-full h-full rounded-md bg-zinc-900/50 p-6 flex items-center justify-center relative overflow-hidden ring-1 ring-inset ring-white/5"
+                    style={{
+                        boxShadow: 'inset 0 2px 8px rgba(255, 0, 0, 0.08)'
+                    }}
+                 >
                     <AnimatePresence mode="wait">
                         <motion.div
                             key={selectedCircuit.id}
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
+                            initial={{ opacity: 0, scale: 0.95 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.95 }}
                             transition={{ duration: 0.3 }}
-                            className="w-full h-full"
+                            className="w-full h-full max-w-[85%] max-h-[85%]"
                         >
                             <CircuitComponent />
                         </motion.div>
