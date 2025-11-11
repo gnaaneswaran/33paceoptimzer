@@ -1,0 +1,46 @@
+{
+  "name": "Circuit of The Americas",
+  "abbr": "COTA",
+  "length_m": 5513,
+  "turns": 20,
+  "direction": "counter-clockwise",
+  "finish_geo": {
+    "lat": 30.1335278,
+    "lng": -97.6422583
+  },
+  "sectors": [
+    {
+      "name": "Sector 1",
+      "start_pct": 0.00,
+      "end_pct": 0.32
+    },
+    {
+      "name": "Sector 2",
+      "start_pct": 0.32,
+      "end_pct": 0.67
+    },
+    {
+      "name": "Sector 3",
+      "start_pct": 0.67,
+      "end_pct": 1.00
+    }
+  ],
+  "drs_zones": [
+    {
+      "id": 1,
+      "detect_pct": 0.58,
+      "activate_pct": 0.62,
+      "end_pct": 0.8
+    },
+    {
+      "id": 2,
+      "detect_pct": 0.92,
+      "activate_pct": 0.96,
+      "end_pct": 0.15
+    }
+  ],
+  "pit": {
+    "entrance_pct": 0.94,
+    "exit_pct": 0.05
+  }
+}
