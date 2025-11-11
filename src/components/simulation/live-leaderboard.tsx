@@ -1,8 +1,8 @@
 "use client"
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { leaderboardDrivers, LeaderboardDriver } from '@/data/leaderboard';
+import { initialLeaderboardDrivers, LeaderboardDriver } from '@/data/leaderboard';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { ChevronUp, ChevronDown, Minus } from 'lucide-react';
@@ -10,9 +10,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 const getPositionClass = (pos: number) => {
-    if (pos === 1) return 'bg-gold/5 text-gold';
-    if (pos === 2) return 'bg-silver/5 text-silver';
-    if (pos === 3) return 'bg-bronze/5 text-bronze';
+    if (pos === 1) return 'bg-yellow-500/5 text-yellow-400';
+    if (pos === 2) return 'bg-gray-400/5 text-gray-300';
+    if (pos === 3) return 'bg-orange-600/5 text-orange-400';
     return '';
 };
 
@@ -39,9 +39,9 @@ const LeaderboardRow = ({ driver }: { driver: LeaderboardDriver }) => {
     return (
         <motion.div
             layout
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20}}
             transition={{ duration: 0.3 }}
             className={cn(
                 "relative flex items-center bg-card/60 rounded-md transition-all duration-200 group hover:-translate-y-1 hover:shadow-2xl hover:shadow-primary/10",
@@ -67,8 +67,55 @@ const LeaderboardRow = ({ driver }: { driver: LeaderboardDriver }) => {
     );
 };
 
-export default function LiveLeaderboard() {
-    const [drivers] = useState<LeaderboardDriver[]>(leaderboardDrivers);
+export default function LiveLeaderboard({ drivers, setDrivers }: { drivers: LeaderboardDriver[], setDrivers: React.Dispatch<React.SetStateAction<LeaderboardDriver[]>>}) {
+
+    useEffect(() => {
+        setDrivers(initialLeaderboardDrivers);
+    }, [setDrivers]);
+
+    useEffect(() => {
+        if (drivers.length === 0) return;
+
+        const simulationInterval = setInterval(() => {
+            setDrivers(prevDrivers => {
+                let newDrivers = [...prevDrivers];
+                let leaderTime = 0;
+
+                // Reset changes
+                newDrivers.forEach(d => d.change = 'none');
+
+                // Simulate overtakes
+                if (Math.random() > 0.6) { // 40% chance of an overtake
+                    const i = Math.floor(Math.random() * (newDrivers.length - 1));
+                    const j = i + 1;
+                    if (newDrivers[i] && newDrivers[j]) {
+                        // Swap drivers
+                        [newDrivers[i], newDrivers[j]] = [newDrivers[j], newDrivers[i]];
+                        newDrivers[i].change = 'down';
+                        newDrivers[j].change = 'up';
+                    }
+                }
+                
+                // Update positions and gaps
+                newDrivers = newDrivers.map((driver, index) => {
+                    const newPos = index + 1;
+                    let newGap = "+0.000";
+                    if (index > 0) {
+                        leaderTime += Math.random() * 1.5 + 0.2;
+                        newGap = `+${leaderTime.toFixed(3)}`;
+                    } else {
+                        leaderTime = 0;
+                    }
+                    return { ...driver, pos: newPos, gap: newGap };
+                });
+                
+                return newDrivers;
+            });
+        }, 2000);
+
+        return () => clearInterval(simulationInterval);
+    }, [drivers, setDrivers]);
+
 
     return (
         <Card className="bg-card/50 border-border/30">
@@ -81,10 +128,10 @@ export default function LiveLeaderboard() {
                     </div>
                 </CardTitle>
                 <div className="text-xs font-mono text-muted-foreground pt-1">
-                    Leader: <span className="text-foreground font-semibold">VER +0.000</span> | Avg Gap: <span className="text-foreground font-semibold">4.23s</span>
+                    Leader: <span className="text-foreground font-semibold">{drivers[0]?.shortName || '...'} +0.000</span> | Avg Gap: <span className="text-foreground font-semibold">4.23s</span>
                 </div>
             </CardHeader>
-            <CardContent className="p-2">
+            <CardContent className="p-2 h-[420px] overflow-y-auto">
                 <div className="space-y-1">
                     <AnimatePresence>
                         {drivers.map((driver) => (

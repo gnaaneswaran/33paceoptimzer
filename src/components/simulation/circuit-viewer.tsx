@@ -5,8 +5,9 @@ import { useSimulation } from "@/context/simulation-context";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { circuits } from "@/data/circuits";
 import { AnimatePresence, motion } from "framer-motion";
+import type { LeaderboardDriver } from "@/data/leaderboard";
 
-export default function CircuitViewer() {
+export default function CircuitViewer({ drivers }: { drivers: LeaderboardDriver[] }) {
     const { selectedSeries, selectedCircuit, setSelectedCircuit, currentView } = useSimulation();
 
     const handleCircuitChange = (circuitId: string) => {
@@ -66,7 +67,7 @@ export default function CircuitViewer() {
                             transition={{ duration: 0.3 }}
                             className="w-full h-full flex items-center justify-center"
                         >
-                            <CircuitComponent />
+                            <CircuitComponent drivers={drivers} />
                         </motion.div>
                     </AnimatePresence>
                 </div>

@@ -2,11 +2,12 @@ import { CotaCircuit } from "@/components/simulation/cota-circuit";
 import { RedBullRingCircuit } from "@/components/simulation/redbull-ring-circuit";
 import { GillesVilleneuveCircuit } from "@/components/simulation/gilles-villeneuve-circuit";
 import { BarcelonaCatalunyaCircuit } from "@/components/simulation/barcelona-catalunya-circuit";
+import { LeaderboardDriver } from "./leaderboard";
 
 export type Circuit = {
     id: string;
     name: string;
-    component: React.ComponentType;
+    component: React.ComponentType<{ drivers: LeaderboardDriver[] }>;
 };
 
 export const circuits: Circuit[] = [

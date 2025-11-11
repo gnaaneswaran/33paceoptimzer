@@ -2,8 +2,9 @@
 // Centerline path data has been simplified and optimized for animation.
 
 import React from 'react';
+import type { LeaderboardDriver } from '@/data/leaderboard';
 
-export const CotaCircuit = () => (
+export const CotaCircuit = ({ drivers }: { drivers: LeaderboardDriver[] }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 600 450"
@@ -51,22 +52,13 @@ export const CotaCircuit = () => (
         <line x1="518" y1="48" x2="522" y2="30" stroke="rgba(0, 0, 255, 0.7)" strokeWidth="2" />
         <text x="525" y="30" fill="rgba(0, 0, 255, 0.7)" fontSize="10" fontFamily="monospace">S2</text>
         
-        {/* Animated Agent (Car) */}
-        <circle r="6" fill="hsl(var(--primary))">
-        <animateMotion dur="60s" repeatCount="indefinite" rotate="auto">
-            <mpath href="#centerline" />
-        </animateMotion>
-        </circle>
-        <circle r="6" fill="#6CD3BF">
-        <animateMotion dur="60.5s" begin="-1s" repeatCount="indefinite" rotate="auto">
-            <mpath href="#centerline" />
-        </animateMotion>
-        </circle>
-        <circle r="6" fill="#FF8000">
-        <animateMotion dur="61s" begin="-2s" repeatCount="indefinite" rotate="auto">
-            <mpath href="#centerline" />
-        </animateMotion>
-        </circle>
+        {drivers.map((driver, index) => (
+          <circle key={driver.shortName} r="6" fill={driver.teamColor}>
+            <animateMotion dur={`${60 + index * 0.4}s`} begin={`-${index * 0.5}s`} repeatCount="indefinite" rotate="auto">
+                <mpath href="#centerline" />
+            </animateMotion>
+          </circle>
+        ))}
     </g>
   </svg>
 );

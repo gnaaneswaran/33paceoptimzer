@@ -22,6 +22,9 @@ import DriversView from "./views/drivers-view";
 import ConstructorsView from "./views/constructors-view";
 import LeaderboardView from "./views/leaderboard-view";
 import { ScrollArea } from "../ui/scroll-area";
+import React from "react";
+import type { LeaderboardDriver } from "@/data/leaderboard";
+
 
 const seriesIcons = {
     F1: <Car className="size-5" />,
@@ -29,14 +32,14 @@ const seriesIcons = {
     MotoGP: <Bike className="size-5" />,
 };
 
-const MainDashboard = () => (
+const MainDashboard = ({ drivers }: { drivers: LeaderboardDriver[] }) => (
     <div className="flex-1 p-4 md:p-6 overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-full">
             <div className="lg:col-span-7 xl:col-span-8 h-full">
-                <CircuitViewer />
+                <CircuitViewer drivers={drivers} />
             </div>
             <div className="lg:col-span-5 xl:col-span-4 h-full flex flex-col gap-6">
-                <LiveLeaderboard />
+                <LiveLeaderboard setDrivers={React.useState(drivers)[1]} drivers={drivers} />
                  <ScrollArea className="flex-1">
                     <div className="flex flex-col gap-6 pr-1">
                         <TelemetryPanel />
@@ -51,11 +54,12 @@ const MainDashboard = () => (
 
 const DashboardContent = () => {
     const { selectedSeries, currentView } = useSimulation();
+    const [drivers, setDrivers] = React.useState<LeaderboardDriver[]>([]);
     
     const renderContent = () => {
         switch (currentView) {
             case 'simulate':
-                return <MainDashboard />;
+                return <MainDashboard drivers={drivers} />;
             case 'drivers':
                 return <DriversView />;
             case 'constructors':
@@ -64,7 +68,7 @@ const DashboardContent = () => {
                 return <LeaderboardView />;
             // Add other views here
             default:
-                return <MainDashboard />;
+                return <MainDashboard drivers={drivers} />;
         }
     };
 
