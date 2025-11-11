@@ -33,14 +33,14 @@ const DriversTable = ({ standings }: { standings: DriverStanding[] }) => {
         >
             <h2 className="text-2xl font-bold tracking-tight mb-6">2025 DRIVERS' STANDINGS</h2>
             <div className="overflow-x-auto">
-                <table className="min-w-full border-separate" style={{ borderSpacing: '0 0.25rem' }}>
-                    <thead className="bg-transparent">
-                        <tr>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Pos</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Driver</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider hidden md:table-cell">Nationality</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Team</th>
-                            <th className="px-6 py-3 text-right text-xs font-medium text-muted-foreground uppercase tracking-wider">Points</th>
+                <table className="min-w-full border-separate" style={{ borderSpacing: '0' }}>
+                     <thead className="bg-transparent">
+                        <tr className="text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                            <th className="p-4 pos-col">Pos</th>
+                            <th className="p-4">Driver</th>
+                            <th className="p-4 hidden md:table-cell">Nationality</th>
+                            <th className="p-4">Team</th>
+                            <th className="p-4 text-right pts-col">Points</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -52,19 +52,29 @@ const DriversTable = ({ standings }: { standings: DriverStanding[] }) => {
                                     className="group relative bg-card/40 hover:bg-primary/5 transition-colors"
                                     style={{ '--team-color': teamColor } as React.CSSProperties}
                                 >
-                                    {!isMobile && (
-                                        <td className="absolute left-0 top-0 bottom-0 w-[3px] bg-[var(--team-color)] opacity-70 group-hover:opacity-85 group-hover:shadow-[0_0_8px_var(--team-color)] transition-all duration-300 rounded-l-md"></td>
-                                    )}
-                                    <td className={`pl-6 pr-6 md:pl-8 py-4 whitespace-nowrap font-bold ${getPositionClass(driver.pos)}`}>{driver.pos}</td>
-                                    <td className={`px-6 py-4 whitespace-nowrap font-semibold flex items-center gap-3 ${getPositionClass(driver.pos)}`}>
-                                        {isMobile && (
-                                            <div className="w-1.5 h-1.5 rounded-full bg-[var(--team-color)] shrink-0"></div>
-                                        )}
-                                        {driver.name}
+                                    <td 
+                                        className="p-0"
+                                        colSpan={5}
+                                    >
+                                        <div className={cn(
+                                            "relative flex items-center w-full",
+                                             driver.pos === 1 && "champion-row"
+                                        )}>
+                                            {!isMobile && (
+                                                <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-[var(--team-color)] opacity-70 group-hover:opacity-95 transition-all duration-300 group-hover:shadow-[0_0_8px_0_var(--team-color)]" />
+                                            )}
+                                            <div className={`p-4 font-bold pos-col ${getPositionClass(driver.pos)}`}>{driver.pos}</div>
+                                            <div className={`p-4 font-semibold flex items-center gap-3 flex-1 ${getPositionClass(driver.pos)}`}>
+                                                {isMobile && (
+                                                    <div className="w-1.5 h-1.5 rounded-full bg-[var(--team-color)] shrink-0"></div>
+                                                )}
+                                                {driver.name}
+                                            </div>
+                                            <div className="p-4 text-muted-foreground hidden md:table-cell flex-1">{driver.nationality}</div>
+                                            <div className="p-4 text-muted-foreground flex-1">{driver.team}</div>
+                                            <div className={`p-4 font-bold text-right pts-col ${getPositionClass(driver.pos)}`}>{driver.points}</div>
+                                        </div>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-muted-foreground hidden md:table-cell">{driver.nationality}</td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-muted-foreground">{driver.team}</td>
-                                    <td className={`px-6 py-4 whitespace-nowrap text-right font-bold ${getPositionClass(driver.pos)}`}>{driver.points}</td>
                                 </tr>
                             );
                         })}
@@ -86,36 +96,44 @@ const ConstructorsTable = ({ standings }: { standings: ConstructorStanding[] }) 
         >
             <h2 className="text-2xl font-bold tracking-tight mb-6 uppercase">2025 TEAMS' STANDINGS</h2>
             <div className="overflow-x-auto">
-                <table className="min-w-full border-separate" style={{ borderSpacing: '0 0.25rem' }}>
+                <table className="min-w-full border-separate" style={{ borderSpacing: '0' }}>
                     <thead className="bg-transparent">
-                        <tr>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Pos</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Team</th>
-                            <th className="px-6 py-3 text-right text-xs font-medium text-muted-foreground uppercase tracking-wider">Points</th>
+                        <tr className="text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                            <th className="p-4 pos-col">Pos</th>
+                            <th className="p-4">Team</th>
+                            <th className="p-4 text-right pts-col">Points</th>
                         </tr>
                     </thead>
                     <tbody>
                         {standings.map((team) => {
                             const teamColor = getTeamColor(team.team);
                             return (
-                                <tr key={team.pos} 
-                                    className={cn(
-                                        "group relative bg-card/40 transition-colors",
-                                        team.pos === 1 ? "champion-row" : "hover:bg-primary/5"
-                                    )}
+                               <tr 
+                                    key={team.pos} 
+                                    className="group relative bg-card/40 hover:bg-primary/5 transition-colors"
                                     style={{ '--team-color': teamColor } as React.CSSProperties}
                                 >
-                                    {!isMobile && team.pos !== 1 && (
-                                        <td className="absolute left-0 top-0 bottom-0 w-[3px] bg-[var(--team-color)] opacity-70 group-hover:opacity-85 group-hover:shadow-[0_0_8px_var(--team-color)] transition-all duration-300 rounded-l-md"></td>
-                                    )}
-                                    <td className={`px-6 py-4 whitespace-nowrap font-bold ${getPositionClass(team.pos)}`}>{team.pos}</td>
-                                    <td className={`px-6 py-4 whitespace-nowrap font-semibold flex items-center gap-3 ${getPositionClass(team.pos)}`}>
-                                        {isMobile && (
-                                             <div className="w-1.5 h-1.5 rounded-full bg-[var(--team-color)] shrink-0"></div>
-                                        )}
-                                        {team.team}
+                                    <td 
+                                        className="p-0"
+                                        colSpan={3}
+                                    >
+                                        <div className={cn(
+                                            "relative flex items-center w-full",
+                                             team.pos === 1 && "champion-row"
+                                        )}>
+                                            {!isMobile && (
+                                                <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-[var(--team-color)] opacity-70 group-hover:opacity-95 transition-all duration-300 group-hover:shadow-[0_0_8px_0_var(--team-color)]" />
+                                            )}
+                                            <div className={`p-4 font-bold pos-col ${getPositionClass(team.pos)}`}>{team.pos}</div>
+                                            <div className={`p-4 font-semibold flex items-center gap-3 flex-1 ${getPositionClass(team.pos)}`}>
+                                                {isMobile && (
+                                                    <div className="w-1.5 h-1.5 rounded-full bg-[var(--team-color)] shrink-0"></div>
+                                                )}
+                                                {team.team}
+                                            </div>
+                                            <div className={`p-4 font-bold text-right pts-col ${getPositionClass(team.pos)}`}>{team.points}</div>
+                                        </div>
                                     </td>
-                                    <td className={`px-6 py-4 whitespace-nowrap text-right font-bold ${getPositionClass(team.pos)}`}>{team.points}</td>
                                 </tr>
                             );
                         })}
@@ -155,18 +173,26 @@ export default function LeaderboardView() {
                 .champion-row::before {
                     content: '';
                     position: absolute;
-                    inset: 0;
-                    border: 1px solid #FFD700;
-                    border-radius: 0.375rem; /* Match table row radius if any */
-                    animation: champion-glow 2s infinite alternate;
+                    inset: -1px;
+                    border: 1px solid transparent;
+                    border-radius: 0; 
+                    background: linear-gradient(to right, #FFD700, #FF8C00, #FFD700) border-box;
+                    -webkit-mask:
+                        linear-gradient(#fff 0 0) padding-box, 
+                        linear-gradient(#fff 0 0);
+                    -webkit-mask-composite: xor;
+                    mask-composite: exclude;
+                    animation: champion-glow 3s infinite alternate;
                     pointer-events: none;
                 }
                 @keyframes champion-glow {
                     from {
-                        box-shadow: 0 0 2px #FFD700, 0 0 4px #FFD700, 0 0 6px #FF8C00;
+                        opacity: 0.4;
+                        box-shadow: 0 0 4px #FFD700, 0 0 8px #FFD700, 0 0 12px #FF8C00;
                     }
                     to {
-                        box-shadow: 0 0 4px #FFD700, 0 0 8px #FFD700, 0 0 12px #FF8C00;
+                        opacity: 0.8;
+                        box-shadow: 0 0 8px #FFD700, 0 0 16px #FFD700, 0 0 24px #FF8C00;
                     }
                 }
             `}</style>

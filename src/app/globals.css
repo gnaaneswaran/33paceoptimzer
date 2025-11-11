@@ -113,6 +113,13 @@ body {
   .haas-glow-hover:hover {
     box-shadow: 0 14px 45px rgba(230,0,43,0.2);
   }
+
+  .pos-col {
+      width: 72px;
+  }
+  .pts-col {
+      width: 120px;
+  }
 }
 
 @keyframes move-lines {
