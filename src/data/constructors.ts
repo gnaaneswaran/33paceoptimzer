@@ -25,8 +25,8 @@ export const constructors: Constructor[] = [
         name: 'Mercedes-AMG Petronas F1 Team',
         base: 'Brackley, United Kingdom',
         team_principal: 'Toto Wolff',
-        car_numbers: '63',
-        drivers: ['George Russell'],
+        car_numbers: '63, 12',
+        drivers: ['George Russell', 'Kimi Antonelli'],
         championships: 8,
         history: 'Returned as a works team in 2010 and dominated the turbo-hybrid era from 2014 to 2021.'
     },
@@ -75,8 +75,8 @@ export const constructors: Constructor[] = [
         name: 'MoneyGram Haas F1 Team',
         base: 'Kannapolis, United States',
         team_principal: 'Ayao Komatsu',
-        car_numbers: '20, 27',
-        drivers: ['Kevin Magnussen', 'Nico Hülkenberg'],
+        car_numbers: '20, 87',
+        drivers: ['Oliver Bearman', 'Kevin Magnussen'],
         championships: 0,
         history: 'The only American-led team on the grid, Haas joined Formula 1 in 2016, known for its close technical partnership with Ferrari.'
     },
@@ -92,7 +92,7 @@ export const constructors: Constructor[] = [
     },
     {
         id: 'sauber',
-        name: 'Stake F1 Team Kick Sauber',
+        name: 'Kick Sauber F1 Team',
         base: 'Hinwil, Switzerland',
         team_principal: 'Alessandro Alunni Bravi',
         car_numbers: '24, 77',
