@@ -5,17 +5,19 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Menu, Zap } from "lucide-react";
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import { usePathname } from 'next/navigation';
 
 const navLinks = [
-  { href: "#race-schedule", label: "Race Schedule" },
-  { href: "#events", label: "Events" },
-  { href: "#insights", label: "Insights" },
-  { href: "#community", label: "Community" },
+  { href: "/#features", label: "Features" },
+  { href: "/#live-demo", label: "Live Demo" },
+  { href: "/simulation", label: "Simulation" },
+  { href: "/#why-us", label: "Why Us" },
 ];
 
 export default function Header() {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -24,11 +26,13 @@ export default function Header() {
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+  
+  const isSimulationPage = pathname === '/simulation';
 
   return (
     <header 
       className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${
-        isScrolled ? 'bg-background/80 backdrop-blur-sm border-b border-border/50' : 'bg-transparent'
+        isScrolled || isSimulationPage ? 'bg-background/80 backdrop-blur-sm border-b border-border/50' : 'bg-transparent'
       }`}
     >
       <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
@@ -53,7 +57,9 @@ export default function Header() {
           <Button variant="outline" size="sm" className="font-semibold border-primary text-foreground bg-transparent hover:bg-primary/10 hover:text-foreground">
             View Demo
           </Button>
-          <Button size="sm" className="font-semibold haas-glow haas-glow-hover">Start Simulation</Button>
+          <Button asChild size="sm" className="font-semibold haas-glow haas-glow-hover">
+            <Link href="/simulation">Start Simulation</Link>
+          </Button>
         </div>
         <div className="md:hidden">
           <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
@@ -85,7 +91,7 @@ export default function Header() {
                 </nav>
                 <div className="mt-16 flex flex-col gap-4 w-4/5">
                     <Button variant="outline" size="lg" className="font-semibold border-primary text-foreground bg-transparent hover:bg-primary/10 hover:text-foreground" onClick={() => setIsSheetOpen(false)}>View Demo</Button>
-                    <Button size="lg" className="font-semibold haas-glow" onClick={() => setIsSheetOpen(false)}>Start Simulation</Button>
+                    <Button asChild size="lg" className="font-semibold haas-glow" onClick={() => setIsSheetOpen(false)}><Link href="/simulation">Start Simulation</Link></Button>
                 </div>
               </div>
             </SheetContent>
