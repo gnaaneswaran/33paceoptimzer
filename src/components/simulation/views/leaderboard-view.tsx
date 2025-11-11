@@ -33,7 +33,7 @@ const DriversTable = ({ standings }: { standings: DriverStanding[] }) => {
         >
             <h2 className="text-2xl font-bold tracking-tight mb-6">2025 DRIVERS' STANDINGS</h2>
             <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-border/10 border-separate border-spacing-y-1">
+                <table className="min-w-full border-separate" style={{ borderSpacing: '0 0.25rem' }}>
                     <thead className="bg-transparent">
                         <tr>
                             <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Pos</th>
@@ -75,39 +75,56 @@ const DriversTable = ({ standings }: { standings: DriverStanding[] }) => {
     );
 };
 
-const ConstructorsTable = ({ standings }: { standings: ConstructorStanding[] }) => (
-    <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.4 }}
-    >
-        <h2 className="text-2xl font-bold tracking-tight mb-6 uppercase">2025 TEAMS' STANDINGS</h2>
-        <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-border/20">
-                <thead className="bg-transparent">
-                    <tr>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Pos</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Team</th>
-                        <th className="px-6 py-3 text-right text-xs font-medium text-muted-foreground uppercase tracking-wider">Points</th>
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-border/10">
-                    {standings.map((team) => (
-                        <tr key={team.pos} className={cn(
-                            "transition-colors",
-                            team.pos === 1 ? "champion-row" : "hover:bg-primary/5"
-                        )}>
-                            <td className="px-6 py-4 whitespace-nowrap font-bold">{team.pos}</td>
-                            <td className="px-6 py-4 whitespace-nowrap font-semibold">{team.team}</td>
-                            <td className="px-6 py-4 whitespace-nowrap text-right font-bold">{team.points}</td>
+const ConstructorsTable = ({ standings }: { standings: ConstructorStanding[] }) => {
+    const isMobile = useIsMobile();
+    return (
+        <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.4 }}
+        >
+            <h2 className="text-2xl font-bold tracking-tight mb-6 uppercase">2025 TEAMS' STANDINGS</h2>
+            <div className="overflow-x-auto">
+                <table className="min-w-full border-separate" style={{ borderSpacing: '0 0.25rem' }}>
+                    <thead className="bg-transparent">
+                        <tr>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Pos</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Team</th>
+                            <th className="px-6 py-3 text-right text-xs font-medium text-muted-foreground uppercase tracking-wider">Points</th>
                         </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
-    </motion.div>
-);
+                    </thead>
+                    <tbody>
+                        {standings.map((team) => {
+                            const teamColor = getTeamColor(team.team);
+                            return (
+                                <tr key={team.pos} 
+                                    className={cn(
+                                        "group relative bg-card/40 transition-colors",
+                                        team.pos === 1 ? "champion-row" : "hover:bg-primary/5"
+                                    )}
+                                    style={{ '--team-color': teamColor } as React.CSSProperties}
+                                >
+                                    {!isMobile && team.pos !== 1 && (
+                                        <td className="absolute left-0 top-0 bottom-0 w-[3px] bg-[var(--team-color)] opacity-70 group-hover:opacity-85 group-hover:shadow-[0_0_8px_var(--team-color)] transition-all duration-300 rounded-l-md"></td>
+                                    )}
+                                    <td className={`px-6 py-4 whitespace-nowrap font-bold ${getPositionClass(team.pos)}`}>{team.pos}</td>
+                                    <td className={`px-6 py-4 whitespace-nowrap font-semibold flex items-center gap-3 ${getPositionClass(team.pos)}`}>
+                                        {isMobile && (
+                                             <div className="w-1.5 h-1.5 rounded-full bg-[var(--team-color)] shrink-0"></div>
+                                        )}
+                                        {team.team}
+                                    </td>
+                                    <td className={`px-6 py-4 whitespace-nowrap text-right font-bold ${getPositionClass(team.pos)}`}>{team.points}</td>
+                                </tr>
+                            );
+                        })}
+                    </tbody>
+                </table>
+            </div>
+        </motion.div>
+    );
+};
 
 
 export default function LeaderboardView() {
@@ -140,7 +157,7 @@ export default function LeaderboardView() {
                     position: absolute;
                     inset: 0;
                     border: 1px solid #FFD700;
-                    border-radius: 0.5rem; /* Match table row radius if any */
+                    border-radius: 0.375rem; /* Match table row radius if any */
                     animation: champion-glow 2s infinite alternate;
                     pointer-events: none;
                 }
