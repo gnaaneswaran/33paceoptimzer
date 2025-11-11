@@ -1,5 +1,5 @@
-# Firebase Studio
+# Pace Optimizer
 
-This is a NextJS starter in Firebase Studio.
+This is a Next.js project for Pace Optimizer, a premium, scrollable landing page.
 
-To get started, take a look at src/app/page.tsx.
+NO IMAGE ASSETS — CSS & inline SVG only.
