@@ -5,7 +5,6 @@ import {
     Car,
     Bolt,
     Bike,
-    Menu,
     Play,
     Pause,
     FastForward,
@@ -22,6 +21,7 @@ import StrategyPanel from "./strategy-panel";
 import DriversView from "./views/drivers-view";
 import ConstructorsView from "./views/constructors-view";
 import LeaderboardView from "./views/leaderboard-view";
+import { ScrollArea } from "../ui/scroll-area";
 
 const seriesIcons = {
     F1: <Car className="size-5" />,
@@ -30,29 +30,19 @@ const seriesIcons = {
 };
 
 const MainDashboard = () => (
-    <div className="flex-1 p-4 md:p-6 overflow-y-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2">
+    <div className="flex-1 p-4 md:p-6 overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-full">
+            <div className="lg:col-span-7 xl:col-span-8 h-full">
                 <CircuitViewer />
             </div>
-            <div className="flex flex-col gap-6">
+            <div className="lg:col-span-5 xl:col-span-4 h-full flex flex-col gap-6">
                 <LiveLeaderboard />
-                <TelemetryPanel />
-                <StrategyPanel />
-            </div>
-        </div>
-
-        <div className="mt-6 p-6 bg-card border border-border/50 rounded-lg">
-            <h3 className="font-semibold text-foreground">Session Timeline & Replay</h3>
-            <div className="h-24 flex items-center justify-center text-muted-foreground">
-            [Replay Scrubber and Event Timeline Placeholder]
-            </div>
-        </div>
-
-        <div className="mt-6 p-6 bg-card border border-border/50 rounded-lg">
-            <h3 className="font-semibold text-foreground">Comparative Analytics</h3>
-            <div className="h-40 flex items-center justify-center text-muted-foreground">
-            [Telemetry Comparison and Heatmap Placeholder]
+                 <ScrollArea className="flex-1">
+                    <div className="flex flex-col gap-6 pr-1">
+                        <TelemetryPanel />
+                        <StrategyPanel />
+                    </div>
+                </ScrollArea>
             </div>
         </div>
     </div>

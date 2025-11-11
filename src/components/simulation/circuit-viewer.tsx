@@ -19,7 +19,7 @@ export default function CircuitViewer() {
     const CircuitComponent = selectedCircuit.component;
 
     return (
-        <Card className="h-[380px] lg:h-full bg-card border-border/50 flex flex-col">
+        <Card className="h-full bg-card border-border/50 flex flex-col">
             <CardHeader>
                 <CardTitle className="text-lg flex justify-between items-center">
                     <AnimatePresence mode="wait">
@@ -51,9 +51,10 @@ export default function CircuitViewer() {
                 </CardTitle>
             </CardHeader>
             <CardContent className="flex-1 pb-6 flex items-center justify-center">
-                 <div className="w-full h-full rounded-md bg-zinc-900/50 p-6 flex items-center justify-center relative overflow-hidden ring-1 ring-inset ring-white/5"
+                 <div className="w-full h-full rounded-md bg-zinc-900/50 p-6 flex items-center justify-center relative overflow-hidden ring-1 ring-inset ring-white/5 transition-all duration-300"
                     style={{
-                        boxShadow: 'inset 0 2px 8px rgba(255, 0, 0, 0.08)'
+                        boxShadow: 'inset 0 2px 8px rgba(255, 0, 0, 0.08)',
+                        aspectRatio: '1 / 1'
                     }}
                  >
                     <AnimatePresence mode="wait">
@@ -63,7 +64,7 @@ export default function CircuitViewer() {
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.95 }}
                             transition={{ duration: 0.3 }}
-                            className="w-full h-full max-w-[85%] max-h-[85%]"
+                            className="w-full h-full max-w-full max-h-full"
                         >
                             <CircuitComponent />
                         </motion.div>
