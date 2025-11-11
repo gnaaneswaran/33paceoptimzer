@@ -8,6 +8,9 @@ export const CotaCircuit = () => (
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 600 450"
     aria-label="Circuit of The Americas Track Map"
+    preserveAspectRatio="xMidYMid meet"
+    width="100%"
+    height="100%"
   >
     {/* Track Surface */}
     <path
