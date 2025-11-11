@@ -38,7 +38,7 @@ export const constructors: Constructor[] = [
         car_numbers: '1, 11',
         drivers: ['Max Verstappen', 'Sergio Pérez'],
         championships: 6,
-        history: 'Known for its aggressive aerodynamics and developing young talent, Red Bull has won multiple championships with Sebastian Vettel and Max Verstappen.'
+        history: 'Known for its cutting-edge aerodynamics and dominant hybrid-era engineering, Red Bull Racing continues its success with Verstappen leading multiple title runs. Since debuting in 2005, the team has secured world titles with both Sebastian Vettel and Max Verstappen, establishing itself as one of Formula 1’s most successful modern constructors.'
     },
     {
         id: 'mclaren',
