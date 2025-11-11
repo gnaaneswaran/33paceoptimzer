@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { driverStandings, DriverStanding, ConstructorStanding } from '@/data/standings';
+import { driverStandings, constructorStandings, DriverStanding, ConstructorStanding } from '@/data/standings';
 import { constructors } from '@/data/constructors';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
