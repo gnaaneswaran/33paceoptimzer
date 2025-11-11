@@ -22,7 +22,7 @@ const CircuitControls = () => {
     };
 
     return (
-        <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
+        <div className="flex items-center gap-2">
              <Button variant="ghost" size="icon" className="h-8 w-8 bg-card/50 hover:bg-border" onClick={handleRunPause}>
                 {isRunning && !isPaused ? <Pause className="h-4 w-4" /> : <Play className={cn("h-4 w-4", isRunning && isPaused ? "" : "text-primary")} />}
             </Button>
@@ -31,7 +31,7 @@ const CircuitControls = () => {
             </Button>
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 bg-card/50 hover:bg-border flex items-center gap-1 text-xs">
+                    <Button variant="ghost" size="sm" className="h-8 bg-card/50 hover:bg-border flex items-center gap-1 text-xs px-2">
                         <FastForward className="h-4 w-4" />
                         <span className="tabular-nums">x{simulationSpeed}</span>
                     </Button>
@@ -62,36 +62,40 @@ export default function CircuitViewer() {
     return (
         <Card className="h-full bg-card border-border/50 flex flex-col relative">
              <CardHeader>
-                <CardTitle className="text-lg flex justify-between items-center">
-                    <AnimatePresence mode="wait">
-                        <motion.span
-                            key={selectedCircuit.id}
-                            initial={{ opacity: 0, y: -10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: 10 }}
-                            transition={{ duration: 0.2 }}
-                        >
-                            {selectedCircuit.name}
-                        </motion.span>
-                    </AnimatePresence>
-                     <div className="flex items-center gap-4">
-                        <span className="text-xs font-mono text-muted-foreground">{selectedSeries}</span>
-                        {currentView === 'simulate' && (
-                            <Select onValueChange={handleCircuitChange} defaultValue={selectedCircuit.id}>
-                                <SelectTrigger className="w-[200px] text-xs h-8 bg-zinc-900 border-primary/20 hover:ring-2 hover:ring-primary/50 focus:ring-primary/50">
-                                    <SelectValue placeholder="Select circuit..." />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {circuits.map(circuit => (
-                                        <SelectItem key={circuit.id} value={circuit.id}>{circuit.name}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        )}
+                <div className="flex justify-between items-start">
+                    <CardTitle className="text-lg">
+                        <AnimatePresence mode="wait">
+                            <motion.span
+                                key={selectedCircuit.id}
+                                initial={{ opacity: 0, y: -10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: 10 }}
+                                transition={{ duration: 0.2 }}
+                            >
+                                {selectedCircuit.name}
+                            </motion.span>
+                        </AnimatePresence>
+                    </CardTitle>
+                    <div className="flex flex-col items-end gap-2">
+                        <div className="flex items-center gap-4">
+                            <span className="text-xs font-mono text-muted-foreground">{selectedSeries}</span>
+                            {currentView === 'simulate' && (
+                                <Select onValueChange={handleCircuitChange} defaultValue={selectedCircuit.id}>
+                                    <SelectTrigger className="w-[200px] text-xs h-8 bg-zinc-900 border-primary/20 hover:ring-2 hover:ring-primary/50 focus:ring-primary/50">
+                                        <SelectValue placeholder="Select circuit..." />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {circuits.map(circuit => (
+                                            <SelectItem key={circuit.id} value={circuit.id}>{circuit.name}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            )}
+                        </div>
+                        <CircuitControls />
                     </div>
-                </CardTitle>
+                </div>
             </CardHeader>
-            <CircuitControls />
             <CardContent className="flex-1 pb-6 flex items-center justify-center">
                  <div className="w-full h-full rounded-md bg-zinc-900/50 p-6 flex items-center justify-center relative overflow-hidden ring-1 ring-inset ring-white/5 transition-all duration-300"
                     style={{

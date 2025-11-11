@@ -40,7 +40,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   // Simulation state
   const [drivers, setDrivers] = useState<LeaderboardDriver[]>(initialLeaderboardDrivers);
   const [isRunning, setIsRunning] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
+  const [isPaused, setIsPaused] = useState(true); // Paused by default
   const [simulationSpeed, setSimulationSpeed] = useState(1);
 
   const runSimulation = () => {
@@ -50,11 +50,12 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
 
   const pauseSimulation = () => {
     setIsPaused(true);
+    // We keep isRunning true to know that a simulation is active but paused
   };
 
   const resetSimulation = () => {
     setIsRunning(false);
-    setIsPaused(false);
+    setIsPaused(true);
     setDrivers(initialLeaderboardDrivers);
   };
 
@@ -90,6 +91,11 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
       setSimulationState('selection');
     }
   }, [selectedSeries]);
+
+  // Ensure simulation is paused on initial load
+  useEffect(() => {
+    resetSimulation();
+  }, []);
 
   return (
     <SimulationContext.Provider value={{ 
