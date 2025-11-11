@@ -12,14 +12,14 @@ export type Driver = {
 };
 
 export const drivers: Driver[] = [
-    { id: 'verstappen', name: 'Max Verstappen', number: 1, team: 'Red Bull Racing', nationality: 'Dutch', age: 26, wins: 61, poles: 39, podiums: 106, championships: 3 },
+    { id: 'verstappen', name: 'Max Verstappen', number: 1, team: 'Red Bull Racing', nationality: 'Dutch', age: 28, wins: 68, poles: 47, podiums: 106, championships: 4 },
     { id: 'perez', name: 'Sergio Pérez', number: 11, team: 'Red Bull Racing', nationality: 'Mexican', age: 34, wins: 6, poles: 3, podiums: 39, championships: 0 },
-    { id: 'hamilton', name: 'Lewis Hamilton', number: 44, team: 'Mercedes', nationality: 'British', age: 39, wins: 103, poles: 104, podiums: 197, championships: 7 },
+    { id: 'hamilton', name: 'Lewis Hamilton', number: 44, team: 'Ferrari', nationality: 'British', age: 40, wins: 103, poles: 104, podiums: 197, championships: 7 },
     { id: 'russell', name: 'George Russell', number: 63, team: 'Mercedes', nationality: 'British', age: 26, wins: 1, poles: 2, podiums: 12, championships: 0 },
-    { id: 'leclerc', name: 'Charles Leclerc', number: 16, team: 'Ferrari', nationality: 'Monégasque', age: 26, wins: 8, poles: 25, podiums: 41, championships: 0 },
+    { id: 'leclerc', name: 'Charles Leclerc', number: 16, team: 'Ferrari', nationality: 'Monégasque', age: 28, wins: 8, poles: 25, podiums: 41, championships: 0 },
     { id: 'sainz', name: 'Carlos Sainz', number: 55, team: 'Ferrari', nationality: 'Spanish', age: 29, wins: 3, poles: 5, podiums: 23, championships: 0 },
-    { id: 'norris', name: 'Lando Norris', number: 4, team: 'McLaren', nationality: 'British', age: 24, wins: 2, poles: 3, podiums: 21, championships: 0 },
-    { id: 'piastri', name: 'Oscar Piastri', number: 81, team: 'McLaren', nationality: 'Australian', age: 23, wins: 2, poles: 0, podiums: 4, championships: 0 },
+    { id: 'norris', name: 'Lando Norris', number: 4, team: 'McLaren', nationality: 'British', age: 25, wins: 2, poles: 3, podiums: 21, championships: 0 },
+    { id: 'piastri', name: 'Oscar Piastri', number: 81, team: 'McLaren', nationality: 'Australian', age: 24, wins: 2, poles: 0, podiums: 4, championships: 0 },
     { id: 'alonso', name: 'Fernando Alonso', number: 14, team: 'Aston Martin', nationality: 'Spanish', age: 42, wins: 32, poles: 22, podiums: 106, championships: 2 },
     { id: 'stroll', name: 'Lance Stroll', number: 18, team: 'Aston Martin', nationality: 'Canadian', age: 25, wins: 0, poles: 1, podiums: 3, championships: 0 },
     { id: 'ocon', name: 'Esteban Ocon', number: 31, team: 'Alpine', nationality: 'French', age: 27, wins: 1, poles: 0, podiums: 3, championships: 0 },

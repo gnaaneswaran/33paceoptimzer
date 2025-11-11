@@ -15,8 +15,8 @@ export const constructors: Constructor[] = [
         name: 'Scuderia Ferrari',
         base: 'Maranello, Italy',
         team_principal: 'Frédéric Vasseur',
-        car_numbers: '16, 55',
-        drivers: ['Charles Leclerc', 'Carlos Sainz'],
+        car_numbers: '16, 44',
+        drivers: ['Charles Leclerc', 'Lewis Hamilton'],
         championships: 16,
         history: 'The oldest and most successful Formula One team, having competed in every world championship since the 1950 season.'
     },
@@ -25,8 +25,8 @@ export const constructors: Constructor[] = [
         name: 'Mercedes-AMG Petronas F1 Team',
         base: 'Brackley, United Kingdom',
         team_principal: 'Toto Wolff',
-        car_numbers: '44, 63',
-        drivers: ['Lewis Hamilton', 'George Russell'],
+        car_numbers: '63',
+        drivers: ['George Russell'],
         championships: 8,
         history: 'Returned as a works team in 2010 and dominated the turbo-hybrid era from 2014 to 2021.'
     },
@@ -47,8 +47,8 @@ export const constructors: Constructor[] = [
         team_principal: 'Andrea Stella',
         car_numbers: '4, 81',
         drivers: ['Lando Norris', 'Oscar Piastri'],
-        championships: 8,
-        history: 'One of the most iconic names in F1, with a rich history of success and legendary drivers like Ayrton Senna and Alain Prost.'
+        championships: 10,
+        history: 'One of the most iconic names in F1, with a rich history of success and legendary drivers. Achieved their 10th Constructors\' Championship in 2025.'
     },
     {
         id: 'astonmartin',
@@ -88,7 +88,7 @@ export const constructors: Constructor[] = [
         car_numbers: '2, 23',
         drivers: ['Logan Sargeant', 'Alexander Albon'],
         championships: 9,
-        history: 'A legendary team in F1 history, Williams has a storied past of championship success but has faced challenges in recent years.'
+        history: 'A legendary team in F1 history, Williams has a storied past of championship success but has faced challenges in recent years. Currently in a revival phase.'
     },
     {
         id: 'sauber',
