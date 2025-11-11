@@ -6,11 +6,11 @@ import { Menu, Zap } from "lucide-react";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { usePathname } from 'next/navigation';
+import { cn } from "@/lib/utils";
 
 const navLinks = [
   { href: "/#features", label: "Features" },
   { href: "/#live-demo", label: "Live Demo" },
-  { href: "/simulation", label: "Simulation" },
   { href: "/#why-us", label: "Why Us" },
 ];
 
@@ -31,9 +31,11 @@ export default function Header() {
 
   return (
     <header 
-      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${
-        isScrolled || isSimulationPage ? 'bg-background/80 backdrop-blur-sm border-b border-border/50' : 'bg-transparent'
-      }`}
+      className={cn(
+        `fixed top-0 left-0 right-0 z-50 transition-colors duration-300`,
+        isScrolled || isSimulationPage ? 'bg-background/80 backdrop-blur-sm border-b border-border/50' : 'bg-transparent',
+        isSimulationPage && "hidden" // Hide header on simulation page as sidebar takes over
+      )}
     >
       <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
         <Link href="/" className="flex items-center gap-2">
@@ -52,6 +54,9 @@ export default function Header() {
               {link.label}
             </a>
           ))}
+           <Link href="/simulation" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+              Simulation
+            </Link>
         </nav>
         <div className="hidden md:flex items-center gap-2">
           <Button variant="outline" size="sm" className="font-semibold border-primary text-foreground bg-transparent hover:bg-primary/10 hover:text-foreground">
@@ -88,6 +93,9 @@ export default function Header() {
                       {link.label}
                     </a>
                   ))}
+                   <Link href="/simulation" className="text-2xl font-medium text-foreground transition-colors hover:text-primary" onClick={() => setIsSheetOpen(false)}>
+                      Simulation
+                    </Link>
                 </nav>
                 <div className="mt-16 flex flex-col gap-4 w-4/5">
                     <Button variant="outline" size="lg" className="font-semibold border-primary text-foreground bg-transparent hover:bg-primary/10 hover:text-foreground" onClick={() => setIsSheetOpen(false)}>View Demo</Button>

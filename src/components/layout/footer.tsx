@@ -1,8 +1,18 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 export default function Footer() {
+  const pathname = usePathname();
+  const isSimulationPage = pathname === '/simulation';
+
   return (
-    <footer className="bg-transparent border-t border-border/10 mt-24">
+    <footer className={cn(
+        "bg-transparent border-t border-border/10 mt-24",
+        isSimulationPage && "hidden"
+    )}>
       <div className="container mx-auto px-4 md:px-6 py-6">
         <div className="flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="text-sm font-bold text-foreground">
