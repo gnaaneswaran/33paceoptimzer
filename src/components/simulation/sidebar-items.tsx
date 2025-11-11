@@ -3,8 +3,6 @@
 import { useSimulation } from "@/context/simulation-context";
 import {
   SidebarContent,
-  SidebarGroup,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
@@ -36,11 +34,7 @@ export default function SidebarItems() {
   const { selectedSeries, currentView, setCurrentView, setSimulationState } = useSimulation();
 
   const handleNavigation = (view: string) => {
-    if (view === "home") {
-      setSimulationState('selection');
-    } else {
-      setCurrentView(view);
-    }
+    setCurrentView(view);
   };
   
   return (

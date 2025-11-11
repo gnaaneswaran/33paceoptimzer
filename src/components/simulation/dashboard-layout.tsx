@@ -2,13 +2,7 @@
 
 import { Sidebar, SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import {
-    BarChart2,
     Car,
-    Users,
-    Trophy,
-    FileText,
-    Settings,
-    LayoutGrid,
     Bolt,
     Bike,
     Menu,
@@ -25,6 +19,8 @@ import CircuitViewer from "./circuit-viewer";
 import LiveLeaderboard from "./live-leaderboard";
 import TelemetryPanel from "./telemetry-panel";
 import StrategyPanel from "./strategy-panel";
+import DriversView from "./views/drivers-view";
+import ConstructorsView from "./views/constructors-view";
 
 const seriesIcons = {
     F1: <Car className="size-5" />,
@@ -32,9 +28,53 @@ const seriesIcons = {
     MotoGP: <Bike className="size-5" />,
 };
 
+const MainDashboard = () => (
+    <div className="flex-1 p-4 md:p-6 overflow-y-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2">
+                <CircuitViewer />
+            </div>
+            <div className="flex flex-col gap-6">
+                <LiveLeaderboard />
+                <TelemetryPanel />
+                <StrategyPanel />
+            </div>
+        </div>
+
+        <div className="mt-6 p-6 bg-card border border-border/50 rounded-lg">
+            <h3 className="font-semibold text-foreground">Session Timeline & Replay</h3>
+            <div className="h-24 flex items-center justify-center text-muted-foreground">
+            [Replay Scrubber and Event Timeline Placeholder]
+            </div>
+        </div>
+
+        <div className="mt-6 p-6 bg-card border border-border/50 rounded-lg">
+            <h3 className="font-semibold text-foreground">Comparative Analytics</h3>
+            <div className="h-40 flex items-center justify-center text-muted-foreground">
+            [Telemetry Comparison and Heatmap Placeholder]
+            </div>
+        </div>
+    </div>
+);
+
+
 const DashboardContent = () => {
-    const { selectedSeries } = useSimulation();
+    const { selectedSeries, currentView } = useSimulation();
     
+    const renderContent = () => {
+        switch (currentView) {
+            case 'simulate':
+                return <MainDashboard />;
+            case 'drivers':
+                return <DriversView />;
+            case 'constructors':
+                return <ConstructorsView />;
+            // Add other views here
+            default:
+                return <MainDashboard />;
+        }
+    };
+
     return (
         <div className="flex flex-col flex-1 h-full">
             <div className="p-4 md:p-6 border-b border-border">
@@ -54,32 +94,7 @@ const DashboardContent = () => {
                     </div>
                 </div>
             </div>
-            <div className="flex-1 p-4 md:p-6 overflow-y-auto">
-                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <div className="lg:col-span-2">
-                        <CircuitViewer />
-                    </div>
-                    <div className="flex flex-col gap-6">
-                        <LiveLeaderboard />
-                        <TelemetryPanel />
-                        <StrategyPanel />
-                    </div>
-                </div>
-
-                <div className="mt-6 p-6 bg-card border border-border/50 rounded-lg">
-                    <h3 className="font-semibold text-foreground">Session Timeline & Replay</h3>
-                    <div className="h-24 flex items-center justify-center text-muted-foreground">
-                    [Replay Scrubber and Event Timeline Placeholder]
-                    </div>
-                </div>
-
-                <div className="mt-6 p-6 bg-card border border-border/50 rounded-lg">
-                    <h3 className="font-semibold text-foreground">Comparative Analytics</h3>
-                    <div className="h-40 flex items-center justify-center text-muted-foreground">
-                    [Telemetry Comparison and Heatmap Placeholder]
-                    </div>
-                </div>
-            </div>
+            {renderContent()}
         </div>
     );
 };
@@ -88,7 +103,7 @@ const DashboardContent = () => {
 export default function DashboardLayout() {
   return (
     <SidebarProvider>
-        <div className="flex">
+        <div className="flex h-[calc(100vh-theme(spacing.16))]">
             <Sidebar>
                 <SidebarItems />
             </Sidebar>
