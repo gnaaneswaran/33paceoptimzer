@@ -1,3 +1,4 @@
+
 export type Constructor = {
     id: string;
     name: string;
@@ -25,8 +26,8 @@ export const constructors: Constructor[] = [
         name: 'Mercedes-AMG Petronas F1 Team',
         base: 'Brackley, United Kingdom',
         team_principal: 'Toto Wolff',
-        car_numbers: '63, 12',
-        drivers: ['George Russell', 'Kimi Antonelli'],
+        car_numbers: '12, 63',
+        drivers: ['Kimi Antonelli', 'George Russell'],
         championships: 8,
         history: 'Returned as a works team in 2010 and dominated the turbo-hybrid era from 2014 to 2021.'
     },
@@ -35,8 +36,8 @@ export const constructors: Constructor[] = [
         name: 'Oracle Red Bull Racing',
         base: 'Milton Keynes, United Kingdom',
         team_principal: 'Laurent Mekies',
-        car_numbers: '1, 11',
-        drivers: ['Max Verstappen', 'Sergio Pérez'],
+        car_numbers: '1, 22',
+        drivers: ['Max Verstappen', 'Yuki Tsunoda'],
         championships: 6,
         history: 'Known for its cutting-edge aerodynamics and dominant hybrid-era engineering, Red Bull Racing continues its success with Verstappen leading multiple title runs. Since debuting in 2005, the team has secured world titles with both Sebastian Vettel and Max Verstappen, establishing itself as one of Formula 1’s most successful modern constructors.'
     },
@@ -62,11 +63,11 @@ export const constructors: Constructor[] = [
     },
     {
         id: 'alpine',
-        name: 'BWT Alpine F1 Team',
+        name: 'Alpine F1 Team',
         base: 'Enstone, United Kingdom',
         team_principal: 'Bruno Famin',
-        car_numbers: '10, 31',
-        drivers: ['Pierre Gasly', 'Esteban Ocon'],
+        car_numbers: '10, 43',
+        drivers: ['Pierre Gasly', 'Franco Colapinto'],
         championships: 2,
         history: 'The team has a long history under various names, most notably as Benetton and Renault, winning championships with Michael Schumacher and Fernando Alonso.'
     },
@@ -75,8 +76,8 @@ export const constructors: Constructor[] = [
         name: 'MoneyGram Haas F1 Team',
         base: 'Kannapolis, United States',
         team_principal: 'Ayao Komatsu',
-        car_numbers: '20, 87',
-        drivers: ['Oliver Bearman', 'Kevin Magnussen'],
+        car_numbers: '31, 87',
+        drivers: ['Esteban Ocon', 'Oliver Bearman'],
         championships: 0,
         history: 'The only American-led team on the grid, Haas joined Formula 1 in 2016, known for its close technical partnership with Ferrari.'
     },
@@ -85,8 +86,8 @@ export const constructors: Constructor[] = [
         name: 'Williams Racing',
         base: 'Grove, United Kingdom',
         team_principal: 'James Vowles',
-        car_numbers: '2, 23',
-        drivers: ['Logan Sargeant', 'Alexander Albon'],
+        car_numbers: '23, 55',
+        drivers: ['Alexander Albon', 'Carlos Sainz'],
         championships: 9,
         history: 'A legendary team in F1 history, Williams has a storied past of championship success but has faced challenges in recent years. Currently in a revival phase.'
     },
@@ -95,8 +96,8 @@ export const constructors: Constructor[] = [
         name: 'Kick Sauber F1 Team',
         base: 'Hinwil, Switzerland',
         team_principal: 'Alessandro Alunni Bravi',
-        car_numbers: '24, 77',
-        drivers: ['Zhou Guanyu', 'Valtteri Bottas'],
+        car_numbers: '8, 27',
+        drivers: ['Gabriel Bortoleto', 'Nico Hülkenberg'],
         championships: 0,
         history: 'Operating under the Alfa Romeo name until 2023, the Sauber team is set to become the Audi works team in 2026.'
     },
@@ -105,8 +106,8 @@ export const constructors: Constructor[] = [
         name: 'Visa Cash App RB F1 Team',
         base: 'Faenza, Italy',
         team_principal: 'Alan Permane',
-        car_numbers: '3, 22',
-        drivers: ['Daniel Ricciardo', 'Yuki Tsunoda'],
+        car_numbers: '30, 37',
+        drivers: ['Liam Lawson', 'Isack Hadjar'],
         championships: 0,
         history: 'Formerly known as Toro Rosso and AlphaTauri, the team serves as the junior team for Red Bull Racing, focusing on developing new talent.'
     }
