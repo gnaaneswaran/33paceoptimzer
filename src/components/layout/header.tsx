@@ -19,7 +19,7 @@ export default function Header() {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
-  const { setSelectedSeries } = useSimulation();
+  const { setSimulationState } = useSimulation();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -33,7 +33,7 @@ export default function Header() {
 
   const handleSimulationsClick = () => {
     if (pathname === '/simulation') {
-      setSelectedSeries(null);
+      setSimulationState('selection');
     }
   };
 

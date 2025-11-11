@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { Car, Bolt, Bike } from 'lucide-react';
 import SeriesCard from './series-card';
+import { useSimulation } from '@/context/simulation-context';
 
 type Series = 'F1' | 'FE' | 'MotoGP';
 
@@ -27,11 +28,8 @@ const seriesData = [
   },
 ];
 
-interface SelectionScreenProps {
-  onSelectSeries: (series: Series) => void;
-}
-
-export default function SelectionScreen({ onSelectSeries }: SelectionScreenProps) {
+export default function SelectionScreen() {
+    const { setSelectedSeries } = useSimulation();
   return (
     <motion.div 
         className="min-h-[calc(100vh-theme(spacing.16))] w-full flex flex-col items-center justify-center p-4"
@@ -52,7 +50,7 @@ export default function SelectionScreen({ onSelectSeries }: SelectionScreenProps
           >
             <SeriesCard 
               series={series}
-              onSelect={() => onSelectSeries(series.id)}
+              onSelect={() => setSelectedSeries(series.id)}
             />
           </motion.div>
         ))}

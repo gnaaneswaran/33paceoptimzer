@@ -33,11 +33,11 @@ const menuItems = [
 ];
 
 export default function SidebarItems() {
-  const { selectedSeries, currentView, setCurrentView, setSelectedSeries } = useSimulation();
+  const { selectedSeries, currentView, setCurrentView, setSimulationState } = useSimulation();
 
   const handleNavigation = (view: string) => {
     if (view === "home") {
-      setSelectedSeries(null);
+      setSimulationState('selection');
     } else {
       setCurrentView(view);
     }
