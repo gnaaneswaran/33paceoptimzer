@@ -11,7 +11,6 @@ export default function Footer() {
   return (
     <footer className={cn(
         "bg-transparent border-t border-border/10 mt-24",
-        isSimulationPage && "hidden"
     )}>
       <div className="container mx-auto px-4 md:px-6 py-6">
         <div className="flex flex-col md:flex-row justify-between items-center gap-4">

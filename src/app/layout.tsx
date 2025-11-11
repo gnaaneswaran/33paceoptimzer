@@ -4,6 +4,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { SimulationProvider } from '@/context/simulation-context';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
@@ -28,9 +29,11 @@ export default function RootLayout({
         />
       </head>
       <body className={cn('font-body antialiased', inter.variable)}>
-        <TooltipProvider>
-            {children}
-        </TooltipProvider>
+        <SimulationProvider>
+          <TooltipProvider>
+              {children}
+          </TooltipProvider>
+        </SimulationProvider>
         <Toaster />
       </body>
     </html>

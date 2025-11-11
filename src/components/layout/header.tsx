@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { usePathname } from 'next/navigation';
 import { cn } from "@/lib/utils";
+import { useSimulation } from "@/context/simulation-context";
 
 const navLinks = [
   { href: "/#features", label: "Features" },
@@ -18,6 +19,7 @@ export default function Header() {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
+  const { setSelectedSeries } = useSimulation();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -27,14 +29,19 @@ export default function Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
   
-  const isSimulationPage = pathname === '/simulation';
+  const isHomePage = pathname === '/';
+
+  const handleSimulationsClick = () => {
+    if (pathname === '/simulation') {
+      setSelectedSeries(null);
+    }
+  };
 
   return (
     <header 
       className={cn(
         `fixed top-0 left-0 right-0 z-50 transition-colors duration-300`,
-        isScrolled || isSimulationPage ? 'bg-background/80 backdrop-blur-sm border-b border-border/50' : 'bg-transparent',
-        isSimulationPage && "hidden" // Hide header on simulation page as sidebar takes over
+        isScrolled || !isHomePage ? 'bg-background/80 backdrop-blur-sm border-b border-border/50' : 'bg-transparent',
       )}
     >
       <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
@@ -45,7 +52,7 @@ export default function Header() {
           </span>
         </Link>
         <nav className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => (
+          {isHomePage && navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
@@ -54,8 +61,8 @@ export default function Header() {
               {link.label}
             </a>
           ))}
-           <Link href="/simulation" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-              Simulation
+           <Link href="/simulation" onClick={handleSimulationsClick} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+              Simulations
             </Link>
         </nav>
         <div className="hidden md:flex items-center gap-2">
@@ -63,7 +70,7 @@ export default function Header() {
             View Demo
           </Button>
           <Button asChild size="sm" className="font-semibold haas-glow haas-glow-hover">
-            <Link href="/simulation">Start Simulation</Link>
+            <Link href="/simulation" onClick={handleSimulationsClick}>Start Simulation</Link>
           </Button>
         </div>
         <div className="md:hidden">
@@ -83,7 +90,7 @@ export default function Header() {
                   </span>
                 </Link>
                 <nav className="flex flex-col items-center gap-8 text-center">
-                  {navLinks.map((link) => (
+                  {isHomePage && navLinks.map((link) => (
                     <a
                       key={link.href}
                       href={link.href}
@@ -93,13 +100,13 @@ export default function Header() {
                       {link.label}
                     </a>
                   ))}
-                   <Link href="/simulation" className="text-2xl font-medium text-foreground transition-colors hover:text-primary" onClick={() => setIsSheetOpen(false)}>
-                      Simulation
+                   <Link href="/simulation" className="text-2xl font-medium text-foreground transition-colors hover:text-primary" onClick={() => { setIsSheetOpen(false); handleSimulationsClick(); }}>
+                      Simulations
                     </Link>
                 </nav>
                 <div className="mt-16 flex flex-col gap-4 w-4/5">
                     <Button variant="outline" size="lg" className="font-semibold border-primary text-foreground bg-transparent hover:bg-primary/10 hover:text-foreground" onClick={() => setIsSheetOpen(false)}>View Demo</Button>
-                    <Button asChild size="lg" className="font-semibold haas-glow" onClick={() => setIsSheetOpen(false)}><Link href="/simulation">Start Simulation</Link></Button>
+                    <Button asChild size="lg" className="font-semibold haas-glow" onClick={() => { setIsSheetOpen(false); handleSimulationsClick(); }}><Link href="/simulation">Start Simulation</Link></Button>
                 </div>
               </div>
             </SheetContent>
