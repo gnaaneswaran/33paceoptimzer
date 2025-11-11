@@ -7,7 +7,7 @@ import { circuits } from "@/data/circuits";
 import { AnimatePresence, motion } from "framer-motion";
 import type { LeaderboardDriver } from "@/data/leaderboard";
 
-export default function CircuitViewer({ drivers }: { drivers: LeaderboardDriver[] }) {
+export default function CircuitViewer() {
     const { selectedSeries, selectedCircuit, setSelectedCircuit, currentView } = useSimulation();
 
     const handleCircuitChange = (circuitId: string) => {
@@ -67,7 +67,7 @@ export default function CircuitViewer({ drivers }: { drivers: LeaderboardDriver[
                             transition={{ duration: 0.3 }}
                             className="w-full h-full flex items-center justify-center"
                         >
-                            <CircuitComponent drivers={drivers} />
+                            <CircuitComponent />
                         </motion.div>
                     </AnimatePresence>
                 </div>

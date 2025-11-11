@@ -67,15 +67,10 @@ const LeaderboardRow = ({ driver }: { driver: LeaderboardDriver }) => {
     );
 };
 
-export default function LiveLeaderboard({ drivers, setDrivers }: { drivers: LeaderboardDriver[], setDrivers: React.Dispatch<React.SetStateAction<LeaderboardDriver[]>>}) {
+export default function LiveLeaderboard() {
+    const [drivers, setDrivers] = useState<LeaderboardDriver[]>(initialLeaderboardDrivers);
 
     useEffect(() => {
-        setDrivers(initialLeaderboardDrivers);
-    }, [setDrivers]);
-
-    useEffect(() => {
-        if (drivers.length === 0) return;
-
         const simulationInterval = setInterval(() => {
             setDrivers(prevDrivers => {
                 let newDrivers = [...prevDrivers];
@@ -114,7 +109,7 @@ export default function LiveLeaderboard({ drivers, setDrivers }: { drivers: Lead
         }, 2000);
 
         return () => clearInterval(simulationInterval);
-    }, [drivers, setDrivers]);
+    }, []);
 
 
     return (

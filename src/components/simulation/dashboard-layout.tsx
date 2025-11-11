@@ -32,14 +32,14 @@ const seriesIcons = {
     MotoGP: <Bike className="size-5" />,
 };
 
-const MainDashboard = ({ drivers }: { drivers: LeaderboardDriver[] }) => (
+const MainDashboard = () => (
     <div className="flex-1 p-4 md:p-6 overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-full">
             <div className="lg:col-span-7 xl:col-span-8 h-full">
-                <CircuitViewer drivers={drivers} />
+                <CircuitViewer />
             </div>
             <div className="lg:col-span-5 xl:col-span-4 h-full flex flex-col gap-6">
-                <LiveLeaderboard setDrivers={React.useState(drivers)[1]} drivers={drivers} />
+                <LiveLeaderboard />
                  <ScrollArea className="flex-1">
                     <div className="flex flex-col gap-6 pr-1">
                         <TelemetryPanel />
@@ -54,12 +54,11 @@ const MainDashboard = ({ drivers }: { drivers: LeaderboardDriver[] }) => (
 
 const DashboardContent = () => {
     const { selectedSeries, currentView } = useSimulation();
-    const [drivers, setDrivers] = React.useState<LeaderboardDriver[]>([]);
     
     const renderContent = () => {
         switch (currentView) {
             case 'simulate':
-                return <MainDashboard drivers={drivers} />;
+                return <MainDashboard />;
             case 'drivers':
                 return <DriversView />;
             case 'constructors':
@@ -68,7 +67,7 @@ const DashboardContent = () => {
                 return <LeaderboardView />;
             // Add other views here
             default:
-                return <MainDashboard drivers={drivers} />;
+                return <MainDashboard />;
         }
     };
 

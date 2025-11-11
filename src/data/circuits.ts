@@ -7,7 +7,7 @@ import { LeaderboardDriver } from "./leaderboard";
 export type Circuit = {
     id: string;
     name: string;
-    component: React.ComponentType<{ drivers: LeaderboardDriver[] }>;
+    component: React.ComponentType<{}>;
 };
 
 export const circuits: Circuit[] = [

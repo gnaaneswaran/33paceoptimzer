@@ -3,8 +3,9 @@
 
 import React from 'react';
 import type { LeaderboardDriver } from '@/data/leaderboard';
+import { initialLeaderboardDrivers } from '@/data/leaderboard';
 
-export const CotaCircuit = ({ drivers }: { drivers: LeaderboardDriver[] }) => (
+export const CotaCircuit = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 600 450"
@@ -52,7 +53,7 @@ export const CotaCircuit = ({ drivers }: { drivers: LeaderboardDriver[] }) => (
         <line x1="518" y1="48" x2="522" y2="30" stroke="rgba(0, 0, 255, 0.7)" strokeWidth="2" />
         <text x="525" y="30" fill="rgba(0, 0, 255, 0.7)" fontSize="10" fontFamily="monospace">S2</text>
         
-        {drivers.map((driver, index) => (
+        {initialLeaderboardDrivers.map((driver, index) => (
           <circle key={driver.shortName} r="6" fill={driver.teamColor}>
             <animateMotion dur={`${60 + index * 0.4}s`} begin={`-${index * 0.5}s`} repeatCount="indefinite" rotate="auto">
                 <mpath href="#centerline" />

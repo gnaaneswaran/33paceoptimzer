@@ -1,7 +1,8 @@
 import React from 'react';
 import type { LeaderboardDriver } from '@/data/leaderboard';
+import { initialLeaderboardDrivers } from '@/data/leaderboard';
 
-export const RedBullRingCircuit = ({ drivers }: { drivers: LeaderboardDriver[] }) => (
+export const RedBullRingCircuit = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 508 425"
@@ -27,7 +28,7 @@ export const RedBullRingCircuit = ({ drivers }: { drivers: LeaderboardDriver[] }
         stroke="transparent"
         strokeWidth="1"
       />
-      {drivers.map((driver, index) => (
+      {initialLeaderboardDrivers.map((driver, index) => (
         <circle key={driver.shortName} r="6" fill={driver.teamColor}>
             <animateMotion dur={`${45 + index * 0.4}s`} begin={`-${index * 0.5}s`} repeatCount="indefinite" rotate="auto">
                 <mpath href="#centerline" />
