@@ -10,8 +10,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['Inter', 'sans-serif'],
-        headline: ['Inter', 'sans-serif'],
+        body: ['Inter', '"Helvetica Neue"', 'Arial', 'system-ui', 'sans-serif'],
+        headline: ['Inter', '"Helvetica Neue"', 'Arial', 'system-ui', 'sans-serif'],
         code: ['monospace'],
       },
       colors: {
@@ -88,10 +88,15 @@ export default {
             height: '0',
           },
         },
+        'move-lines': {
+            '0%': { 'background-position': '0 0' },
+            '100%': { 'background-position': '-1000px 0' },
+        }
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        'move-lines': 'move-lines 8s linear infinite',
       },
     },
   },
