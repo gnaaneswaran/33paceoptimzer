@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 const MotionShape = () => (
   <div className="relative w-full h-full flex items-center justify-center opacity-30 md:opacity-50">
@@ -73,17 +74,19 @@ export default function Hero() {
           </p>
           <div className="mt-10 flex flex-col sm:flex-row items-center gap-4">
             <Button 
+              asChild
               size="lg" 
               className="font-semibold text-base haas-glow haas-glow-hover transition-transform duration-300 hover:scale-105"
             >
-              Start Simulation
+              <Link href="/simulation">Start Simulation</Link>
             </Button>
             <Button 
+              asChild
               variant="outline" 
               size="lg" 
               className="font-semibold text-base bg-transparent border-primary text-foreground backdrop-blur-sm transition-transform duration-300 hover:scale-105 hover:bg-primary/10"
             >
-              View Demo
+              <Link href="/simulation">View Demo</Link>
             </Button>
           </div>
             <div className="mt-12 flex flex-wrap justify-center items-center gap-x-4 gap-y-2 text-sm text-muted-foreground font-mono">

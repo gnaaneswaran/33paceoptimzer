@@ -66,8 +66,8 @@ export default function Header() {
             </Link>
         </nav>
         <div className="hidden md:flex items-center gap-2">
-          <Button variant="outline" size="sm" className="font-semibold border-primary text-foreground bg-transparent hover:bg-primary/10 hover:text-foreground">
-            View Demo
+          <Button variant="outline" size="sm" asChild className="font-semibold border-primary text-foreground bg-transparent hover:bg-primary/10 hover:text-foreground">
+            <Link href="/simulation">View Demo</Link>
           </Button>
           <Button asChild size="sm" className="font-semibold haas-glow haas-glow-hover">
             <Link href="/simulation" onClick={handleSimulationsClick}>Start Simulation</Link>
@@ -105,8 +105,12 @@ export default function Header() {
                     </Link>
                 </nav>
                 <div className="mt-16 flex flex-col gap-4 w-4/5">
-                    <Button variant="outline" size="lg" className="font-semibold border-primary text-foreground bg-transparent hover:bg-primary/10 hover:text-foreground" onClick={() => setIsSheetOpen(false)}>View Demo</Button>
-                    <Button asChild size="lg" className="font-semibold haas-glow" onClick={() => { setIsSheetOpen(false); handleSimulationsClick(); }}><Link href="/simulation">Start Simulation</Link></Button>
+                    <Button asChild variant="outline" size="lg" className="font-semibold border-primary text-foreground bg-transparent hover:bg-primary/10 hover:text-foreground" onClick={() => setIsSheetOpen(false)}>
+                      <Link href="/simulation">View Demo</Link>
+                    </Button>
+                    <Button asChild size="lg" className="font-semibold haas-glow" onClick={() => { setIsSheetOpen(false); handleSimulationsClick(); }}>
+                      <Link href="/simulation">Start Simulation</Link>
+                    </Button>
                 </div>
               </div>
             </SheetContent>
