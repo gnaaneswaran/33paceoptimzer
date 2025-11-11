@@ -64,7 +64,7 @@ export default function CircuitViewer() {
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.95 }}
                             transition={{ duration: 0.3 }}
-                            className="w-full h-full max-w-full max-h-full"
+                            className="w-full h-full flex items-center justify-center"
                         >
                             <CircuitComponent />
                         </motion.div>
