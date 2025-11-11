@@ -4,12 +4,12 @@ import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import SelectionScreen from "@/components/simulation/selection-screen";
 import DashboardLayout from "@/components/simulation/dashboard-layout";
-import { SimulationProvider, useSimulation } from '@/context/simulation-context';
+import { useSimulation } from '@/context/simulation-context';
 import { AnimatePresence, motion } from 'framer-motion';
 import IntroScreen from "@/components/simulation/intro-screen";
 
 const SimulationContent = () => {
-  const { simulationState, setSelectedSeries } = useSimulation();
+  const { simulationState } = useSimulation();
 
   return (
     <AnimatePresence mode="wait">
@@ -55,14 +55,12 @@ const SimulationContent = () => {
 
 export default function SimulationPage() {
   return (
-    <SimulationProvider>
-        <div className="flex flex-col min-h-screen bg-background text-foreground">
-            <Header />
-            <main className="flex-1 flex flex-col pt-16">
-                <SimulationContent />
-            </main>
-            <Footer />
-        </div>
-    </SimulationProvider>
+      <div className="flex flex-col min-h-screen bg-background text-foreground">
+          <Header />
+          <main className="flex-1 flex flex-col pt-16">
+              <SimulationContent />
+          </main>
+          <Footer />
+      </div>
   );
 }

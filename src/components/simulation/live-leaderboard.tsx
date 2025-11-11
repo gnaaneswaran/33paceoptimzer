@@ -1,13 +1,14 @@
 "use client"
 
-import { useState, useEffect } from 'react';
+import { useRef, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { initialLeaderboardDrivers, LeaderboardDriver } from '@/data/leaderboard';
+import { LeaderboardDriver } from '@/data/leaderboard';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { ChevronUp, ChevronDown, Minus } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useSimulation } from '@/context/simulation-context';
 
 const getPositionClass = (pos: number) => {
     if (pos === 1) return 'bg-yellow-500/5 text-yellow-400';
@@ -68,10 +69,22 @@ const LeaderboardRow = ({ driver }: { driver: LeaderboardDriver }) => {
 };
 
 export default function LiveLeaderboard() {
-    const [drivers, setDrivers] = useState<LeaderboardDriver[]>(initialLeaderboardDrivers);
+    const { drivers, setDrivers, isRunning, isPaused, simulationSpeed } = useSimulation();
+    const animationFrameId = useRef<number>();
+    const lastUpdateTime = useRef<number>(0);
 
-    useEffect(() => {
-        const simulationInterval = setInterval(() => {
+    const simulationLoop = (timestamp: number) => {
+        if (!isRunning || isPaused) {
+            cancelAnimationFrame(animationFrameId.current!);
+            return;
+        }
+
+        const elapsed = timestamp - lastUpdateTime.current;
+        const updateInterval = 2000 / simulationSpeed;
+
+        if (elapsed > updateInterval) {
+            lastUpdateTime.current = timestamp;
+
             setDrivers(prevDrivers => {
                 let newDrivers = [...prevDrivers];
                 let leaderTime = 0;
@@ -84,14 +97,12 @@ export default function LiveLeaderboard() {
                     const i = Math.floor(Math.random() * (newDrivers.length - 1));
                     const j = i + 1;
                     if (newDrivers[i] && newDrivers[j]) {
-                        // Swap drivers
                         [newDrivers[i], newDrivers[j]] = [newDrivers[j], newDrivers[i]];
                         newDrivers[i].change = 'down';
                         newDrivers[j].change = 'up';
                     }
                 }
                 
-                // Update positions and gaps
                 newDrivers = newDrivers.map((driver, index) => {
                     const newPos = index + 1;
                     let newGap = "+0.000";
@@ -101,15 +112,34 @@ export default function LiveLeaderboard() {
                     } else {
                         leaderTime = 0;
                     }
-                    return { ...driver, pos: newPos, gap: newGap };
+                    const newTyreAge = Math.max(0, driver.tyreAge - (Math.random() * 0.1 * simulationSpeed));
+                    
+                    return { ...driver, pos: newPos, gap: newGap, tyreAge: parseFloat(newTyreAge.toFixed(1)) };
                 });
                 
                 return newDrivers;
             });
-        }, 2000);
+        }
 
-        return () => clearInterval(simulationInterval);
-    }, []);
+        animationFrameId.current = requestAnimationFrame(simulationLoop);
+    };
+
+    useEffect(() => {
+        if (isRunning && !isPaused) {
+            lastUpdateTime.current = performance.now();
+            animationFrameId.current = requestAnimationFrame(simulationLoop);
+        } else {
+            if (animationFrameId.current) {
+                cancelAnimationFrame(animationFrameId.current);
+            }
+        }
+
+        return () => {
+            if (animationFrameId.current) {
+                cancelAnimationFrame(animationFrameId.current);
+            }
+        };
+    }, [isRunning, isPaused, simulationSpeed, setDrivers]);
 
 
     return (
@@ -119,7 +149,7 @@ export default function LiveLeaderboard() {
                     <span>Live Standings</span>
                     <div className="flex items-center gap-2">
                         <span className="text-xs font-mono text-muted-foreground">LAP 52/71</span>
-                        <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
+                        <div className={cn("h-2 w-2 rounded-full", isRunning && !isPaused ? "bg-primary animate-pulse" : "bg-muted-foreground")} />
                     </div>
                 </CardTitle>
                 <div className="text-xs font-mono text-muted-foreground pt-1">
