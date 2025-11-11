@@ -5,12 +5,8 @@ import {
     Car,
     Bolt,
     Bike,
-    Play,
-    Pause,
-    FastForward,
     Info,
     Download,
-    RotateCcw
 } from "lucide-react";
 import SidebarItems from "./sidebar-items";
 import { useSimulation } from "@/context/simulation-context";
@@ -24,7 +20,6 @@ import ConstructorsView from "./views/constructors-view";
 import LeaderboardView from "./views/leaderboard-view";
 import { ScrollArea } from "../ui/scroll-area";
 import React from "react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu";
 
 
 const seriesIcons = {
@@ -54,7 +49,7 @@ const MainDashboard = () => (
 
 
 const DashboardContent = () => {
-    const { selectedSeries, currentView, isRunning, isPaused, runSimulation, pauseSimulation, resetSimulation, simulationSpeed, setSimulationSpeed } = useSimulation();
+    const { selectedSeries, currentView } = useSimulation();
     
     const renderContent = () => {
         switch (currentView) {
@@ -71,14 +66,6 @@ const DashboardContent = () => {
         }
     };
 
-    const handleRunPause = () => {
-        if (isRunning) {
-            pauseSimulation();
-        } else {
-            runSimulation();
-        }
-    };
-
     return (
         <div className="flex flex-col flex-1 h-full">
             <div className="p-4 md:p-6 border-b border-border">
@@ -90,23 +77,6 @@ const DashboardContent = () => {
                         </h1>
                     </div>
                     <div className="flex items-center gap-2 flex-wrap justify-center">
-                        <Button variant="outline" size="sm" onClick={handleRunPause}>
-                            {isRunning && !isPaused ? <Pause className="mr-2 h-4 w-4" /> : <Play className="mr-2 h-4 w-4" />}
-                            {isRunning && !isPaused ? 'Pause' : 'Run'}
-                        </Button>
-                        <Button variant="outline" size="sm" onClick={resetSimulation}><RotateCcw className="mr-2 h-4 w-4" /> Reset</Button>
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                               <Button variant="outline" size="sm"><FastForward className="mr-2 h-4 w-4" /> Speed x{simulationSpeed}</Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent>
-                                <DropdownMenuItem onClick={() => setSimulationSpeed(0.5)}>x0.5</DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => setSimulationSpeed(1)}>x1</DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => setSimulationSpeed(2)}>x2</DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => setSimulationSpeed(4)}>x4</DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-
                         <Button variant="outline" size="sm"><Info className="mr-2 h-4 w-4" /> Judge View</Button>
                         <Button variant="outline" size="sm"><Download className="mr-2 h-4 w-4" /> Export</Button>
                     </div>

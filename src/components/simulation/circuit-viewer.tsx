@@ -5,6 +5,47 @@ import { useSimulation } from "@/context/simulation-context";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { circuits } from "@/data/circuits";
 import { AnimatePresence, motion } from "framer-motion";
+import { Button } from "../ui/button";
+import { Play, Pause, RotateCcw, FastForward } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu";
+import { cn } from "@/lib/utils";
+
+const CircuitControls = () => {
+    const { isRunning, isPaused, runSimulation, pauseSimulation, resetSimulation, simulationSpeed, setSimulationSpeed } = useSimulation();
+
+    const handleRunPause = () => {
+        if (isRunning && !isPaused) {
+            pauseSimulation();
+        } else {
+            runSimulation();
+        }
+    };
+
+    return (
+        <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
+             <Button variant="ghost" size="icon" className="h-8 w-8 bg-card/50 hover:bg-border" onClick={handleRunPause}>
+                {isRunning && !isPaused ? <Pause className="h-4 w-4" /> : <Play className={cn("h-4 w-4", isRunning && isPaused ? "" : "text-primary")} />}
+            </Button>
+            <Button variant="ghost" size="icon" className="h-8 w-8 bg-card/50 hover:bg-border" onClick={resetSimulation}>
+                <RotateCcw className="h-4 w-4" />
+            </Button>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 bg-card/50 hover:bg-border flex items-center gap-1 text-xs">
+                        <FastForward className="h-4 w-4" />
+                        <span className="tabular-nums">x{simulationSpeed}</span>
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                    <DropdownMenuItem onClick={() => setSimulationSpeed(0.5)}>x0.5</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setSimulationSpeed(1)}>x1</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setSimulationSpeed(2)}>x2</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setSimulationSpeed(4)}>x4</DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+        </div>
+    )
+}
 
 export default function CircuitViewer() {
     const { selectedSeries, selectedCircuit, setSelectedCircuit, currentView, drivers } = useSimulation();
@@ -19,8 +60,8 @@ export default function CircuitViewer() {
     const CircuitComponent = selectedCircuit.component;
 
     return (
-        <Card className="h-full bg-card border-border/50 flex flex-col">
-            <CardHeader>
+        <Card className="h-full bg-card border-border/50 flex flex-col relative">
+             <CardHeader>
                 <CardTitle className="text-lg flex justify-between items-center">
                     <AnimatePresence mode="wait">
                         <motion.span
@@ -33,7 +74,7 @@ export default function CircuitViewer() {
                             {selectedCircuit.name}
                         </motion.span>
                     </AnimatePresence>
-                    <div className="flex items-center gap-4">
+                     <div className="flex items-center gap-4">
                         <span className="text-xs font-mono text-muted-foreground">{selectedSeries}</span>
                         {currentView === 'simulate' && (
                             <Select onValueChange={handleCircuitChange} defaultValue={selectedCircuit.id}>
@@ -50,11 +91,11 @@ export default function CircuitViewer() {
                     </div>
                 </CardTitle>
             </CardHeader>
+            <CircuitControls />
             <CardContent className="flex-1 pb-6 flex items-center justify-center">
                  <div className="w-full h-full rounded-md bg-zinc-900/50 p-6 flex items-center justify-center relative overflow-hidden ring-1 ring-inset ring-white/5 transition-all duration-300"
                     style={{
                         boxShadow: 'inset 0 2px 8px rgba(255, 0, 0, 0.08)',
-                        aspectRatio: '1 / 1'
                     }}
                  >
                     <AnimatePresence mode="wait">
