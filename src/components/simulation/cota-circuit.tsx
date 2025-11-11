@@ -9,13 +9,6 @@ export const CotaCircuit = () => (
     viewBox="0 0 600 450"
     aria-label="Circuit of The Americas Track Map"
   >
-    <defs>
-      <linearGradient id="drs-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stopColor="rgba(0, 255, 0, 0.4)" />
-        <stop offset="100%" stopColor="rgba(0, 255, 0, 0)" />
-      </linearGradient>
-    </defs>
-    
     {/* Track Surface */}
     <path
       d="M 520,39 L 517,37 L 508,39 L 449,86 L 402,119 L 345,154 L 283,187 L 271,196 L 271,202 L 282,210 L 282,214 L 275,219 L 269,218 L 258,221 L 254,229 L 259,236 L 288,258 L 293,264 L 295,271 L 294,281 L 280,297 L 268,301 L 257,300 L 219,277 L 210,273 L 205,273 L 196,279 L 161,314 L 153,324 L 154,332 L 168,339 L 294,376 L 331,385 L 345,385 L 349,380 L 349,376 L 321,341 L 318,335 L 318,326 L 350,276 L 351,256 L 361,245 L 365,237 L 363,212 L 366,204 L 378,194 L 411,195 L 418,187 L 431,161 L 436,159 L 440,150 L 520,39 Z"
@@ -54,13 +47,6 @@ export const CotaCircuit = () => (
     <line x1="518" y1="48" x2="522" y2="30" stroke="rgba(0, 0, 255, 0.7)" strokeWidth="2" />
     <text x="525" y="30" fill="rgba(0, 0, 255, 0.7)" fontSize="10" fontFamily="monospace">S2</text>
     
-    {/* DRS Zones - approximate positions */}
-    <path d="M 363,212 L 366,204 L 378,194 L 411,195 L 418,187 L 431,161" stroke="url(#drs-gradient)" strokeWidth="16" strokeLinecap="round" />
-    <text x="400" y="170" fill="lime" fontSize="10" fontFamily="monospace">DRS 1</text>
-    
-    <path d="M 153,324 L 154,332 L 168,339 L 294,376 L 331,385" stroke="url(#drs-gradient)" strokeWidth="16" strokeLinecap="round" />
-    <text x="240" y="340" fill="lime" fontSize="10" fontFamily="monospace">DRS 2</text>
-
     {/* Animated Agent (Car) */}
     <circle r="6" fill="hsl(var(--primary))">
       <animateMotion dur="60s" repeatCount="indefinite" rotate="auto">
