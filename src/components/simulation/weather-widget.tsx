@@ -55,6 +55,7 @@ export default function WeatherWidget() {
       try {
         const weatherData = await getWeatherFlow(selectedCircuit.location);
         setWeather(weatherData);
+        // Keep last 6 updates for sparkline
         setTempHistory(prev => [...prev.slice(-5), { temp: weatherData.temp } ]);
       } catch (err) {
         setError('Weather unavailable');
@@ -106,7 +107,7 @@ export default function WeatherWidget() {
             className="absolute top-4 right-4 z-10 w-52 rounded-lg bg-background/50 backdrop-blur-sm p-3 border border-border/30 shadow-lg"
         >
         {error ? (
-             <div className="flex flex-col items-center justify-center h-full text-center text-destructive gap-2">
+             <div className="flex flex-col items-center justify-center h-full text-center text-destructive gap-2 py-4">
                 <WifiOff className="h-6 w-6" />
                 <span className="text-sm font-semibold">{error}</span>
                 {weather && <span className="text-xs text-muted-foreground">Using stale data</span>}
