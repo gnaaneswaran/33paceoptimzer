@@ -1,4 +1,5 @@
 
+
 export type Constructor = {
     id: string;
     name: string;
@@ -244,4 +245,6 @@ export const feConstructors: Constructor[] = [
         drivers: ['António Félix da Costa', 'Pascal Wehrlein'],
         championships: 0,
         history: 'Joining in Season 6, Porsche has quickly become a front-running team, known for its strong qualifying pace and efficient race car.',
-        teamColor: '#
+        teamColor: '#FFFFFF'
+    }
+];
