@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useSimulation } from "@/context/simulation-context";
@@ -20,11 +21,14 @@ import {
   CircleUser,
   LogOut,
   Bolt,
+  LayoutDashboard,
 } from "lucide-react";
 import { Separator } from "../ui/separator";
+import Link from "next/link";
 
 const menuItems = [
   { id: "simulate", label: "Simulate Race", icon: <LayoutGrid /> },
+  { id: "dashboard", label: "Dashboard", icon: <LayoutDashboard />, href: "/dashboard" },
   { id: "drivers", label: "Drivers Info", icon: <Users /> },
   { id: "constructors", label: "Constructors Info", icon: <Car /> },
   { id: "leaderboard", label: "F1 2025 Leaderboard", icon: <Trophy />, series: "F1" },
@@ -33,7 +37,7 @@ const menuItems = [
 ];
 
 export default function SidebarItems() {
-  const { selectedSeries, currentView, setCurrentView, setSimulationState } = useSimulation();
+  const { selectedSeries, currentView, setCurrentView } = useSimulation();
 
   const handleNavigation = (view: string) => {
     setCurrentView(view);
@@ -52,6 +56,20 @@ export default function SidebarItems() {
           {menuItems.map((item) =>
             (!item.series || item.series === selectedSeries) && (
               <SidebarMenuItem key={`${item.id}-${item.series || 'common'}`}>
+                 {item.href ? (
+                  <Link href={item.href} passHref legacyBehavior>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={currentView === item.id}
+                      tooltip={{ children: item.label }}
+                    >
+                      <a>
+                        {item.icon}
+                        <span>{item.label}</span>
+                      </a>
+                    </SidebarMenuButton>
+                  </Link>
+                ) : (
                 <SidebarMenuButton
                   onClick={() => handleNavigation(item.id)}
                   isActive={currentView === item.id}
@@ -60,6 +78,7 @@ export default function SidebarItems() {
                   {item.icon}
                   <span>{item.label}</span>
                 </SidebarMenuButton>
+                )}
               </SidebarMenuItem>
             )
           )}
