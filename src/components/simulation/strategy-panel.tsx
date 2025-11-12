@@ -1,38 +1,36 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
+const DataPoint = ({ label, value, valueClassName }: { label: string; value: React.ReactNode, valueClassName?: string }) => (
+    <div className="flex justify-between items-baseline">
+        <span className="text-muted-foreground">{label}</span>
+        <span className={`font-semibold text-foreground ${valueClassName}`}>{value}</span>
+    </div>
+);
+
 export default function StrategyPanel() {
   return (
     <Card className="bg-card border-border/50">
       <CardHeader>
-        <CardTitle className="text-lg">Strategy: VER</CardTitle>
+        <CardTitle className="text-lg">Stint & Telemetry: VER</CardTitle>
       </CardHeader>
-      <CardContent className="text-sm font-mono space-y-4">
-        <div>
-          <h4 className="font-bold text-muted-foreground mb-2">Current Stint</h4>
-          <div className="flex justify-between items-center">
-            <span>Tyre: Hard (C2)</span>
-            <span>Laps: 12/35</span>
-          </div>
-          <div className="w-full bg-muted/20 rounded-full h-1.5 mt-1">
-            <div className="bg-primary h-1.5 rounded-full" style={{ width: `${(12/35)*100}%` }}></div>
-          </div>
-        </div>
-
-        <div>
-          <h4 className="font-bold text-muted-foreground mb-2">Optimal Pit Window</h4>
-          <div className="flex justify-between items-center">
-            <span>Projected Laps</span>
-            <Badge variant="secondary">55 - 58</Badge>
-          </div>
+      <CardContent className="text-sm font-mono grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+        {/* Column 1 */}
+        <div className="space-y-3">
+            <DataPoint label="Tyre" value={<Badge variant="secondary" className="bg-white text-black font-bold">Hard C2</Badge>} />
+            <DataPoint label="Tyre Age" value="12 Laps" />
+            <DataPoint label="Pace vs. Avg" value="-0.18s" valueClassName="text-green-400" />
+            <DataPoint label="Est. Tyre Life" value="23 Laps" />
+            <DataPoint label="Track Temp" value="42°C" />
         </div>
         
-        <div>
-          <h4 className="font-bold text-muted-foreground mb-2">Projected Position</h4>
-          <div className="flex justify-between items-center">
-            <span>Post-Pit Position</span>
-            <Badge variant="secondary">P3 (Gap: +2.4s)</Badge>
-          </div>
+        {/* Column 2 */}
+        <div className="space-y-3">
+            <DataPoint label="Driver State" value={<Badge variant="secondary" className="bg-yellow-500/10 text-yellow-400">P1 - Leading</Badge>} />
+            <DataPoint label="Current Lap" value="52 / 71" />
+            <DataPoint label="Fuel Load" value="28 kg" />
+            <DataPoint label="Next Pit Window" value="Laps 55-58" />
+            <DataPoint label="Grip Level" value="96%" />
         </div>
       </CardContent>
     </Card>
