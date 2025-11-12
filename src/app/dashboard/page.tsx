@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -53,14 +54,32 @@ export default function DashboardPage() {
                         const time = Math.max(90000 * (1 - 0.25 * Math.cos(newPos * Math.PI * 2)), 85000);
                         return { ...d, pos: newPos, lap: newLap, time };
                     });
+                    
+                    newDrivers.sort((a,b) => (b.lap + b.pos) - (a.lap + a.pos));
+
                     return newDrivers;
                 });
             }
 
             drivers.forEach((d, i) => {
+                const driverForPos = drivers.find(drv => drv.id === d.id);
+                if (!driverForPos) return;
+
+                const currentPos = driverForPos.pos;
                 const prev = lastPositions.current[i];
                 const t = Math.min(1, 0.15 * (dt * 60));
-                const displayPos = prev + (d.pos - prev) * t;
+                
+                let displayPos = prev + (currentPos - prev) * t;
+
+                 // Handle lap crossing for smooth interpolation
+                if (currentPos < prev && prev > 0.9 && currentPos < 0.1) {
+                    const dist = (1 - prev) + currentPos;
+                    displayPos = prev + dist * t;
+                    if(displayPos >= 1) displayPos -= 1;
+                } else {
+                    displayPos = prev + (currentPos - prev) * t;
+                }
+                
                 lastPositions.current[i] = displayPos;
 
                 const p = pathRef.current?.getPointAtLength(((displayPos % 1 + 1) % 1) * pathLen);
@@ -79,7 +98,9 @@ export default function DashboardPage() {
                 cancelAnimationFrame(requestRef.current);
             }
         };
-    }, [running, speedFactor, drivers]);
+    }, [running, speedFactor]);
+
+    const sortedDrivers = [...drivers].sort((a,b) => (b.lap + b.pos) - (a.lap + a.pos));
 
     return (
         <div className="dashboard-app">
@@ -112,7 +133,7 @@ export default function DashboardPage() {
 
                 <div className="dashboard-main">
                     <div className="dashboard-list dashboard-panel">
-                        {drivers.map((d, i) => (
+                        {sortedDrivers.map((d, i) => (
                             <div className="dashboard-driver" key={d.id}>
                                 <div className="dashboard-badge" style={{ background: d.color }}>{i + 1}</div>
                                 <div style={{ minWidth: '90px' }}>{d.id}</div>
@@ -132,7 +153,7 @@ export default function DashboardPage() {
                             <path d="M180,120 C240,40 480,20 620,90 C740,150 920,120 980,200 C1050,300 940,420 800,420 C690,420 540,520 420,480 C300,440 200,520 160,420 C120,320 140,240 180,200 C220,160 180,120 180,120 Z"
                                 fill="none" stroke="#0f1720" strokeWidth="8" />
                             <g ref={carsLayerRef}>
-                                {drivers.map(d => (
+                                {initialDrivers.map(d => (
                                     <g key={d.id} id={`car-${d.id}`}>
                                         <circle className="driver-dot" r="8" fill={d.color}></circle>
                                         <text className="driver-label" x="0" y="-14">{d.id}</text>
