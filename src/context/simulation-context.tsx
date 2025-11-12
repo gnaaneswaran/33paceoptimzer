@@ -88,9 +88,9 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
     
     let driverPool: AnyDriver[] = [];
     if (series === 'FE') {
-      driverPool = initialFELeaderboardDrivers;
-    } else {
-      driverPool = initialLeaderboardDrivers;
+      driverPool = [...initialFELeaderboardDrivers];
+    } else { // Default to F1
+      driverPool = [...initialLeaderboardDrivers];
     }
 
     const driversToShow = driverPool.slice(0, config.numCars).map((driver, index) => ({
@@ -117,23 +117,26 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
       const storedCircuit = circuits.find(c => c.id === storedCircuitId);
       if (storedCircuit) {
         _setSelectedCircuit(storedCircuit);
-         _setSimulationConfig(prev => ({ ...prev, trackId: storedCircuit.id }));
+         _setSimulationConfig(prev => ({ ...prev, trackId: storedCircuit.id, numCars: prev.numCars || 10 }));
       }
     }
-    resetSimulation();
+    // Initialize with default config
+    resetSimulation(selectedSeries, simulationConfig);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const setSelectedCircuit = (circuit: Circuit) => {
     _setSelectedCircuit(circuit);
     localStorage.setItem('selectedCircuit', circuit.id);
-    _setSimulationConfig(prev => ({...prev, trackId: circuit.id }));
-    resetSimulation(selectedSeries, { ...simulationConfig, trackId: circuit.id });
+    const newConfig = { ...simulationConfig, trackId: circuit.id };
+    _setSimulationConfig(newConfig);
+    resetSimulation(selectedSeries, newConfig);
   };
 
   const setSelectedSeries = (series: Series | null) => {
     _setSelectedSeries(series);
     if (series) {
-      resetSimulation(series);
+      // Don't reset here, wait for config submission
       setSimulationState('configuring');
     } else {
       setSimulationState('selection');
@@ -141,10 +144,10 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   };
 
   useEffect(() => {
-    if (!selectedSeries) {
-      setSimulationState('selection');
+    if (simulationState === 'selection') {
+      _setSelectedSeries(null);
     }
-  }, [selectedSeries]);
+  }, [simulationState]);
 
 
   return (

@@ -1,3 +1,4 @@
+
 "use client";
 
 import Header from "@/components/layout/header";
@@ -32,7 +33,7 @@ const SimulationContent = () => {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3 }}
-          className="flex-1 flex flex-col items-center justify-center"
+          className="flex-1 flex flex-col items-center justify-center p-4"
         >
             <SimulationConfigDialog />
         </motion.div>

@@ -270,7 +270,7 @@ export function SimulationConfigDialog() {
 
           </CardContent>
           <CardFooter className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setSimulationState('selection')}>Cancel</Button>
+            <Button type="button" variant="ghost" onClick={() => setSimulationState('selection')}>Cancel</Button>
             <Button type="submit">Launch Simulation</Button>
           </CardFooter>
         </form>
