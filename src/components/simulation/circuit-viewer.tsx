@@ -23,15 +23,15 @@ const CircuitControls = () => {
 
     return (
         <div className="flex items-center gap-2">
-             <Button variant="ghost" size="icon" className="h-8 w-8 bg-card/50 hover:bg-border" onClick={handleRunPause}>
+             <Button variant="ghost" size="icon" className="h-8 w-8 bg-zinc-900/80 hover:bg-border" onClick={handleRunPause}>
                 {isRunning && !isPaused ? <Pause className="h-4 w-4" /> : <Play className={cn("h-4 w-4", isRunning && isPaused ? "" : "text-primary")} />}
             </Button>
-            <Button variant="ghost" size="icon" className="h-8 w-8 bg-card/50 hover:bg-border" onClick={resetSimulation}>
+            <Button variant="ghost" size="icon" className="h-8 w-8 bg-zinc-900/80 hover:bg-border" onClick={resetSimulation}>
                 <RotateCcw className="h-4 w-4" />
             </Button>
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm" className="h-8 bg-card/50 hover:bg-border flex items-center gap-1 text-xs px-2">
+                    <Button variant="ghost" size="sm" className="h-8 bg-zinc-900/80 hover:bg-border flex items-center gap-1 text-xs px-2">
                         <FastForward className="h-4 w-4" />
                         <span className="tabular-nums">x{simulationSpeed}</span>
                     </Button>
