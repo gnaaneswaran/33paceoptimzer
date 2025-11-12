@@ -118,6 +118,10 @@ export default function DashboardPage() {
                     <div className="dashboard-dot" style={{ background: '#2a3946' }}></div>
                     <div className="dashboard-lbl">Standings</div>
                 </div>
+                <div className="dashboard-link">
+                    <div className="dashboard-dot" style={{ background: '#2a3946' }}></div>
+                    <div className="dashboard-lbl">Telemetry</div>
+                </div>
             </nav>
 
             <div className="dashboard-content">
