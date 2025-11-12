@@ -30,18 +30,22 @@ const seriesIcons = {
 };
 
 const MainDashboard = () => (
-    <div className="flex flex-1 overflow-hidden h-full">
-        <div className="w-[55%] h-full p-4 md:p-6">
+     <div className="flex-1 grid grid-cols-10 gap-6 p-4 md:p-6">
+        <div className="col-span-10 lg:col-span-5 h-full">
             <CircuitViewer />
         </div>
-        <div className="w-[25%] h-full flex flex-col gap-6 p-4 md:p-6 overflow-hidden">
-            <LiveLeaderboard />
-             <ScrollArea className="flex-1 pr-1">
-                <div className="flex flex-col gap-6">
-                    <TelemetryPanel />
-                    <StrategyPanel />
-                </div>
-            </ScrollArea>
+        <div className="col-span-10 lg:col-span-5 flex flex-col gap-6">
+            <div className="flex-[2_2_0%] overflow-hidden">
+                <LiveLeaderboard />
+            </div>
+            <div className="flex-[1_1_0%] overflow-hidden">
+                <ScrollArea className="h-full pr-1">
+                    <div className="flex flex-col gap-6">
+                        <TelemetryPanel />
+                        <StrategyPanel />
+                    </div>
+                </ScrollArea>
+            </div>
         </div>
     </div>
 );
@@ -81,7 +85,7 @@ const DashboardContent = () => {
                     </div>
                 </div>
             </div>
-            <div className="flex-1 overflow-hidden">
+            <div className="flex-1 flex overflow-hidden">
                 {renderContent()}
             </div>
         </div>
@@ -92,7 +96,7 @@ const DashboardContent = () => {
 export default function DashboardLayout() {
   return (
     <SidebarProvider>
-        <div className="flex w-full h-full">
+        <div className="flex w-full min-h-[calc(100vh-8rem)]">
             <div className="w-[20%] border-r border-border">
                 <Sidebar>
                     <SidebarItems />
