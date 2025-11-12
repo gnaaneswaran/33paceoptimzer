@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,6 +11,8 @@ import { Play, Pause, RotateCcw, FastForward } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import WeatherWidget from "./weather-widget";
+import RainEffect from "./rain-effect";
+
 
 const CircuitControls = () => {
     const { isRunning, isPaused, runSimulation, pauseSimulation, resetSimulation, simulationSpeed, setSimulationSpeed } = useSimulation();
@@ -27,7 +30,7 @@ const CircuitControls = () => {
              <Button variant="ghost" size="icon" className="h-8 w-8 bg-zinc-900/80 hover:bg-border" onClick={handleRunPause}>
                 {isRunning && !isPaused ? <Pause className="h-4 w-4" /> : <Play className={cn("h-4 w-4", isRunning && isPaused ? "" : "text-primary")} />}
             </Button>
-            <Button variant="ghost" size="icon" className="h-8 w-8 bg-zinc-900/80 hover:bg-border" onClick={resetSimulation}>
+            <Button variant="ghost" size="icon" className="h-8 w-8 bg-zinc-900/80 hover:bg-border" onClick={() => resetSimulation()}>
                 <RotateCcw className="h-4 w-4" />
             </Button>
             <DropdownMenu>
@@ -49,7 +52,7 @@ const CircuitControls = () => {
 }
 
 export default function CircuitViewer() {
-    const { selectedSeries, selectedCircuit, setSelectedCircuit, currentView, drivers, isRunning, isPaused } = useSimulation();
+    const { selectedSeries, selectedCircuit, setSelectedCircuit, currentView, drivers, isRunning, isPaused, simulationConfig } = useSimulation();
 
     const handleCircuitChange = (circuitId: string) => {
         const newCircuit = circuits.find(c => c.id === circuitId);
@@ -103,6 +106,7 @@ export default function CircuitViewer() {
                         boxShadow: 'inset 0 2px 8px rgba(255, 0, 0, 0.08)',
                     }}
                  >
+                    <RainEffect isRaining={simulationConfig.weather === "Light Rain" && isRunning && !isPaused} />
                     <WeatherWidget />
                     <AnimatePresence mode="wait">
                         <motion.div
