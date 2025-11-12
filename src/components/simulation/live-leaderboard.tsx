@@ -60,7 +60,7 @@ const F1LeaderboardRow = ({ driver }: { driver: LeaderboardDriver }) => {
                 </div>
                 <div className="w-24 text-right font-mono text-muted-foreground">{driver.gap}</div>
                 <div className="w-12 flex justify-center"><TyreBadge type={driver.tyre} /></div>
-                <div className="w-12 text-right font-mono text-muted-foreground">{driver.tyreAge}%</div>
+                <div className="w-12 text-right font-mono text-muted-foreground">{driver.tyreAge.toFixed(0)}%</div>
             </div>
         </motion.div>
     );
@@ -92,7 +92,7 @@ const FELeaderboardRow = ({ driver }: { driver: FELaderboardDriver }) => {
                 </div>
                 <div className="w-24 text-right font-mono text-muted-foreground">{driver.gap}</div>
                 <div className="w-16 flex justify-center items-center gap-1 font-mono text-cyan-400" title="Battery SoC">
-                  <BatteryCharging className="h-4 w-4" /> {driver.batterySoC}%
+                  <BatteryCharging className="h-4 w-4" /> {driver.batterySoC.toFixed(0)}%
                 </div>
                 <div className="w-16 flex justify-center items-center gap-1 font-mono text-green-400" title="Attack Mode">
                   <Zap className="h-4 w-4" /> {driver.powerMode}
@@ -115,9 +115,9 @@ export default function LiveLeaderboard() {
         }
 
         const elapsed = timestamp - lastUpdateTime.current;
-        const updateInterval = 2000 / simulationSpeed;
+        const updateInterval = 1000 / simulationSpeed;
         
-        const lapDurationInMs = 30000 / simulationSpeed;
+        const lapDurationInMs = 90000 / simulationSpeed;
         lapProgress.current += elapsed;
 
         if (lapProgress.current >= lapDurationInMs) {
@@ -130,45 +130,54 @@ export default function LiveLeaderboard() {
 
             setDrivers(prevDrivers => {
                 let newDrivers = [...prevDrivers];
-                let leaderTime = 0;
-
+                let previousDriverLapProgress = 0;
+                let leaderLapProgress = 0;
+                
                 if (currentLap >= selectedCircuit.totalLaps) {
                     return newDrivers;
                 }
 
-                newDrivers.forEach(d => d.change = 'none');
+                newDrivers.forEach(d => {
+                  const baseSpeed = 0.01; // Base progress per second
+                  const randomness = (Math.random() - 0.5) * 0.005; // Small random variation
+                  d.lapProgress = (d.lapProgress || 0) + (baseSpeed + randomness) * (elapsed / 1000) * simulationSpeed;
+                  if (d.lapProgress >= 1) {
+                      d.lapProgress -= 1;
+                  }
+                });
 
-                if (Math.random() > 0.6) {
-                    const i = Math.floor(Math.random() * (newDrivers.length - 1));
-                    const j = i + 1;
-                    if (newDrivers[i] && newDrivers[j]) {
-                        [newDrivers[i], newDrivers[j]] = [newDrivers[j], newDrivers[i]];
-                        (newDrivers[i] as any).change = 'down';
-                        (newDrivers[j] as any).change = 'up';
-                    }
-                }
-                
+                // Sort by progress
+                newDrivers.sort((a, b) => b.lapProgress - a.lapProgress);
+                leaderLapProgress = newDrivers[0]?.lapProgress || 0;
+
                 newDrivers = newDrivers.map((driver, index) => {
+                    const oldPos = driver.pos;
                     const newPos = index + 1;
+                    
+                    let change: 'up' | 'down' | 'none' = 'none';
+                    if (oldPos > 0 && oldPos !== newPos) {
+                        change = newPos < oldPos ? 'up' : 'down';
+                    }
+
                     let newGap = "+0.000";
                     if (index > 0) {
-                        leaderTime += Math.random() * 1.5 + 0.2;
-                        newGap = `+${leaderTime.toFixed(3)}`;
+                        const gapToCarInFront = (newDrivers[index-1].lapProgress - driver.lapProgress) * 90; // 90s lap time
+                        newGap = `+${Math.abs(gapToCarInFront).toFixed(3)}`;
                     } else {
-                        leaderTime = 0;
+                        newGap = "+0.000";
                     }
                     
-                    const commonUpdates = { pos: newPos, gap: newGap };
+                    const commonUpdates = { pos: newPos, gap: newGap, change };
 
                     if (selectedSeries === 'F1') {
                       const f1Driver = driver as LeaderboardDriver;
                       const newTyreAge = Math.max(0, f1Driver.tyreAge - (Math.random() * 0.1 * simulationSpeed));
-                      return { ...f1Driver, ...commonUpdates, tyreAge: parseFloat(newTyreAge.toFixed(1)) };
+                      return { ...f1Driver, ...commonUpdates, tyreAge: newTyreAge };
                     } else {
                       const feDriver = driver as FELaderboardDriver;
                       const newBatterySoC = Math.max(0, feDriver.batterySoC - (Math.random() * 0.2 * simulationSpeed));
                       const powerMode = feDriver.batterySoC > 10 ? (Math.random() > 0.9 ? 'ATTACK' : 'RACE') : 'LOW';
-                      return { ...feDriver, ...commonUpdates, batterySoC: parseFloat(newBatterySoC.toFixed(1)), powerMode };
+                      return { ...feDriver, ...commonUpdates, batterySoC: newBatterySoC, powerMode };
                     }
                 });
                 
@@ -210,7 +219,7 @@ export default function LiveLeaderboard() {
                     </div>
                 </CardTitle>
                 <div className="text-xs font-mono text-muted-foreground pt-1">
-                    Leader: <span className="text-foreground font-semibold">{drivers[0]?.shortName || '...'} +0.000</span> | Avg Gap: <span className="text-foreground font-semibold">4.23s</span>
+                    Leader: <span className="text-foreground font-semibold">{drivers[0]?.shortName || '...'}</span> | Interval: <span className="text-foreground font-semibold">{drivers[1]?.gap || '+0.000'}</span>
                 </div>
             </CardHeader>
             <CardContent className="p-2 h-[420px] overflow-y-auto">

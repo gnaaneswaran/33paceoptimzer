@@ -8,7 +8,7 @@ import { initialFELeaderboardDrivers, FELaderboardDriver } from '@/data/fe-leade
 
 type Series = 'F1' | 'FE' | 'MotoGP';
 type SimulationState = 'selection' | 'configuring' | 'dashboard';
-type AnyDriver = LeaderboardDriver | FELaderboardDriver;
+export type AnyDriver = (LeaderboardDriver | FELaderboardDriver) & { lapProgress?: number };
 export type WeatherCondition = "Sunny" | "Overcast" | "Light Rain";
 
 export interface SimulationConfig {
@@ -38,7 +38,7 @@ interface SimulationContextType {
   simulationSpeed: number;
   runSimulation: () => void;
   pauseSimulation: () => void;
-  resetSimulation: () => void;
+  resetSimulation: (series?: Series | null, config?: SimulationConfig) => void;
   setSimulationSpeed: (speed: number) => void;
   currentLap: number;
   setCurrentLap: React.Dispatch<React.SetStateAction<number>>;
@@ -88,9 +88,9 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
     
     let driverPool: AnyDriver[] = [];
     if (series === 'FE') {
-      driverPool = [...initialFELeaderboardDrivers];
+      driverPool = JSON.parse(JSON.stringify(initialFELeaderboardDrivers));
     } else { // Default to F1
-      driverPool = [...initialLeaderboardDrivers];
+      driverPool = JSON.parse(JSON.stringify(initialLeaderboardDrivers));
     }
 
     const driversToShow = driverPool.slice(0, config.numCars).map((driver, index) => ({
@@ -98,6 +98,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
       pos: index + 1,
       change: 'none',
       gap: '+0.000',
+      lapProgress: 1 - (index * (1 / config.numCars) * 0.5) // Stagger start
     }));
     setDrivers(driversToShow);
     
