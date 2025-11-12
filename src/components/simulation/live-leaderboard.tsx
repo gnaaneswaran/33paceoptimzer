@@ -223,3 +223,7 @@ export default function LiveLeaderboard() {
                         ))}
                     </AnimatePresence>
                 </div>
+            </CardContent>
+        </Card>
+    );
+}
