@@ -9,6 +9,7 @@ import { Button } from "../ui/button";
 import { Play, Pause, RotateCcw, FastForward } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import WeatherWidget from "./weather-widget";
 
 const CircuitControls = () => {
     const { isRunning, isPaused, runSimulation, pauseSimulation, resetSimulation, simulationSpeed, setSimulationSpeed } = useSimulation();
@@ -102,6 +103,7 @@ export default function CircuitViewer() {
                         boxShadow: 'inset 0 2px 8px rgba(255, 0, 0, 0.08)',
                     }}
                  >
+                    <WeatherWidget />
                     <AnimatePresence mode="wait">
                         <motion.div
                             key={selectedCircuit.id}
