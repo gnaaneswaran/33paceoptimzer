@@ -1,3 +1,5 @@
+'use server';
+
 // IMPORTANT: You must have a .env file in the root of your project
 // and add your OpenWeatherMap API key to it.
 // OPENWEATHERMAP_API_KEY=your_api_key_here
