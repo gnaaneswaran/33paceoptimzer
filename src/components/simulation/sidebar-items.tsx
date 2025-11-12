@@ -57,18 +57,16 @@ export default function SidebarItems() {
             (!item.series || item.series === selectedSeries) && (
               <SidebarMenuItem key={`${item.id}-${item.series || 'common'}`}>
                  {item.href ? (
-                  <Link href={item.href} passHref legacyBehavior>
                     <SidebarMenuButton
                       asChild
                       isActive={currentView === item.id}
                       tooltip={{ children: item.label }}
                     >
-                      <a>
+                      <Link href={item.href}>
                         {item.icon}
                         <span>{item.label}</span>
-                      </a>
+                      </Link>
                     </SidebarMenuButton>
-                  </Link>
                 ) : (
                 <SidebarMenuButton
                   onClick={() => handleNavigation(item.id)}
