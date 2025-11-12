@@ -20,6 +20,7 @@ import ConstructorsView from "./views/constructors-view";
 import LeaderboardView from "./views/leaderboard-view";
 import { ScrollArea } from "../ui/scroll-area";
 import React from "react";
+import { cn } from "@/lib/utils";
 
 
 const seriesIcons = {
@@ -29,14 +30,14 @@ const seriesIcons = {
 };
 
 const MainDashboard = () => (
-    <div className="flex-1 p-4 md:p-6 overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-6 h-full">
-        <div className="lg:col-span-7 xl:col-span-8 h-full">
+    <div className="flex-1 grid grid-cols-[55%_25%] overflow-hidden h-full">
+        <div className="col-start-1 h-full p-4 md:p-6">
             <CircuitViewer />
         </div>
-        <div className="lg:col-span-5 xl:col-span-4 h-full flex flex-col gap-6">
+        <div className="col-start-2 h-full flex flex-col gap-6 p-4 md:p-6 overflow-hidden">
             <LiveLeaderboard />
-             <ScrollArea className="flex-1">
-                <div className="flex flex-col gap-6 pr-1">
+             <ScrollArea className="flex-1 pr-1">
+                <div className="flex flex-col gap-6">
                     <TelemetryPanel />
                     <StrategyPanel />
                 </div>
@@ -90,10 +91,12 @@ export default function DashboardLayout() {
   return (
     <SidebarProvider>
         <div className="flex w-full h-full">
-            <Sidebar>
-                <SidebarItems />
-            </Sidebar>
-            <SidebarInset>
+            <div className="w-[20%] border-r border-border">
+                <Sidebar>
+                    <SidebarItems />
+                </Sidebar>
+            </div>
+            <SidebarInset className="w-[80%]">
                 <DashboardContent />
             </SidebarInset>
         </div>

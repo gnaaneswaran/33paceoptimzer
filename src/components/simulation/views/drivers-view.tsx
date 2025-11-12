@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { drivers, Driver } from '@/data/drivers';
 import { constructors } from '@/data/constructors';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 const getTeamColor = (teamName: string) => {
     const constructor = constructors.find(c => c.name === teamName);
@@ -78,19 +79,21 @@ export default function DriversView() {
     const [selectedDriver, setSelectedDriver] = useState<Driver | null>(null);
 
     return (
-        <div className="p-4 md:p-6">
-            <h2 className="text-2xl font-bold tracking-tight mb-6">F1 2025 Drivers</h2>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-                {drivers.map(driver => (
-                    <DriverCard key={driver.id} driver={driver} onClick={() => setSelectedDriver(driver)} />
-                ))}
+        <ScrollArea className="h-full">
+            <div className="p-4 md:p-6">
+                <h2 className="text-2xl font-bold tracking-tight mb-6">F1 2025 Drivers</h2>
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                    {drivers.map(driver => (
+                        <DriverCard key={driver.id} driver={driver} onClick={() => setSelectedDriver(driver)} />
+                    ))}
+                </div>
+                
+                <AnimatePresence>
+                    {selectedDriver && (
+                        <DriverDetail driver={selectedDriver} onClose={() => setSelectedDriver(null)} />
+                    )}
+                </AnimatePresence>
             </div>
-            
-            <AnimatePresence>
-                {selectedDriver && (
-                    <DriverDetail driver={selectedDriver} onClose={() => setSelectedDriver(null)} />
-                )}
-            </AnimatePresence>
-        </div>
+        </ScrollArea>
     );
 }

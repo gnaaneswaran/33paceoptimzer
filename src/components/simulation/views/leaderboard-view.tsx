@@ -7,6 +7,7 @@ import { driverStandings, constructorStandings, DriverStanding, ConstructorStand
 import { constructors } from '@/data/constructors';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 type StandingView = 'drivers' | 'constructors';
 
@@ -30,57 +31,60 @@ const DriversTable = ({ standings }: { standings: DriverStanding[] }) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4 }}
+            className="flex-1 overflow-hidden"
         >
             <h2 className="text-2xl font-bold tracking-tight mb-6">2025 DRIVERS' STANDINGS</h2>
-            <div className="overflow-x-auto">
-                <table className="min-w-full border-separate" style={{ borderSpacing: '0' }}>
-                     <thead className="bg-transparent">
-                        <tr className="text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                            <th className="p-4 pos-col">Pos</th>
-                            <th className="p-4">Driver</th>
-                            <th className="p-4 hidden md:table-cell">Nationality</th>
-                            <th className="p-4">Team</th>
-                            <th className="p-4 text-right pts-col">Points</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {standings.map((driver) => {
-                            const teamColor = getTeamColor(driver.team);
-                            return (
-                                <tr 
-                                    key={driver.pos} 
-                                    className="group relative bg-card/40 hover:bg-primary/5 transition-colors"
-                                    style={{ '--team-color': teamColor } as React.CSSProperties}
-                                >
-                                    <td 
-                                        className="p-0"
-                                        colSpan={5}
+            <ScrollArea className="h-full pr-4">
+                <div className="overflow-x-auto">
+                    <table className="min-w-full border-separate" style={{ borderSpacing: '0' }}>
+                         <thead className="bg-transparent sticky top-0">
+                            <tr className="text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                                <th className="p-4 pos-col">Pos</th>
+                                <th className="p-4">Driver</th>
+                                <th className="p-4 hidden md:table-cell">Nationality</th>
+                                <th className="p-4">Team</th>
+                                <th className="p-4 text-right pts-col">Points</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {standings.map((driver) => {
+                                const teamColor = getTeamColor(driver.team);
+                                return (
+                                    <tr 
+                                        key={driver.pos} 
+                                        className="group relative bg-card/40 hover:bg-primary/5 transition-colors"
+                                        style={{ '--team-color': teamColor } as React.CSSProperties}
                                     >
-                                        <div className={cn(
-                                            "relative flex items-center w-full",
-                                             driver.pos === 1 && "champion-row"
-                                        )}>
-                                            {!isMobile && (
-                                                <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-[var(--team-color)] opacity-70 group-hover:opacity-95 transition-all duration-300 group-hover:shadow-[0_0_8px_0_var(--team-color)]" />
-                                            )}
-                                            <div className={`p-4 font-bold pos-col ${getPositionClass(driver.pos)}`}>{driver.pos}</div>
-                                            <div className={`p-4 font-semibold flex items-center gap-3 flex-1 ${getPositionClass(driver.pos)}`}>
-                                                {isMobile && (
-                                                    <div className="w-1.5 h-1.5 rounded-full bg-[var(--team-color)] shrink-0"></div>
+                                        <td 
+                                            className="p-0"
+                                            colSpan={5}
+                                        >
+                                            <div className={cn(
+                                                "relative flex items-center w-full",
+                                                 driver.pos === 1 && "champion-row"
+                                            )}>
+                                                {!isMobile && (
+                                                    <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-[var(--team-color)] opacity-70 group-hover:opacity-95 transition-all duration-300 group-hover:shadow-[0_0_8px_0_var(--team-color)]" />
                                                 )}
-                                                {driver.name}
+                                                <div className={`p-4 font-bold pos-col ${getPositionClass(driver.pos)}`}>{driver.pos}</div>
+                                                <div className={`p-4 font-semibold flex items-center gap-3 flex-1 ${getPositionClass(driver.pos)}`}>
+                                                    {isMobile && (
+                                                        <div className="w-1.5 h-1.5 rounded-full bg-[var(--team-color)] shrink-0"></div>
+                                                    )}
+                                                    {driver.name}
+                                                </div>
+                                                <div className="p-4 text-muted-foreground hidden md:table-cell flex-1">{driver.nationality}</div>
+                                                <div className="p-4 text-muted-foreground flex-1">{driver.team}</div>
+                                                <div className={`p-4 font-bold text-right pts-col ${getPositionClass(driver.pos)}`}>{driver.points}</div>
                                             </div>
-                                            <div className="p-4 text-muted-foreground hidden md:table-cell flex-1">{driver.nationality}</div>
-                                            <div className="p-4 text-muted-foreground flex-1">{driver.team}</div>
-                                            <div className={`p-4 font-bold text-right pts-col ${getPositionClass(driver.pos)}`}>{driver.points}</div>
-                                        </div>
-                                    </td>
-                                </tr>
-                            );
-                        })}
-                    </tbody>
-                </table>
-            </div>
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                        </tbody>
+                    </table>
+                </div>
+            </ScrollArea>
         </motion.div>
     );
 };
@@ -93,53 +97,56 @@ const ConstructorsTable = ({ standings }: { standings: ConstructorStanding[] }) 
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4 }}
+            className="flex-1 overflow-hidden"
         >
             <h2 className="text-2xl font-bold tracking-tight mb-6 uppercase">2025 TEAMS' STANDINGS</h2>
-            <div className="overflow-x-auto">
-                <table className="min-w-full border-separate" style={{ borderSpacing: '0' }}>
-                    <thead className="bg-transparent">
-                        <tr className="text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                            <th className="p-4 pos-col">Pos</th>
-                            <th className="p-4">Team</th>
-                            <th className="p-4 text-right pts-col">Points</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {standings.map((team) => {
-                            const teamColor = getTeamColor(team.team);
-                            return (
-                               <tr 
-                                    key={team.pos} 
-                                    className="group relative bg-card/40 hover:bg-primary/5 transition-colors"
-                                    style={{ '--team-color': teamColor } as React.CSSProperties}
-                                >
-                                    <td 
-                                        className="p-0"
-                                        colSpan={3}
+            <ScrollArea className="h-full pr-4">
+                <div className="overflow-x-auto">
+                    <table className="min-w-full border-separate" style={{ borderSpacing: '0' }}>
+                        <thead className="bg-transparent sticky top-0">
+                            <tr className="text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                                <th className="p-4 pos-col">Pos</th>
+                                <th className="p-4">Team</th>
+                                <th className="p-4 text-right pts-col">Points</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {standings.map((team) => {
+                                const teamColor = getTeamColor(team.team);
+                                return (
+                                   <tr 
+                                        key={team.pos} 
+                                        className="group relative bg-card/40 hover:bg-primary/5 transition-colors"
+                                        style={{ '--team-color': teamColor } as React.CSSProperties}
                                     >
-                                        <div className={cn(
-                                            "relative flex items-center w-full",
-                                             team.pos === 1 && "champion-row"
-                                        )}>
-                                            {!isMobile && (
-                                                <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-[var(--team-color)] opacity-70 group-hover:opacity-95 transition-all duration-300 group-hover:shadow-[0_0_8px_0_var(--team-color)]" />
-                                            )}
-                                            <div className={`p-4 font-bold pos-col ${getPositionClass(team.pos)}`}>{team.pos}</div>
-                                            <div className={`p-4 font-semibold flex items-center gap-3 flex-1 ${getPositionClass(team.pos)}`}>
-                                                {isMobile && (
-                                                    <div className="w-1.5 h-1.5 rounded-full bg-[var(--team-color)] shrink-0"></div>
+                                        <td 
+                                            className="p-0"
+                                            colSpan={3}
+                                        >
+                                            <div className={cn(
+                                                "relative flex items-center w-full",
+                                                 team.pos === 1 && "champion-row"
+                                            )}>
+                                                {!isMobile && (
+                                                    <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-[var(--team-color)] opacity-70 group-hover:opacity-95 transition-all duration-300 group-hover:shadow-[0_0_8px_0_var(--team-color)]" />
                                                 )}
-                                                {team.team}
+                                                <div className={`p-4 font-bold pos-col ${getPositionClass(team.pos)}`}>{team.pos}</div>
+                                                <div className={`p-4 font-semibold flex items-center gap-3 flex-1 ${getPositionClass(team.pos)}`}>
+                                                    {isMobile && (
+                                                        <div className="w-1.5 h-1.5 rounded-full bg-[var(--team-color)] shrink-0"></div>
+                                                    )}
+                                                    {team.team}
+                                                </div>
+                                                <div className={`p-4 font-bold text-right pts-col ${getPositionClass(team.pos)}`}>{team.points}</div>
                                             </div>
-                                            <div className={`p-4 font-bold text-right pts-col ${getPositionClass(team.pos)}`}>{team.points}</div>
-                                        </div>
-                                    </td>
-                                </tr>
-                            );
-                        })}
-                    </tbody>
-                </table>
-            </div>
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                        </tbody>
+                    </table>
+                </div>
+            </ScrollArea>
         </motion.div>
     );
 };
@@ -149,7 +156,7 @@ export default function LeaderboardView() {
     const [view, setView] = useState<StandingView>('drivers');
 
     return (
-        <div className="p-4 md:p-6 leaderboard-bg">
+        <div className="p-4 md:p-6 leaderboard-bg flex flex-col h-full overflow-hidden">
              <style jsx>{`
                 .leaderboard-bg {
                     background: linear-gradient(180deg, #121212 0%, #000000 100%);
