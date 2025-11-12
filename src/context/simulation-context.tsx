@@ -47,13 +47,14 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   const [currentLap, setCurrentLap] = useState(1);
 
   const runSimulation = () => {
+    // If it's already running, this just un-pauses it.
+    // If it's not running, it starts the simulation.
     setIsRunning(true);
     setIsPaused(false);
   };
 
   const pauseSimulation = () => {
     setIsPaused(true);
-    // We keep isRunning true to know that a simulation is active but paused
   };
 
   const resetSimulation = () => {
@@ -72,6 +73,8 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
         _setSelectedCircuit(storedCircuit);
       }
     }
+     // Ensure simulation is paused on initial load
+    resetSimulation();
   }, []);
 
   const setSelectedCircuit = (circuit: Circuit) => {
@@ -96,10 +99,6 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [selectedSeries]);
 
-  // Ensure simulation is paused on initial load
-  useEffect(() => {
-    resetSimulation();
-  }, []);
 
   return (
     <SimulationContext.Provider value={{ 
