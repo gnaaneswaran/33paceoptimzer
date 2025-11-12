@@ -3,16 +3,18 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { driverStandings, constructorStandings, DriverStanding, ConstructorStanding } from '@/data/standings';
-import { constructors } from '@/data/constructors';
+import { driverStandings as f1DriverStandings, constructorStandings as f1ConstructorStandings, feDriverStandings, feConstructorStandings, DriverStanding, ConstructorStanding } from '@/data/standings';
+import { constructors, feConstructors } from '@/data/constructors';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useSimulation } from '@/context/simulation-context';
 
 type StandingView = 'drivers' | 'constructors';
 
-const getTeamColor = (teamName: string) => {
-    return constructors.find(c => c.name === teamName)?.teamColor || 'hsl(var(--primary))';
+const getTeamColor = (teamName: string, series: 'F1' | 'FE' | 'MotoGP' | null) => {
+    const allConstructors = series === 'FE' ? feConstructors : constructors;
+    return allConstructors.find(c => c.name === teamName)?.teamColor || 'hsl(var(--primary))';
 };
 
 const getPositionClass = (pos: number) => {
@@ -22,7 +24,7 @@ const getPositionClass = (pos: number) => {
     return '';
 };
 
-const DriversTable = ({ standings }: { standings: DriverStanding[] }) => {
+const DriversTable = ({ standings, series }: { standings: DriverStanding[], series: 'F1' | 'FE' | 'MotoGP' | null }) => {
     const isMobile = useIsMobile();
     
     return (
@@ -33,7 +35,9 @@ const DriversTable = ({ standings }: { standings: DriverStanding[] }) => {
             transition={{ duration: 0.4 }}
             className="flex-1 overflow-hidden"
         >
-            <h2 className="text-2xl font-bold tracking-tight mb-6">2025 DRIVERS' STANDINGS</h2>
+            <h2 className={cn("text-2xl font-bold tracking-tight mb-6", series === 'FE' ? 'text-[#00AEEF]' : '')}>
+                {series === 'FE' ? "FE 2025 DRIVERS' STANDINGS" : "2025 DRIVERS' STANDINGS"}
+            </h2>
             <ScrollArea className="h-full pr-4">
                 <div className="overflow-x-auto">
                     <table className="min-w-full border-separate" style={{ borderSpacing: '0' }}>
@@ -48,7 +52,7 @@ const DriversTable = ({ standings }: { standings: DriverStanding[] }) => {
                         </thead>
                         <tbody>
                             {standings.map((driver) => {
-                                const teamColor = getTeamColor(driver.team);
+                                const teamColor = getTeamColor(driver.team, series);
                                 return (
                                     <tr 
                                         key={driver.pos} 
@@ -89,7 +93,7 @@ const DriversTable = ({ standings }: { standings: DriverStanding[] }) => {
     );
 };
 
-const ConstructorsTable = ({ standings }: { standings: ConstructorStanding[] }) => {
+const ConstructorsTable = ({ standings, series }: { standings: ConstructorStanding[], series: 'F1' | 'FE' | 'MotoGP' | null }) => {
     const isMobile = useIsMobile();
     return (
         <motion.div
@@ -99,7 +103,9 @@ const ConstructorsTable = ({ standings }: { standings: ConstructorStanding[] }) 
             transition={{ duration: 0.4 }}
             className="flex-1 overflow-hidden"
         >
-            <h2 className="text-2xl font-bold tracking-tight mb-6 uppercase">2025 TEAMS' STANDINGS</h2>
+            <h2 className={cn("text-2xl font-bold tracking-tight mb-6 uppercase", series === 'FE' ? 'text-[#00AEEF]' : '')}>
+                 {series === 'FE' ? "FE 2025 TEAMS' STANDINGS" : "2025 TEAMS' STANDINGS"}
+            </h2>
             <ScrollArea className="h-full pr-4">
                 <div className="overflow-x-auto">
                     <table className="min-w-full border-separate" style={{ borderSpacing: '0' }}>
@@ -112,7 +118,7 @@ const ConstructorsTable = ({ standings }: { standings: ConstructorStanding[] }) 
                         </thead>
                         <tbody>
                             {standings.map((team) => {
-                                const teamColor = getTeamColor(team.team);
+                                const teamColor = getTeamColor(team.team, series);
                                 return (
                                    <tr 
                                         key={team.pos} 
@@ -154,6 +160,10 @@ const ConstructorsTable = ({ standings }: { standings: ConstructorStanding[] }) 
 
 export default function LeaderboardView() {
     const [view, setView] = useState<StandingView>('drivers');
+    const { selectedSeries } = useSimulation();
+
+    const driverData = selectedSeries === 'FE' ? feDriverStandings : f1DriverStandings;
+    const constructorData = selectedSeries === 'FE' ? feConstructorStandings : f1ConstructorStandings;
 
     return (
         <div className="p-4 md:p-6 leaderboard-bg flex flex-col h-full overflow-hidden">
@@ -209,8 +219,8 @@ export default function LeaderboardView() {
             </div>
             <AnimatePresence mode="wait">
                 <div className="flex-1 overflow-hidden">
-                    {view === 'drivers' && <DriversTable key="drivers" standings={driverStandings} />}
-                    {view === 'constructors' && <ConstructorsTable key="constructors" standings={constructorStandings} />}
+                    {view === 'drivers' && <DriversTable key="drivers" standings={driverData} series={selectedSeries} />}
+                    {view === 'constructors' && <ConstructorsTable key="constructors" standings={constructorData} series={selectedSeries} />}
                 </div>
             </AnimatePresence>
         </div>
