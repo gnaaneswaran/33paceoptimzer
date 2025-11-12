@@ -27,6 +27,8 @@ interface SimulationContextType {
   pauseSimulation: () => void;
   resetSimulation: () => void;
   setSimulationSpeed: (speed: number) => void;
+  currentLap: number;
+  setCurrentLap: React.Dispatch<React.SetStateAction<number>>;
 }
 
 const SimulationContext = createContext<SimulationContextType | undefined>(undefined);
@@ -42,6 +44,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   const [isRunning, setIsRunning] = useState(false);
   const [isPaused, setIsPaused] = useState(true); // Paused by default
   const [simulationSpeed, setSimulationSpeed] = useState(1);
+  const [currentLap, setCurrentLap] = useState(1);
 
   const runSimulation = () => {
     setIsRunning(true);
@@ -57,6 +60,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
     setIsRunning(false);
     setIsPaused(true);
     setDrivers(initialLeaderboardDrivers);
+    setCurrentLap(1);
   };
 
 
@@ -115,7 +119,9 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
       runSimulation,
       pauseSimulation,
       resetSimulation,
-      setSimulationSpeed
+      setSimulationSpeed,
+      currentLap,
+      setCurrentLap
     }}>
       {children}
     </SimulationContext.Provider>

@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { useSimulation } from "@/context/simulation-context";
 
 const DataPoint = ({ label, value, valueClassName }: { label: string; value: React.ReactNode, valueClassName?: string }) => (
     <div className="flex justify-between items-baseline">
@@ -9,6 +10,7 @@ const DataPoint = ({ label, value, valueClassName }: { label: string; value: Rea
 );
 
 export default function StrategyPanel() {
+  const { currentLap, selectedCircuit } = useSimulation();
   return (
     <Card className="bg-card border-border/50">
       <CardHeader>
@@ -27,7 +29,7 @@ export default function StrategyPanel() {
         {/* Column 2 */}
         <div className="space-y-3">
             <DataPoint label="Driver State" value={<Badge variant="secondary" className="bg-yellow-500/10 text-yellow-400">P1 - Leading</Badge>} />
-            <DataPoint label="Current Lap" value="52 / 71" />
+            <DataPoint label="Current Lap" value={`${currentLap} / ${selectedCircuit.totalLaps}`} />
             <DataPoint label="Fuel Load" value="28 kg" />
             <DataPoint label="Next Pit Window" value="Laps 55-58" />
             <DataPoint label="Grip Level" value="96%" />

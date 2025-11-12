@@ -67,9 +67,10 @@ const LeaderboardRow = ({ driver }: { driver: LeaderboardDriver }) => {
 };
 
 export default function LiveLeaderboard() {
-    const { drivers, setDrivers, isRunning, isPaused, simulationSpeed, selectedCircuit } = useSimulation();
+    const { drivers, setDrivers, isRunning, isPaused, simulationSpeed, selectedCircuit, currentLap, setCurrentLap } = useSimulation();
     const animationFrameId = useRef<number>();
     const lastUpdateTime = useRef<number>(0);
+    const lapProgress = useRef<number>(0);
 
     const simulationLoop = (timestamp: number) => {
         if (!isRunning || isPaused) {
@@ -79,6 +80,15 @@ export default function LiveLeaderboard() {
 
         const elapsed = timestamp - lastUpdateTime.current;
         const updateInterval = 2000 / simulationSpeed;
+        
+        // Lap timing logic
+        const lapDurationInMs = 30000 / simulationSpeed; // e.g. 30 seconds per lap at 1x speed
+        lapProgress.current += elapsed;
+
+        if (lapProgress.current >= lapDurationInMs) {
+            lapProgress.current = 0;
+            setCurrentLap(lap => Math.min(lap + 1, selectedCircuit.totalLaps));
+        }
 
         if (elapsed > updateInterval) {
             lastUpdateTime.current = timestamp;
@@ -86,6 +96,10 @@ export default function LiveLeaderboard() {
             setDrivers(prevDrivers => {
                 let newDrivers = [...prevDrivers];
                 let leaderTime = 0;
+
+                if (currentLap >= selectedCircuit.totalLaps) {
+                    return newDrivers; // End of race
+                }
 
                 // Reset changes
                 newDrivers.forEach(d => d.change = 'none');
@@ -137,7 +151,7 @@ export default function LiveLeaderboard() {
                 cancelAnimationFrame(animationFrameId.current);
             }
         };
-    }, [isRunning, isPaused, simulationSpeed, setDrivers]);
+    }, [isRunning, isPaused, simulationSpeed, setDrivers, selectedCircuit, setCurrentLap]);
 
 
     return (
@@ -146,7 +160,9 @@ export default function LiveLeaderboard() {
                 <CardTitle className="text-lg flex justify-between items-center">
                     <span>Live Standings</span>
                     <div className="flex items-center gap-2">
-                        <span className="text-xs font-mono text-muted-foreground">LAP 52/71</span>
+                        <span className="text-xs font-mono text-muted-foreground">
+                            LAP {currentLap} / {selectedCircuit.totalLaps}
+                        </span>
                         <div className={cn("h-2 w-2 rounded-full", isRunning && !isPaused ? "bg-primary animate-pulse" : "bg-muted-foreground")} />
                     </div>
                 </CardTitle>
