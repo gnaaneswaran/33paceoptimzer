@@ -100,4 +100,6 @@ export default function DriversView() {
                     )}
                 </AnimatePresence>
             </div>
-        
+        </ScrollArea>
+    );
+}
