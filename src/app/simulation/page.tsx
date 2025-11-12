@@ -6,7 +6,7 @@ import SelectionScreen from "@/components/simulation/selection-screen";
 import DashboardLayout from "@/components/simulation/dashboard-layout";
 import { useSimulation } from '@/context/simulation-context';
 import { AnimatePresence, motion } from 'framer-motion';
-import IntroScreen from "@/components/simulation/intro-screen";
+import { SimulationConfigDialog } from "@/components/simulation/simulation-config-dialog";
 
 const SimulationContent = () => {
   const { simulationState } = useSimulation();
@@ -25,16 +25,16 @@ const SimulationContent = () => {
           <SelectionScreen />
         </motion.div>
       )}
-      {simulationState === 'intro' && (
+      {simulationState === 'configuring' && (
         <motion.div
-          key="intro"
+          key="configuring"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3 }}
-          className="flex-1 flex flex-col"
+          className="flex-1 flex flex-col items-center justify-center"
         >
-            <IntroScreen />
+            <SimulationConfigDialog />
         </motion.div>
       )}
        {simulationState === 'dashboard' && (

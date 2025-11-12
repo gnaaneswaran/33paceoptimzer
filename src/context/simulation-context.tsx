@@ -6,8 +6,16 @@ import { initialLeaderboardDrivers, LeaderboardDriver } from '@/data/leaderboard
 import { initialFELeaderboardDrivers, FELaderboardDriver } from '@/data/fe-leaderboard';
 
 type Series = 'F1' | 'FE' | 'MotoGP';
-type SimulationState = 'selection' | 'intro' | 'dashboard';
+type SimulationState = 'selection' | 'configuring' | 'dashboard';
 type AnyDriver = LeaderboardDriver | FELaderboardDriver;
+export type WeatherCondition = "Sunny" | "Overcast" | "Light Rain";
+
+export interface SimulationConfig {
+  numCars: number;
+  trackId: string;
+  safetyCarChance: number;
+  weather: WeatherCondition;
+}
 
 interface SimulationContextType {
   selectedSeries: Series | null;
@@ -29,6 +37,8 @@ interface SimulationContextType {
   setSimulationSpeed: (speed: number) => void;
   currentLap: number;
   setCurrentLap: React.Dispatch<React.SetStateAction<number>>;
+  simulationConfig: SimulationConfig;
+  setSimulationConfig: (config: SimulationConfig) => void;
 }
 
 const SimulationContext = createContext<SimulationContextType | undefined>(undefined);
@@ -43,7 +53,13 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   const [isRunning, setIsRunning] = useState(false);
   const [isPaused, setIsPaused] = useState(true);
   const [simulationSpeed, setSimulationSpeed] = useState(1);
-  const [currentLap, setCurrentLap] = useState(1);
+  const [currentLap, setCurrentLap] = useState(0);
+  const [simulationConfig, _setSimulationConfig] = useState<SimulationConfig>({
+    numCars: 10,
+    trackId: circuits[0].id,
+    safetyCarChance: 25,
+    weather: 'Sunny',
+  });
 
   const runSimulation = () => {
     if (!isRunning) {
@@ -55,16 +71,28 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   const pauseSimulation = () => {
     setIsPaused(true);
   };
-
-  const resetSimulation = (series: Series | null = selectedSeries) => {
+  
+  const resetSimulation = (series: Series | null = selectedSeries, config: SimulationConfig = simulationConfig) => {
     setIsRunning(false);
     setIsPaused(true);
-    setCurrentLap(1);
-    if (series === 'FE') {
-      setDrivers(initialFELeaderboardDrivers);
-    } else {
-      setDrivers(initialLeaderboardDrivers);
-    }
+    setCurrentLap(0);
+    
+    const driverPool = series === 'FE' ? initialFELeaderboardDrivers : initialLeaderboardDrivers;
+    const driversToShow = driverPool.slice(0, config.numCars).map((driver, index) => ({
+      ...driver,
+      pos: index + 1,
+      change: 'none',
+      gap: '+0.000',
+    }));
+    setDrivers(driversToShow);
+    
+    const newCircuit = circuits.find(c => c.id === config.trackId) || circuits[0];
+    _setSelectedCircuit(newCircuit);
+  };
+
+  const setSimulationConfig = (config: SimulationConfig) => {
+    _setSimulationConfig(config);
+    resetSimulation(selectedSeries, config);
   };
 
 
@@ -74,6 +102,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
       const storedCircuit = circuits.find(c => c.id === storedCircuitId);
       if (storedCircuit) {
         _setSelectedCircuit(storedCircuit);
+         _setSimulationConfig(prev => ({ ...prev, trackId: storedCircuit.id }));
       }
     }
     resetSimulation();
@@ -82,14 +111,15 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   const setSelectedCircuit = (circuit: Circuit) => {
     _setSelectedCircuit(circuit);
     localStorage.setItem('selectedCircuit', circuit.id);
-    resetSimulation();
+    _setSimulationConfig(prev => ({...prev, trackId: circuit.id }));
+    resetSimulation(selectedSeries, { ...simulationConfig, trackId: circuit.id });
   };
 
   const setSelectedSeries = (series: Series | null) => {
     _setSelectedSeries(series);
     if (series) {
       resetSimulation(series);
-      setSimulationState('intro');
+      setSimulationState('configuring');
     } else {
       setSimulationState('selection');
     }
@@ -122,7 +152,9 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
       resetSimulation,
       setSimulationSpeed,
       currentLap,
-      setCurrentLap
+      setCurrentLap,
+      simulationConfig,
+      setSimulationConfig
     }}>
       {children}
     </SimulationContext.Provider>
