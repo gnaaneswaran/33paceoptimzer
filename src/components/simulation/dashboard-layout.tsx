@@ -29,20 +29,18 @@ const seriesIcons = {
 };
 
 const MainDashboard = () => (
-    <div className="flex-1 p-4 md:p-6 overflow-hidden">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-full">
-            <div className="lg:col-span-7 xl:col-span-8 h-full">
-                <CircuitViewer />
-            </div>
-            <div className="lg:col-span-5 xl:col-span-4 h-full flex flex-col gap-6">
-                <LiveLeaderboard />
-                 <ScrollArea className="flex-1">
-                    <div className="flex flex-col gap-6 pr-1">
-                        <TelemetryPanel />
-                        <StrategyPanel />
-                    </div>
-                </ScrollArea>
-            </div>
+    <div className="flex-1 p-4 md:p-6 overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-6 h-full">
+        <div className="lg:col-span-7 xl:col-span-8 h-full">
+            <CircuitViewer />
+        </div>
+        <div className="lg:col-span-5 xl:col-span-4 h-full flex flex-col gap-6">
+            <LiveLeaderboard />
+             <ScrollArea className="flex-1">
+                <div className="flex flex-col gap-6 pr-1">
+                    <TelemetryPanel />
+                    <StrategyPanel />
+                </div>
+            </ScrollArea>
         </div>
     </div>
 );
@@ -67,7 +65,7 @@ const DashboardContent = () => {
     };
 
     return (
-        <div className="flex flex-col flex-1 h-full">
+        <div className="flex flex-col flex-1 h-full bg-background">
             <div className="p-4 md:p-6 border-b border-border">
                 <div className="flex flex-col md:flex-row items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
@@ -91,7 +89,7 @@ const DashboardContent = () => {
 export default function DashboardLayout() {
   return (
     <SidebarProvider>
-        <div className="flex h-[calc(100vh-theme(spacing.16))]">
+        <div className="flex w-full h-full">
             <Sidebar>
                 <SidebarItems />
             </Sidebar>

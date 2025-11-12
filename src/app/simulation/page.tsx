@@ -7,6 +7,7 @@ import DashboardLayout from "@/components/simulation/dashboard-layout";
 import { useSimulation } from '@/context/simulation-context';
 import { AnimatePresence, motion } from 'framer-motion';
 import IntroScreen from "@/components/simulation/intro-screen";
+import FitToScreenLayout from "@/components/simulation/fit-to-screen-layout";
 
 const SimulationContent = () => {
   const { simulationState } = useSimulation();
@@ -46,7 +47,9 @@ const SimulationContent = () => {
           transition={{ duration: 0.3 }}
           className="flex-1 flex flex-col"
         >
-          <DashboardLayout />
+          <FitToScreenLayout>
+            <DashboardLayout />
+          </FitToScreenLayout>
         </motion.div>
       )}
     </AnimatePresence>
@@ -55,7 +58,7 @@ const SimulationContent = () => {
 
 export default function SimulationPage() {
   return (
-      <div className="flex flex-col min-h-screen bg-background text-foreground">
+      <div className="flex flex-col min-h-screen bg-background text-foreground overflow-hidden">
           <Header />
           <main className="flex-1 flex flex-col pt-16">
               <SimulationContent />
