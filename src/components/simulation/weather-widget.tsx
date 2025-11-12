@@ -2,99 +2,70 @@
 
 import { useState, useEffect } from 'react';
 import { useSimulation } from '@/context/simulation-context';
-import { AreaChart, Area, ResponsiveContainer } from 'recharts';
-import Image from 'next/image';
-import { WifiOff, Wind, Droplets, Clock } from 'lucide-react';
-import { Skeleton } from '../ui/skeleton';
-import { getWeatherFlow, WeatherData } from '@/app/api/weather/flow';
+import { Sun, Cloud, CloudRain, Wind, Droplets, Clock4 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 
-const MiniChart = ({ data }: { data: { temp: number }[] }) => (
-  <ResponsiveContainer width="100%" height={20}>
-    <AreaChart data={data}>
-      <defs>
-        <linearGradient id="tempGradient" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.4} />
-          <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
-        </linearGradient>
-      </defs>
-      <Area
-        type="monotone"
-        dataKey="temp"
-        stroke="hsl(var(--primary))"
-        fill="url(#tempGradient)"
-        strokeWidth={1.5}
-      />
-    </AreaChart>
-  </ResponsiveContainer>
-);
+const weatherConditions = [
+    {
+        condition: "Sunny",
+        icon: <Sun className="h-6 w-6 text-yellow-400" />,
+        temp: 28,
+        humidity: 55,
+        wind: 8,
+    },
+    {
+        condition: "Overcast",
+        icon: <Cloud className="h-6 w-6 text-gray-400" />,
+        temp: 26,
+        humidity: 68,
+        wind: 12,
+    },
+    {
+        condition: "Light Rain",
+        icon: <CloudRain className="h-6 w-6 text-blue-400" />,
+        temp: 22,
+        humidity: 85,
+        wind: 15,
+    },
+];
 
 const WeatherInfo = ({ icon, value, label }: { icon: React.ReactNode, value: React.ReactNode, label: string }) => (
     <div className="flex items-center gap-2" title={label}>
-        <div className="text-primary">{icon}</div>
-        <span className="text-xs font-mono">{value}</span>
+        <div className="text-muted-foreground">{icon}</div>
+        <span className="text-sm font-mono">{value}</span>
     </div>
 );
 
 
 export default function WeatherWidget() {
   const { selectedCircuit } = useSimulation();
-  const [weather, setWeather] = useState<WeatherData | null>(null);
-  const [tempHistory, setTempHistory] = useState<{ temp: number }[]>([]);
+  const [weatherIndex, setWeatherIndex] = useState(0);
   const [localTime, setLocalTime] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  
+  const currentCondition = weatherConditions[weatherIndex];
 
   useEffect(() => {
-    const fetchWeather = async () => {
-      if (!selectedCircuit.location) return;
+    // Cycle through weather conditions to simulate live data
+    const weatherInterval = setInterval(() => {
+      setWeatherIndex(prevIndex => (prevIndex + 1) % weatherConditions.length);
+    }, 5000); // Change weather every 5 seconds
 
-      setLoading(true);
-      setError(null);
-
-      try {
-        const weatherData = await getWeatherFlow(selectedCircuit.location);
-        setWeather(weatherData);
-        // Keep last 6 updates for sparkline
-        setTempHistory(prev => [...prev.slice(-5), { temp: weatherData.temp } ]);
-      } catch (err) {
-        setError('Weather unavailable');
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchWeather();
-    const interval = setInterval(fetchWeather, 30000); // Update every 30 seconds
-
-    return () => clearInterval(interval);
-  }, [selectedCircuit]);
+    return () => clearInterval(weatherInterval);
+  }, []);
   
   useEffect(() => {
-    if (!weather) return;
-
+    // Simulate local track time
     const updateLocalTime = () => {
         const now = new Date();
-        const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
-        const circuitTime = new Date(utc + (weather.timezone * 1000));
-        setLocalTime(circuitTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+        const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+        setLocalTime(timeString);
     }
 
     updateLocalTime();
-    const interval = setInterval(updateLocalTime, 1000);
+    const timeInterval = setInterval(updateLocalTime, 1000);
 
-    return () => clearInterval(interval);
-
-  }, [weather]);
-
-  if (loading && !weather) {
-    return (
-      <div className="absolute top-4 right-4 z-10 w-52">
-        <Skeleton className="h-[120px] w-full" />
-      </div>
-    );
-  }
+    return () => clearInterval(timeInterval);
+  }, [selectedCircuit]);
 
   return (
     <AnimatePresence>
@@ -104,35 +75,37 @@ export default function WeatherWidget() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.3 }}
-            className="absolute top-4 right-4 z-10 w-52 rounded-lg bg-background/50 backdrop-blur-sm p-3 border border-border/30 shadow-lg"
+            className="absolute top-4 right-4 z-10 w-fit max-w-[380px] rounded-lg bg-background/50 backdrop-blur-sm p-3 border border-border/30 shadow-lg"
         >
-        {error ? (
-             <div className="flex flex-col items-center justify-center h-full text-center text-destructive gap-2 py-4">
-                <WifiOff className="h-6 w-6" />
-                <span className="text-sm font-semibold">{error}</span>
-                {weather && <span className="text-xs text-muted-foreground">Using stale data</span>}
-            </div>
-        ) : weather && (
-            <div className="flex flex-col gap-2">
-                <div className="flex items-start justify-between">
-                    <div>
-                        <div className="text-3xl font-bold">{Math.round(weather.temp)}°C</div>
-                        <div className="text-xs text-muted-foreground capitalize">{weather.condition}</div>
-                    </div>
-                    <div className="w-12 h-12 relative">
-                        <Image src={weather.icon} alt={weather.condition} width={48} height={48} />
+            <div className="flex items-center justify-between gap-6">
+                <div className="flex items-center gap-4">
+                    {currentCondition.icon}
+                    <div className="flex items-baseline gap-2">
+                        <motion.div 
+                            key={currentCondition.temp}
+                            className="text-3xl font-bold"
+                            initial={{ scale: 1 }}
+                            animate={{ scale: [1, 1.1, 1], transition: { duration: 0.5 } }}
+                        >
+                            {currentCondition.temp}°
+                        </motion.div>
+                         <span className="text-lg text-muted-foreground capitalize">{currentCondition.condition}</span>
                     </div>
                 </div>
-                 <div className="h-5">
-                    <MiniChart data={tempHistory} />
+
+                <div className="flex items-center gap-4 border-l border-border/30 pl-6">
+                    <WeatherInfo icon={<Droplets size={16} />} value={`${currentCondition.humidity}%`} label="Humidity" />
+                    <WeatherInfo icon={<Wind size={16} />} value={`${currentCondition.wind} km/h`} label="Wind" />
+                </div>
+                 
+                 <div className="flex flex-col items-end text-right border-l border-border/30 pl-6">
+                     <span className="font-semibold text-sm">{selectedCircuit.name}</span>
+                     <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+                        <Clock4 size={12} />
+                        <span>{localTime}</span>
+                     </div>
                  </div>
-                <div className="grid grid-cols-2 gap-2 mt-1">
-                    <WeatherInfo icon={<Wind size={14} />} value={`${weather.windSpeed.toFixed(1)} m/s`} label="Wind" />
-                    <WeatherInfo icon={<Droplets size={14} />} value={`${weather.humidity}%`} label="Humidity" />
-                    <WeatherInfo icon={<Clock size={14} />} value={localTime} label="Track Time" />
-                </div>
             </div>
-        )}
         </motion.div>
     </AnimatePresence>
   );
