@@ -4,7 +4,6 @@ import { useRef, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LeaderboardDriver } from '@/data/leaderboard';
 import { cn } from '@/lib/utils';
-import { useIsMobile } from '@/hooks/use-mobile';
 import { ChevronUp, ChevronDown, Minus } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -35,7 +34,6 @@ const TyreBadge = ({ type }: { type: 'H' | 'M' | 'S' | 'I' }) => {
 };
 
 const LeaderboardRow = ({ driver }: { driver: LeaderboardDriver }) => {
-    const isMobile = useIsMobile();
     
     return (
         <motion.div
@@ -69,7 +67,7 @@ const LeaderboardRow = ({ driver }: { driver: LeaderboardDriver }) => {
 };
 
 export default function LiveLeaderboard() {
-    const { drivers, setDrivers, isRunning, isPaused, simulationSpeed } = useSimulation();
+    const { drivers, setDrivers, isRunning, isPaused, simulationSpeed, selectedCircuit } = useSimulation();
     const animationFrameId = useRef<number>();
     const lastUpdateTime = useRef<number>(0);
 
@@ -157,10 +155,10 @@ export default function LiveLeaderboard() {
                 </div>
             </CardHeader>
             <CardContent className="p-2 h-[420px] overflow-y-auto">
-                <div className="space-y-1">
+                 <div className="space-y-1">
                     <AnimatePresence>
                         {drivers.map((driver) => (
-                           <LeaderboardRow key={driver.shortName} driver={driver} />
+                           <LeaderboardRow key={`${selectedCircuit.id}-${driver.shortName}`} driver={driver} />
                         ))}
                     </AnimatePresence>
                 </div>

@@ -48,7 +48,7 @@ const CircuitControls = () => {
 }
 
 export default function CircuitViewer() {
-    const { selectedSeries, selectedCircuit, setSelectedCircuit, currentView, drivers } = useSimulation();
+    const { selectedSeries, selectedCircuit, setSelectedCircuit, currentView, drivers, isRunning, isPaused } = useSimulation();
 
     const handleCircuitChange = (circuitId: string) => {
         const newCircuit = circuits.find(c => c.id === circuitId);

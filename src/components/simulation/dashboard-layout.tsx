@@ -30,14 +30,12 @@ const seriesIcons = {
 };
 
 const MainDashboard = () => (
-     <div className="flex-1 grid grid-cols-10 gap-6 p-4 md:p-6 min-h-0">
+     <div className="grid grid-cols-10 gap-6 p-4 md:p-6 min-h-0 flex-1">
         <div className="col-span-10 lg:col-span-5 h-full">
             <CircuitViewer />
         </div>
         <div className="col-span-10 lg:col-span-5 flex flex-col h-full">
-            <div className="flex-shrink-0">
-                <LiveLeaderboard />
-            </div>
+            <LiveLeaderboard />
             <div className="flex-grow min-h-0 mt-6">
                 <ScrollArea className="h-full pr-3">
                     <div className="flex flex-col gap-6">
