@@ -3,9 +3,11 @@
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { circuits, Circuit } from '@/data/circuits';
 import { initialLeaderboardDrivers, LeaderboardDriver } from '@/data/leaderboard';
+import { initialFELeaderboardDrivers, FELaderboardDriver } from '@/data/fe-leaderboard';
 
 type Series = 'F1' | 'FE' | 'MotoGP';
 type SimulationState = 'selection' | 'intro' | 'dashboard';
+type AnyDriver = LeaderboardDriver | FELaderboardDriver;
 
 interface SimulationContextType {
   selectedSeries: Series | null;
@@ -16,10 +18,8 @@ interface SimulationContextType {
   setSimulationState: (state: SimulationState) => void;
   selectedCircuit: Circuit;
   setSelectedCircuit: (circuit: Circuit) => void;
-
-  // Simulation controls
-  drivers: LeaderboardDriver[];
-  setDrivers: React.Dispatch<React.SetStateAction<LeaderboardDriver[]>>;
+  drivers: AnyDriver[];
+  setDrivers: React.Dispatch<React.SetStateAction<AnyDriver[]>>;
   isRunning: boolean;
   isPaused: boolean;
   simulationSpeed: number;
@@ -39,17 +39,16 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   const [simulationState, setSimulationState] = useState<SimulationState>('selection');
   const [selectedCircuit, _setSelectedCircuit] = useState<Circuit>(circuits[0]);
 
-  // Simulation state
-  const [drivers, setDrivers] = useState<LeaderboardDriver[]>(initialLeaderboardDrivers);
+  const [drivers, setDrivers] = useState<AnyDriver[]>(initialLeaderboardDrivers);
   const [isRunning, setIsRunning] = useState(false);
-  const [isPaused, setIsPaused] = useState(true); // Paused by default
+  const [isPaused, setIsPaused] = useState(true);
   const [simulationSpeed, setSimulationSpeed] = useState(1);
   const [currentLap, setCurrentLap] = useState(1);
 
   const runSimulation = () => {
-    // If it's already running, this just un-pauses it.
-    // If it's not running, it starts the simulation.
-    setIsRunning(true);
+    if (!isRunning) {
+      setIsRunning(true);
+    }
     setIsPaused(false);
   };
 
@@ -57,11 +56,15 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
     setIsPaused(true);
   };
 
-  const resetSimulation = () => {
+  const resetSimulation = (series: Series | null = selectedSeries) => {
     setIsRunning(false);
     setIsPaused(true);
-    setDrivers(initialLeaderboardDrivers);
     setCurrentLap(1);
+    if (series === 'FE') {
+      setDrivers(initialFELeaderboardDrivers);
+    } else {
+      setDrivers(initialLeaderboardDrivers);
+    }
   };
 
 
@@ -73,7 +76,6 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
         _setSelectedCircuit(storedCircuit);
       }
     }
-     // Ensure simulation is paused on initial load
     resetSimulation();
   }, []);
 
@@ -86,8 +88,8 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   const setSelectedSeries = (series: Series | null) => {
     _setSelectedSeries(series);
     if (series) {
+      resetSimulation(series);
       setSimulationState('intro');
-      resetSimulation();
     } else {
       setSimulationState('selection');
     }

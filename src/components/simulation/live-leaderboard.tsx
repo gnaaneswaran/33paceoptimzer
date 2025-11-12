@@ -3,8 +3,9 @@
 import { useRef, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LeaderboardDriver } from '@/data/leaderboard';
+import { FELaderboardDriver } from '@/data/fe-leaderboard';
 import { cn } from '@/lib/utils';
-import { ChevronUp, ChevronDown, Minus } from 'lucide-react';
+import { ChevronUp, ChevronDown, Minus, BatteryCharging, Zap, ArrowDownUp } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useSimulation } from '@/context/simulation-context';
@@ -33,8 +34,7 @@ const TyreBadge = ({ type }: { type: 'H' | 'M' | 'S' | 'I' }) => {
     return <div className={cn(baseClasses, typeClasses[type])}>{type}</div>;
 };
 
-const LeaderboardRow = ({ driver }: { driver: LeaderboardDriver }) => {
-    
+const F1LeaderboardRow = ({ driver }: { driver: LeaderboardDriver }) => {
     return (
         <motion.div
             layout
@@ -66,8 +66,44 @@ const LeaderboardRow = ({ driver }: { driver: LeaderboardDriver }) => {
     );
 };
 
+const FELeaderboardRow = ({ driver }: { driver: FELaderboardDriver }) => {
+    return (
+        <motion.div
+            layout
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20}}
+            transition={{ duration: 0.3 }}
+            className={cn(
+                "relative flex items-center bg-card/60 rounded-md transition-all duration-200 group hover:-translate-y-1 hover:shadow-2xl hover:shadow-[#00aeef]/10",
+                getPositionClass(driver.pos)
+            )}
+            style={{ '--team-color': driver.teamColor } as React.CSSProperties}
+        >
+            <div className="absolute left-0 top-0 bottom-0 w-[2.5px] bg-[var(--team-color)] opacity-75 group-hover:opacity-100 transition-opacity duration-300 rounded-l-md" />
+            <div className="flex items-center w-full p-3 text-sm">
+                <div className="w-8 text-center font-bold">{driver.pos}</div>
+                <div className="w-8 text-center"><ChangeIcon change={driver.change} /></div>
+                <div className="flex-1 font-bold">
+                    <Tooltip>
+                        <TooltipTrigger>{driver.shortName}</TooltipTrigger>
+                        <TooltipContent>{driver.name}</TooltipContent>
+                    </Tooltip>
+                </div>
+                <div className="w-24 text-right font-mono text-muted-foreground">{driver.gap}</div>
+                <div className="w-16 flex justify-center items-center gap-1 font-mono text-cyan-400" title="Battery SoC">
+                  <BatteryCharging className="h-4 w-4" /> {driver.batterySoC}%
+                </div>
+                <div className="w-16 flex justify-center items-center gap-1 font-mono text-green-400" title="Attack Mode">
+                  <Zap className="h-4 w-4" /> {driver.powerMode}
+                </div>
+            </div>
+        </motion.div>
+    );
+};
+
 export default function LiveLeaderboard() {
-    const { drivers, setDrivers, isRunning, isPaused, simulationSpeed, selectedCircuit, currentLap, setCurrentLap } = useSimulation();
+    const { drivers, setDrivers, isRunning, isPaused, simulationSpeed, selectedCircuit, currentLap, setCurrentLap, selectedSeries } = useSimulation();
     const animationFrameId = useRef<number>();
     const lastUpdateTime = useRef<number>(0);
     const lapProgress = useRef<number>(0);
@@ -81,8 +117,7 @@ export default function LiveLeaderboard() {
         const elapsed = timestamp - lastUpdateTime.current;
         const updateInterval = 2000 / simulationSpeed;
         
-        // Lap timing logic
-        const lapDurationInMs = 30000 / simulationSpeed; // e.g. 30 seconds per lap at 1x speed
+        const lapDurationInMs = 30000 / simulationSpeed;
         lapProgress.current += elapsed;
 
         if (lapProgress.current >= lapDurationInMs) {
@@ -98,20 +133,18 @@ export default function LiveLeaderboard() {
                 let leaderTime = 0;
 
                 if (currentLap >= selectedCircuit.totalLaps) {
-                    return newDrivers; // End of race
+                    return newDrivers;
                 }
 
-                // Reset changes
                 newDrivers.forEach(d => d.change = 'none');
 
-                // Simulate overtakes
-                if (Math.random() > 0.6) { // 40% chance of an overtake
+                if (Math.random() > 0.6) {
                     const i = Math.floor(Math.random() * (newDrivers.length - 1));
                     const j = i + 1;
                     if (newDrivers[i] && newDrivers[j]) {
                         [newDrivers[i], newDrivers[j]] = [newDrivers[j], newDrivers[i]];
-                        newDrivers[i].change = 'down';
-                        newDrivers[j].change = 'up';
+                        (newDrivers[i] as any).change = 'down';
+                        (newDrivers[j] as any).change = 'up';
                     }
                 }
                 
@@ -124,9 +157,19 @@ export default function LiveLeaderboard() {
                     } else {
                         leaderTime = 0;
                     }
-                    const newTyreAge = Math.max(0, driver.tyreAge - (Math.random() * 0.1 * simulationSpeed));
                     
-                    return { ...driver, pos: newPos, gap: newGap, tyreAge: parseFloat(newTyreAge.toFixed(1)) };
+                    const commonUpdates = { pos: newPos, gap: newGap };
+
+                    if (selectedSeries === 'F1') {
+                      const f1Driver = driver as LeaderboardDriver;
+                      const newTyreAge = Math.max(0, f1Driver.tyreAge - (Math.random() * 0.1 * simulationSpeed));
+                      return { ...f1Driver, ...commonUpdates, tyreAge: parseFloat(newTyreAge.toFixed(1)) };
+                    } else {
+                      const feDriver = driver as FELaderboardDriver;
+                      const newBatterySoC = Math.max(0, feDriver.batterySoC - (Math.random() * 0.2 * simulationSpeed));
+                      const powerMode = feDriver.batterySoC > 10 ? (Math.random() > 0.9 ? 'ATTACK' : 'RACE') : 'LOW';
+                      return { ...feDriver, ...commonUpdates, batterySoC: parseFloat(newBatterySoC.toFixed(1)), powerMode };
+                    }
                 });
                 
                 return newDrivers;
@@ -151,7 +194,7 @@ export default function LiveLeaderboard() {
                 cancelAnimationFrame(animationFrameId.current);
             }
         };
-    }, [isRunning, isPaused, simulationSpeed, setDrivers, selectedCircuit, setCurrentLap]);
+    }, [isRunning, isPaused, simulationSpeed, setDrivers, selectedCircuit, setCurrentLap, selectedSeries]);
 
 
     return (
@@ -163,7 +206,7 @@ export default function LiveLeaderboard() {
                         <span className="text-xs font-mono text-muted-foreground">
                             LAP {currentLap} / {selectedCircuit.totalLaps}
                         </span>
-                        <div className={cn("h-2 w-2 rounded-full", isRunning && !isPaused ? "bg-primary animate-pulse" : "bg-muted-foreground")} />
+                        <div className={cn("h-2 w-2 rounded-full", isRunning && !isPaused ? (selectedSeries === 'FE' ? "bg-[#00aeef] animate-pulse" : "bg-primary animate-pulse") : "bg-muted-foreground")} />
                     </div>
                 </CardTitle>
                 <div className="text-xs font-mono text-muted-foreground pt-1">
@@ -174,11 +217,9 @@ export default function LiveLeaderboard() {
                  <div className="space-y-1">
                     <AnimatePresence>
                         {drivers.map((driver) => (
-                           <LeaderboardRow key={`${selectedCircuit.id}-${driver.shortName}`} driver={driver} />
+                           selectedSeries === 'F1'
+                           ? <F1LeaderboardRow key={`${selectedCircuit.id}-${driver.shortName}`} driver={driver as LeaderboardDriver} />
+                           : <FELeaderboardRow key={`${selectedCircuit.id}-${driver.shortName}`} driver={driver as FELaderboardDriver} />
                         ))}
                     </AnimatePresence>
                 </div>
-            </CardContent>
-        </Card>
-    );
-}

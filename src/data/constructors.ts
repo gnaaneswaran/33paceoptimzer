@@ -123,3 +123,125 @@ export const constructors: Constructor[] = [
         teamColor: '#005AFF'
     }
 ];
+
+export const feConstructors: Constructor[] = [
+    {
+        id: 'abt-cupra',
+        name: 'ABT CUPRA Formula E Team',
+        base: 'Kempten, Germany',
+        team_principal: 'Thomas Biermaier',
+        car_numbers: '11, 51',
+        drivers: ['Lucas di Grassi', 'Nico Müller'],
+        championships: 1, 
+        history: 'A stalwart of Formula E since its inception, ABT Sportsline returned to the grid in Season 9 with CUPRA, bringing a rich motorsport heritage.',
+        teamColor: '#00AEEF'
+    },
+    {
+        id: 'andretti',
+        name: 'Andretti Formula E',
+        base: 'Indianapolis, USA',
+        team_principal: 'Roger Griffiths',
+        car_numbers: '27, 1',
+        drivers: ['Jake Dennis', 'Norman Nato'],
+        championships: 1,
+        history: 'A founding team in Formula E, Andretti has been a consistent front-runner, securing the Drivers\' title with Jake Dennis in Season 9.',
+        teamColor: '#D30018'
+    },
+    {
+        id: 'ds-penske',
+        name: 'DS PENSKE',
+        base: 'Le Mans, France',
+        team_principal: 'Jay Penske',
+        car_numbers: '25, 2',
+        drivers: ['Jean-Éric Vergne', 'Stoffel Vandoorne'],
+        championships: 2,
+        history: 'A powerful alliance between DS Automobiles and PENSKE AUTOSPORT, uniting two champions to create a formidable force in Formula E.',
+        teamColor: '#C2A352'
+    },
+    {
+        id: 'ert',
+        name: 'ERT Formula E Team',
+        base: 'Shanghai, China',
+        team_principal: 'Alex Hui',
+        car_numbers: '3, 33',
+        drivers: ['Sérgio Sette Câmara', 'Dan Ticktum'],
+        championships: 1,
+        history: 'Previously known as NIO 333, the team has been part of Formula E since the beginning, winning the inaugural drivers\' championship.',
+        teamColor: '#2F4F4F'
+    },
+    {
+        id: 'envision',
+        name: 'Envision Racing',
+        base: 'Silverstone, UK',
+        team_principal: 'Sylvain Filippi',
+        car_numbers: '4, 16',
+        drivers: ['Robin Frijns', 'Sébastien Buemi'],
+        championships: 1,
+        history: 'Known for its "Race Against Climate Change" initiative, Envision Racing is a highly successful customer team, winning the Teams\' Championship in Season 9.',
+        teamColor: '#00F5B4'
+    },
+    {
+        id: 'jaguar',
+        name: 'Jaguar TCS Racing',
+        base: 'Coventry, UK',
+        team_principal: 'James Barclay',
+        car_numbers: '9, 10',
+        drivers: ['Mitch Evans', 'Nick Cassidy'],
+        championships: 0,
+        history: 'A major manufacturer team, Jaguar has been a title contender for several seasons, known for its strong driver pairing and efficient powertrain.',
+        teamColor: '#000000'
+    },
+     {
+        id: 'mahindra',
+        name: 'Mahindra Racing',
+        base: 'Banbury, UK',
+        team_principal: 'Frederic Bertrand',
+        car_numbers: '21, 48',
+        drivers: ['Nyck de Vries', 'Edoardo Mortara'],
+        championships: 0,
+        history: 'A founding team of the series, Mahindra Racing represents India on the global stage of electric racing and has achieved multiple race wins.',
+        teamColor: '#D72718'
+    },
+    {
+        id: 'maserati',
+        name: 'Maserati MSG Racing',
+        base: 'Monaco',
+        team_principal: 'James Rossiter',
+        car_numbers: '7, 18',
+        drivers: ['Maximilian Günther', 'Jehan Daruvala'],
+        championships: 0,
+        history: 'Returning to single-seater motorsport for the first time in over 60 years, Maserati joined Formula E in Season 9, taking over the Venturi team.',
+        teamColor: '#0047AB'
+    },
+    {
+        id: 'neom-mclaren',
+        name: 'NEOM McLaren Formula E Team',
+        base: 'Woking, UK',
+        team_principal: 'Ian James',
+        car_numbers: '5, 8',
+        drivers: ['Jake Hughes', 'Sam Bird'],
+        championships: 0,
+        history: 'McLaren took over the championship-winning Mercedes-EQ team for the Gen3 era, bringing its iconic papaya brand to the electric series.',
+        teamColor: '#FF8700'
+    },
+    {
+        id: 'nissan',
+        name: 'Nissan Formula E Team',
+        base: 'Le Mans, France',
+        team_principal: 'Tommaso Volpe',
+        car_numbers: '22, 23',
+        drivers: ['Oliver Rowland', 'Sacha Fenestraz'],
+        championships: 0,
+        history: 'Taking over the successful e.dams outfit, Nissan has been a key player in Formula E, known for its innovative powertrain technology.',
+        teamColor: '#E20000'
+    },
+    {
+        id: 'tag-heuer-porsche',
+        name: 'TAG Heuer Porsche Formula E Team',
+        base: 'Weissach, Germany',
+        team_principal: 'Florian Modlinger',
+        car_numbers: '13, 94',
+        drivers: ['António Félix da Costa', 'Pascal Wehrlein'],
+        championships: 0,
+        history: 'Joining in Season 6, Porsche has quickly become a front-running team, known for its strong qualifying pace and efficient race car.',
+        teamColor: '#

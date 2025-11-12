@@ -72,7 +72,13 @@ const DashboardContent = () => {
                 <div className="flex flex-col md:flex-row items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
                          {selectedSeries && seriesIcons[selectedSeries]}
-                        <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-primary">
+                        <h1 
+                          className={cn(
+                            "text-2xl md:text-3xl font-bold tracking-tight",
+                            selectedSeries === 'F1' && 'text-primary',
+                            selectedSeries === 'FE' && 'text-[#00AEEF]'
+                          )}
+                        >
                             {selectedSeries} Simulation
                         </h1>
                     </div>

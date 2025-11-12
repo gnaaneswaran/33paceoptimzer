@@ -19,6 +19,7 @@ import {
   Settings,
   CircleUser,
   LogOut,
+  Bolt,
 } from "lucide-react";
 import { Separator } from "../ui/separator";
 
@@ -27,6 +28,7 @@ const menuItems = [
   { id: "drivers", label: "Drivers Info", icon: <Users /> },
   { id: "constructors", label: "Constructors Info", icon: <Car /> },
   { id: "leaderboard", label: "F1 2025 Leaderboard", icon: <Trophy />, series: "F1" },
+  { id: "leaderboard", label: "FE 2025 Leaderboard", icon: <Bolt />, series: "FE" },
   { id: "exports", label: "Exports", icon: <FileText /> },
 ];
 
@@ -49,7 +51,7 @@ export default function SidebarItems() {
         <SidebarMenu>
           {menuItems.map((item) =>
             (!item.series || item.series === selectedSeries) && (
-              <SidebarMenuItem key={item.id}>
+              <SidebarMenuItem key={`${item.id}-${item.series || 'common'}`}>
                 <SidebarMenuButton
                   onClick={() => handleNavigation(item.id)}
                   isActive={currentView === item.id}

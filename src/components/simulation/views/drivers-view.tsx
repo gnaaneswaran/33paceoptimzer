@@ -4,17 +4,19 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { drivers, Driver } from '@/data/drivers';
-import { constructors } from '@/data/constructors';
+import { drivers, feDrivers, Driver } from '@/data/drivers';
+import { constructors, feConstructors } from '@/data/constructors';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useSimulation } from '@/context/simulation-context';
 
-const getTeamColor = (teamName: string) => {
-    const constructor = constructors.find(c => c.name === teamName);
+const getTeamColor = (teamName: string, series: 'F1' | 'FE' | 'MotoGP' | null) => {
+    const allConstructors = series === 'FE' ? feConstructors : constructors;
+    const constructor = allConstructors.find(c => c.name === teamName);
     return constructor?.teamColor || 'hsl(var(--primary))';
 };
 
-const DriverCard = ({ driver, onClick }: { driver: Driver, onClick: () => void }) => {
-    const teamColor = getTeamColor(driver.team);
+const DriverCard = ({ driver, onClick, series }: { driver: Driver, onClick: () => void, series: 'F1' | 'FE' | 'MotoGP' | null }) => {
+    const teamColor = getTeamColor(driver.team, series);
     
     return (
         <motion.div
@@ -40,8 +42,8 @@ const DriverCard = ({ driver, onClick }: { driver: Driver, onClick: () => void }
     );
 };
 
-const DriverDetail = ({ driver, onClose }: { driver: Driver, onClose: () => void }) => {
-    const teamColor = getTeamColor(driver.team);
+const DriverDetail = ({ driver, onClose, series }: { driver: Driver, onClose: () => void, series: 'F1' | 'FE' | 'MotoGP' | null }) => {
+    const teamColor = getTeamColor(driver.team, series);
     
     return (
         <Dialog open={!!driver} onOpenChange={(open) => !open && onClose()}>
@@ -77,23 +79,25 @@ const DriverDetail = ({ driver, onClose }: { driver: Driver, onClose: () => void
 
 export default function DriversView() {
     const [selectedDriver, setSelectedDriver] = useState<Driver | null>(null);
+    const { selectedSeries } = useSimulation();
+
+    const currentDrivers = selectedSeries === 'FE' ? feDrivers : drivers;
+    const title = selectedSeries === 'FE' ? 'Formula E 2025 Drivers' : 'F1 2025 Drivers';
 
     return (
         <ScrollArea className="h-full">
             <div className="p-4 md:p-6 h-full">
-                <h2 className="text-2xl font-bold tracking-tight mb-6">F1 2025 Drivers</h2>
+                <h2 className="text-2xl font-bold tracking-tight mb-6">{title}</h2>
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-                    {drivers.map(driver => (
-                        <DriverCard key={driver.id} driver={driver} onClick={() => setSelectedDriver(driver)} />
+                    {currentDrivers.map(driver => (
+                        <DriverCard key={driver.id} driver={driver} onClick={() => setSelectedDriver(driver)} series={selectedSeries} />
                     ))}
                 </div>
                 
                 <AnimatePresence>
                     {selectedDriver && (
-                        <DriverDetail driver={selectedDriver} onClose={() => setSelectedDriver(null)} />
+                        <DriverDetail driver={selectedDriver} onClose={() => setSelectedDriver(null)} series={selectedSeries} />
                     )}
                 </AnimatePresence>
             </div>
-        </ScrollArea>
-    );
-}
+        

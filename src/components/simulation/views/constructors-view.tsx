@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { constructors, Constructor } from '@/data/constructors';
+import { constructors, feConstructors, Constructor } from '@/data/constructors';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useSimulation } from '@/context/simulation-context';
 
 const ConstructorCard = ({ constructor, onClick }: { constructor: Constructor, onClick: () => void }) => (
     <motion.div
@@ -64,13 +65,17 @@ const ConstructorDetail = ({ constructor, onClose }: { constructor: Constructor,
 
 export default function ConstructorsView() {
     const [selectedConstructor, setSelectedConstructor] = useState<Constructor | null>(null);
+    const { selectedSeries } = useSimulation();
+
+    const currentConstructors = selectedSeries === 'FE' ? feConstructors : constructors;
+    const title = selectedSeries === 'FE' ? "Formula E 2025 Constructors" : "F1 2025 Constructors";
 
     return (
         <ScrollArea className="h-full">
             <div className="p-4 md:p-6 h-full">
-                <h2 className="text-2xl font-bold tracking-tight mb-6">F1 2025 Constructors</h2>
+                <h2 className="text-2xl font-bold tracking-tight mb-6">{title}</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {constructors.map(constructor => (
+                    {currentConstructors.map(constructor => (
                         <ConstructorCard key={constructor.id} constructor={constructor} onClick={() => setSelectedConstructor(constructor)} />
                     ))}
                 </div>
