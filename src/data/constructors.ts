@@ -1,5 +1,3 @@
-
-
 export type Constructor = {
     id: string;
     name: string;
@@ -94,7 +92,7 @@ export const constructors: Constructor[] = [
         id: 'redbull',
         name: 'Oracle Red Bull Racing',
         base: 'Milton Keynes, United Kingdom',
-        team_principal: 'Laurent Mekies',
+        team_principal: 'Christian Horner',
         car_numbers: '1, 22',
         drivers: ['Max Verstappen', 'Yuki Tsunoda'],
         championships: 6,
@@ -105,7 +103,7 @@ export const constructors: Constructor[] = [
         id: 'racingbulls',
         name: 'Visa Cash App RB F1 Team',
         base: 'Faenza, Italy',
-        team_principal: 'Alan Permane',
+        team_principal: 'Laurent Mekies',
         car_numbers: '30, 37',
         drivers: ['Liam Lawson', 'Isack Hadjar'],
         championships: 0,
@@ -135,92 +133,92 @@ export const feConstructors: Constructor[] = [
         drivers: ['Lucas di Grassi', 'Nico Müller'],
         championships: 1, 
         history: 'A stalwart of Formula E since its inception, ABT Sportsline returned to the grid in Season 9 with CUPRA, bringing a rich motorsport heritage.',
-        teamColor: '#00AEEF'
+        teamColor: '#A70000'
     },
     {
         id: 'andretti',
         name: 'Andretti Formula E',
         base: 'Indianapolis, USA',
         team_principal: 'Roger Griffiths',
-        car_numbers: '27, 1',
-        drivers: ['Jake Dennis', 'Norman Nato'],
+        car_numbers: '1, 48, 25',
+        drivers: ['Jake Dennis', 'Zane Maloney', 'Norman Nato'],
         championships: 1,
         history: 'A founding team in Formula E, Andretti has been a consistent front-runner, securing the Drivers\' title with Jake Dennis in Season 9.',
-        teamColor: '#D30018'
+        teamColor: '#0057B7'
     },
     {
         id: 'ds-penske',
-        name: 'DS PENSKE',
+        name: 'DS Penske',
         base: 'Le Mans, France',
         team_principal: 'Jay Penske',
-        car_numbers: '25, 2',
-        drivers: ['Jean-Éric Vergne', 'Stoffel Vandoorne'],
+        car_numbers: '5',
+        drivers: ['Jean-Éric Vergne'],
         championships: 2,
         history: 'A powerful alliance between DS Automobiles and PENSKE AUTOSPORT, uniting two champions to create a formidable force in Formula E.',
-        teamColor: '#C2A352'
+        teamColor: '#FFD700'
     },
     {
         id: 'ert',
         name: 'ERT Formula E Team',
         base: 'Shanghai, China',
         team_principal: 'Alex Hui',
-        car_numbers: '3, 33',
-        drivers: ['Sérgio Sette Câmara', 'Dan Ticktum'],
+        car_numbers: '4, 6, 33',
+        drivers: ['Joel Eriksson', 'Josep Maria Martí', 'Dan Ticktum'],
         championships: 1,
         history: 'Previously known as NIO 333, the team has been part of Formula E since the beginning, winning the inaugural drivers\' championship.',
-        teamColor: '#2F4F4F'
+        teamColor: '#1C1C1C'
     },
     {
         id: 'envision',
         name: 'Envision Racing',
         base: 'Silverstone, UK',
         team_principal: 'Sylvain Filippi',
-        car_numbers: '4, 16',
-        drivers: ['Robin Frijns', 'Sébastien Buemi'],
+        car_numbers: '16',
+        drivers: ['Sébastien Buemi'],
         championships: 1,
         history: 'Known for its "Race Against Climate Change" initiative, Envision Racing is a highly successful customer team, winning the Teams\' Championship in Season 9.',
-        teamColor: '#00F5B4'
+        teamColor: '#00A651'
     },
     {
         id: 'jaguar',
         name: 'Jaguar TCS Racing',
         base: 'Coventry, UK',
         team_principal: 'James Barclay',
-        car_numbers: '9, 10',
+        car_numbers: '9, 37',
         drivers: ['Mitch Evans', 'Nick Cassidy'],
         championships: 0,
         history: 'A major manufacturer team, Jaguar has been a title contender for several seasons, known for its strong driver pairing and efficient powertrain.',
-        teamColor: '#000000'
+        teamColor: '#00A19C'
     },
      {
         id: 'mahindra',
         name: 'Mahindra Racing',
         base: 'Banbury, UK',
         team_principal: 'Frederic Bertrand',
-        car_numbers: '21, 48',
+        car_numbers: '17, 20',
         drivers: ['Nyck de Vries', 'Edoardo Mortara'],
         championships: 0,
         history: 'A founding team of the series, Mahindra Racing represents India on the global stage of electric racing and has achieved multiple race wins.',
-        teamColor: '#D72718'
+        teamColor: '#E60012'
     },
     {
         id: 'maserati',
         name: 'Maserati MSG Racing',
         base: 'Monaco',
         team_principal: 'James Rossiter',
-        car_numbers: '7, 18',
-        drivers: ['Maximilian Günther', 'Jehan Daruvala'],
+        car_numbers: '2, 7',
+        drivers: ['Felipe Drugovich', 'Maximilian Günther'],
         championships: 0,
         history: 'Returning to single-seater motorsport for the first time in over 60 years, Maserati joined Formula E in Season 9, taking over the Venturi team.',
-        teamColor: '#0047AB'
+        teamColor: '#003399'
     },
     {
         id: 'neom-mclaren',
         name: 'NEOM McLaren Formula E Team',
         base: 'Woking, UK',
         team_principal: 'Ian James',
-        car_numbers: '5, 8',
-        drivers: ['Jake Hughes', 'Sam Bird'],
+        car_numbers: '3',
+        drivers: ['Taylor Barnard'],
         championships: 0,
         history: 'McLaren took over the championship-winning Mercedes-EQ team for the Gen3 era, bringing its iconic papaya brand to the electric series.',
         teamColor: '#FF8700'
@@ -230,11 +228,11 @@ export const feConstructors: Constructor[] = [
         name: 'Nissan Formula E Team',
         base: 'Le Mans, France',
         team_principal: 'Tommaso Volpe',
-        car_numbers: '22, 23',
-        drivers: ['Oliver Rowland', 'Sacha Fenestraz'],
+        car_numbers: '22',
+        drivers: ['Oliver Rowland'],
         championships: 0,
         history: 'Taking over the successful e.dams outfit, Nissan has been a key player in Formula E, known for its innovative powertrain technology.',
-        teamColor: '#E20000'
+        teamColor: '#C3002F'
     },
     {
         id: 'tag-heuer-porsche',
@@ -245,6 +243,6 @@ export const feConstructors: Constructor[] = [
         drivers: ['António Félix da Costa', 'Pascal Wehrlein'],
         championships: 0,
         history: 'Joining in Season 6, Porsche has quickly become a front-running team, known for its strong qualifying pace and efficient race car.',
-        teamColor: '#FFFFFF'
+        teamColor: '#D50032'
     }
 ];

@@ -8,6 +8,7 @@ import { drivers, feDrivers, Driver } from '@/data/drivers';
 import { constructors, feConstructors } from '@/data/constructors';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useSimulation } from '@/context/simulation-context';
+import { cn } from '@/lib/utils';
 
 const getTeamColor = (teamName: string, series: 'F1' | 'FE' | 'MotoGP' | null) => {
     const allConstructors = series === 'FE' ? feConstructors : constructors;
@@ -83,11 +84,12 @@ export default function DriversView() {
 
     const currentDrivers = selectedSeries === 'FE' ? feDrivers : drivers;
     const title = selectedSeries === 'FE' ? 'Formula E 2025 Drivers' : 'F1 2025 Drivers';
+    const titleColor = selectedSeries === 'FE' ? 'text-[#00AEEF]' : '';
 
     return (
         <ScrollArea className="h-full">
             <div className="p-4 md:p-6 h-full">
-                <h2 className="text-2xl font-bold tracking-tight mb-6">{title}</h2>
+                <h2 className={cn("text-2xl font-bold tracking-tight mb-6", titleColor)}>{title}</h2>
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                     {currentDrivers.map(driver => (
                         <DriverCard key={driver.id} driver={driver} onClick={() => setSelectedDriver(driver)} series={selectedSeries} />
