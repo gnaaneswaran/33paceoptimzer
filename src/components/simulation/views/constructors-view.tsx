@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { constructors, feConstructors, Constructor } from '@/data/constructors';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useSimulation } from '@/context/simulation-context';
+import { cn } from '@/lib/utils';
 
 const ConstructorCard = ({ constructor, onClick }: { constructor: Constructor, onClick: () => void }) => (
     <motion.div
@@ -69,11 +70,12 @@ export default function ConstructorsView() {
 
     const currentConstructors = selectedSeries === 'FE' ? feConstructors : constructors;
     const title = selectedSeries === 'FE' ? "Formula E 2025 Constructors" : "F1 2025 Constructors";
+    const titleColor = selectedSeries === 'FE' ? 'text-[#00AEEF]' : '';
 
     return (
         <ScrollArea className="h-full">
             <div className="p-4 md:p-6 h-full">
-                <h2 className="text-2xl font-bold tracking-tight mb-6">{title}</h2>
+                <h2 className={cn("text-2xl font-bold tracking-tight mb-6", titleColor)}>{title}</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {currentConstructors.map(constructor => (
                         <ConstructorCard key={constructor.id} constructor={constructor} onClick={() => setSelectedConstructor(constructor)} />

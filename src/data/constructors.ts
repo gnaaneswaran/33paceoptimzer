@@ -151,8 +151,8 @@ export const feConstructors: Constructor[] = [
         name: 'DS Penske',
         base: 'Le Mans, France',
         team_principal: 'Jay Penske',
-        car_numbers: '5',
-        drivers: ['Jean-Éric Vergne'],
+        car_numbers: '5, 25',
+        drivers: ['Jean-Éric Vergne', 'Stoffel Vandoorne'],
         championships: 2,
         history: 'A powerful alliance between DS Automobiles and PENSKE AUTOSPORT, uniting two champions to create a formidable force in Formula E.',
         teamColor: '#FFD700'
@@ -217,8 +217,8 @@ export const feConstructors: Constructor[] = [
         name: 'NEOM McLaren Formula E Team',
         base: 'Woking, UK',
         team_principal: 'Ian James',
-        car_numbers: '3',
-        drivers: ['Taylor Barnard'],
+        car_numbers: '3, 8',
+        drivers: ['Taylor Barnard', 'Sam Bird'],
         championships: 0,
         history: 'McLaren took over the championship-winning Mercedes-EQ team for the Gen3 era, bringing its iconic papaya brand to the electric series.',
         teamColor: '#FF8700'
@@ -228,8 +228,8 @@ export const feConstructors: Constructor[] = [
         name: 'Nissan Formula E Team',
         base: 'Le Mans, France',
         team_principal: 'Tommaso Volpe',
-        car_numbers: '22',
-        drivers: ['Oliver Rowland'],
+        car_numbers: '22, 23',
+        drivers: ['Oliver Rowland', 'David Beckmann'],
         championships: 0,
         history: 'Taking over the successful e.dams outfit, Nissan has been a key player in Formula E, known for its innovative powertrain technology.',
         teamColor: '#C3002F'
