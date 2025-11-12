@@ -67,7 +67,7 @@ export default function ConstructorsView() {
 
     return (
         <ScrollArea className="h-full">
-            <div className="p-4 md:p-6">
+            <div className="p-4 md:p-6 h-full">
                 <h2 className="text-2xl font-bold tracking-tight mb-6">F1 2025 Constructors</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {constructors.map(constructor => (

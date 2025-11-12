@@ -208,8 +208,10 @@ export default function LeaderboardView() {
                 <Button variant={view === 'constructors' ? 'default' : 'outline'} onClick={() => setView('constructors')}>Constructors' Standings</Button>
             </div>
             <AnimatePresence mode="wait">
-                {view === 'drivers' && <DriversTable key="drivers" standings={driverStandings} />}
-                {view === 'constructors' && <ConstructorsTable key="constructors" standings={constructorStandings} />}
+                <div className="flex-1 overflow-hidden">
+                    {view === 'drivers' && <DriversTable key="drivers" standings={driverStandings} />}
+                    {view === 'constructors' && <ConstructorsTable key="constructors" standings={constructorStandings} />}
+                </div>
             </AnimatePresence>
         </div>
     );

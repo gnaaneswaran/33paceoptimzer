@@ -8,6 +8,10 @@ export default function Footer() {
   const pathname = usePathname();
   const isSimulationPage = pathname === '/simulation';
 
+  if (isSimulationPage) {
+    return null; // Don't render footer on simulation page to allow full height layout
+  }
+
   return (
     <footer className={cn(
         "bg-transparent border-t border-border/10 mt-24",

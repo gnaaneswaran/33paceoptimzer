@@ -30,11 +30,11 @@ const seriesIcons = {
 };
 
 const MainDashboard = () => (
-    <div className="flex-1 grid grid-cols-[55%_25%] overflow-hidden h-full">
-        <div className="col-start-1 h-full p-4 md:p-6">
+    <div className="flex flex-1 overflow-hidden h-full">
+        <div className="w-[55%] h-full p-4 md:p-6">
             <CircuitViewer />
         </div>
-        <div className="col-start-2 h-full flex flex-col gap-6 p-4 md:p-6 overflow-hidden">
+        <div className="w-[25%] h-full flex flex-col gap-6 p-4 md:p-6 overflow-hidden">
             <LiveLeaderboard />
              <ScrollArea className="flex-1 pr-1">
                 <div className="flex flex-col gap-6">
@@ -81,7 +81,9 @@ const DashboardContent = () => {
                     </div>
                 </div>
             </div>
-            {renderContent()}
+            <div className="flex-1 overflow-hidden">
+                {renderContent()}
+            </div>
         </div>
     );
 };
@@ -96,7 +98,7 @@ export default function DashboardLayout() {
                     <SidebarItems />
                 </Sidebar>
             </div>
-            <SidebarInset className="w-[80%]">
+            <SidebarInset className="w-[80%] flex-1">
                 <DashboardContent />
             </SidebarInset>
         </div>

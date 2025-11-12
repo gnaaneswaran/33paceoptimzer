@@ -80,7 +80,7 @@ export default function DriversView() {
 
     return (
         <ScrollArea className="h-full">
-            <div className="p-4 md:p-6">
+            <div className="p-4 md:p-6 h-full">
                 <h2 className="text-2xl font-bold tracking-tight mb-6">F1 2025 Drivers</h2>
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                     {drivers.map(driver => (
