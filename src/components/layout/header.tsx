@@ -64,6 +64,9 @@ export default function Header() {
            <Link href="/simulation" onClick={handleSimulationsClick} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
               Simulations
             </Link>
+             <Link href="/dashboard" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+              Dashboard
+            </Link>
         </nav>
         <div className="hidden md:flex items-center gap-2">
           <Button variant="outline" size="sm" asChild className="font-semibold border-primary text-foreground bg-transparent hover:bg-primary/10 hover:text-foreground">
@@ -102,6 +105,9 @@ export default function Header() {
                   ))}
                    <Link href="/simulation" className="text-2xl font-medium text-foreground transition-colors hover:text-primary" onClick={() => { setIsSheetOpen(false); handleSimulationsClick(); }}>
                       Simulations
+                    </Link>
+                    <Link href="/dashboard" className="text-2xl font-medium text-foreground transition-colors hover:text-primary" onClick={() => setIsSheetOpen(false)}>
+                      Dashboard
                     </Link>
                 </nav>
                 <div className="mt-16 flex flex-col gap-4 w-4/5">
