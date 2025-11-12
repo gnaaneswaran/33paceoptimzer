@@ -260,8 +260,8 @@ body {
 .dashboard-track-area {
   flex: 1;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
 }
 .dashboard-track-area svg {
   max-width: 100%;
@@ -304,4 +304,53 @@ body {
 
 #rain-canvas.active {
     opacity: 1;
+}
+
+/* Track Map new styles */
+.track-map-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 4px;
+}
+.track-name {
+  font-size: 18px;
+  font-weight: 700;
+}
+.lap-counter {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.lap-counter .current-lap {
+  color: #fff;
+  font-weight: 700;
+}
+.track-map-main {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #0f1112;
+  border-radius: 8px;
+  position: relative;
+}
+.track-stats-footer {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.stat-item {
+  background: #17191a;
+  border-radius: 8px;
+  padding: 8px 10px;
+  text-align: center;
+}
+.stat-label {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+.stat-value {
+  font-weight: 600;
 }

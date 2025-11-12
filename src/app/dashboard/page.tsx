@@ -98,9 +98,10 @@ export default function DashboardPage() {
                 cancelAnimationFrame(requestRef.current);
             }
         };
-    }, [running, speedFactor]);
+    }, [running, speedFactor, drivers]);
 
     const sortedDrivers = [...drivers].sort((a,b) => (b.lap + b.pos) - (a.lap + a.pos));
+    const currentLap = Math.max(...drivers.map(d => d.lap));
 
     return (
         <div className="dashboard-app">
@@ -148,23 +149,52 @@ export default function DashboardPage() {
                     </div>
 
                     <div className="dashboard-track-area dashboard-panel">
-                        <svg id="trackSVG" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid meet">
-                            <defs>
-                                <filter id="glow"><feGaussianBlur stdDeviation="4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-                            </defs>
-                            <path ref={pathRef} id="trackPath" fill="none" stroke="#ffffff" strokeWidth="14" strokeLinejoin="round" strokeLinecap="round"
-                                d="M180,120 C240,40 480,20 620,90 C740,150 920,120 980,200 C1050,300 940,420 800,420 C690,420 540,520 420,480 C300,440 200,520 160,420 C120,320 140,240 180,200 C220,160 180,120 180,120 Z" />
-                            <path d="M180,120 C240,40 480,20 620,90 C740,150 920,120 980,200 C1050,300 940,420 800,420 C690,420 540,520 420,480 C300,440 200,520 160,420 C120,320 140,240 180,200 C220,160 180,120 180,120 Z"
-                                fill="none" stroke="#0f1720" strokeWidth="8" />
-                            <g ref={carsLayerRef}>
-                                {initialDrivers.map(d => (
-                                    <g key={d.id} id={`car-${d.id}`}>
-                                        <circle className="driver-dot" r="8" fill={d.color}></circle>
-                                        <text className="driver-label" x="0" y="-14">{d.id}</text>
-                                    </g>
-                                ))}
-                            </g>
-                        </svg>
+                        <div className="track-map-header">
+                            <div>
+                                <div className="track-name">Red Bull Ring</div>
+                                <div className="dashboard-muted">Spielberg, Austria</div>
+                            </div>
+                            <div className="lap-counter">
+                                Lap <span className="current-lap">{currentLap}</span> / 71
+                            </div>
+                        </div>
+                        <div className="track-map-main">
+                            <svg id="trackSVG" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid meet">
+                                <defs>
+                                    <filter id="glow"><feGaussianBlur stdDeviation="4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+                                </defs>
+                                <path ref={pathRef} id="trackPath" fill="none" stroke="#ffffff" strokeWidth="14" strokeLinejoin="round" strokeLinecap="round"
+                                    d="M180,120 C240,40 480,20 620,90 C740,150 920,120 980,200 C1050,300 940,420 800,420 C690,420 540,520 420,480 C300,440 200,520 160,420 C120,320 140,240 180,200 C220,160 180,120 180,120 Z" />
+                                <path d="M180,120 C240,40 480,20 620,90 C740,150 920,120 980,200 C1050,300 940,420 800,420 C690,420 540,520 420,480 C300,440 200,520 160,420 C120,320 140,240 180,200 C220,160 180,120 180,120 Z"
+                                    fill="none" stroke="#0f1720" strokeWidth="8" />
+                                <g ref={carsLayerRef}>
+                                    {initialDrivers.map(d => (
+                                        <g key={d.id} id={`car-${d.id}`}>
+                                            <circle className="driver-dot" r="8" fill={d.color}></circle>
+                                            <text className="driver-label" x="0" y="-14">{d.id}</text>
+                                        </g>
+                                    ))}
+                                </g>
+                            </svg>
+                        </div>
+                        <div className="track-stats-footer">
+                            <div className="stat-item">
+                                <div className="stat-label">Turns</div>
+                                <div className="stat-value">10</div>
+                            </div>
+                             <div className="stat-item">
+                                <div className="stat-label">Full Throttle</div>
+                                <div className="stat-value">70%</div>
+                            </div>
+                             <div className="stat-item">
+                                <div className="stat-label">Downforce</div>
+                                <div className="stat-value">Medium</div>
+                            </div>
+                             <div className="stat-item">
+                                <div className="stat-label">Tyre Wear</div>
+                                <div className="stat-value">High</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
