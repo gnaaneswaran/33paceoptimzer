@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Sidebar, SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
@@ -13,7 +14,6 @@ import { useSimulation } from "@/context/simulation-context";
 import { Button } from "../ui/button";
 import CircuitViewer from "./circuit-viewer";
 import LiveLeaderboard from "./live-leaderboard";
-import TelemetryPanel from "./telemetry-panel";
 import StrategyPanel from "./strategy-panel";
 import DriversView from "./views/drivers-view";
 import ConstructorsView from "./views/constructors-view";
@@ -23,11 +23,18 @@ import React from "react";
 import { cn } from "@/lib/utils";
 
 
-const seriesIcons = {
+const seriesIcons: { [key in 'F1' | 'FE' | 'MotoGP']: React.ReactNode } = {
     F1: <Car className="size-5" />,
     FE: <Bolt className="size-5" />,
     MotoGP: <Bike className="size-5" />,
 };
+
+const seriesTitles = {
+    F1: "Formula 1 Simulation",
+    FE: "Formula E Simulation",
+    MotoGP: "MotoGP Simulation",
+};
+
 
 const MainDashboard = () => (
      <div className="grid grid-cols-10 gap-6 p-4 md:p-6 min-h-0 flex-1">
@@ -66,6 +73,8 @@ const DashboardContent = () => {
         }
     };
 
+    const title = selectedSeries ? seriesTitles[selectedSeries] : "Simulation";
+
     return (
         <div className="flex flex-col flex-1 h-full bg-background">
             <div className="p-4 md:p-6 border-b border-border">
@@ -76,10 +85,11 @@ const DashboardContent = () => {
                           className={cn(
                             "text-2xl md:text-3xl font-bold tracking-tight",
                             selectedSeries === 'F1' && 'text-primary',
-                            selectedSeries === 'FE' && 'text-[#00AEEF]'
+                            selectedSeries === 'FE' && 'text-[#00AEEF]',
+                            selectedSeries === 'MotoGP' && 'text-purple-500'
                           )}
                         >
-                            {selectedSeries} Simulation
+                           {title}
                         </h1>
                     </div>
                     <div className="flex items-center gap-2 flex-wrap justify-center">

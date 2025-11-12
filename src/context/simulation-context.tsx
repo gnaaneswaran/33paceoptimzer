@@ -1,3 +1,4 @@
+
 "use client";
 
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
@@ -13,8 +14,12 @@ export type WeatherCondition = "Sunny" | "Overcast" | "Light Rain";
 export interface SimulationConfig {
   numCars: number;
   trackId: string;
-  safetyCarChance: number;
+  pitStops: number;
+  safetyMode: "None" | "Yellow Flag" | "Double Yellow" | "Safety Car" | "Red Flag";
   weather: WeatherCondition;
+  fuelStrategy: "Light" | "Balanced" | "Heavy";
+  tyrePreset: "Soft" | "Medium" | "Hard";
+  randomness: number;
 }
 
 interface SimulationContextType {
@@ -57,8 +62,12 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   const [simulationConfig, _setSimulationConfig] = useState<SimulationConfig>({
     numCars: 10,
     trackId: circuits[0].id,
-    safetyCarChance: 25,
+    pitStops: 1,
+    safetyMode: 'None',
     weather: 'Sunny',
+    fuelStrategy: 'Balanced',
+    tyrePreset: 'Medium',
+    randomness: 25,
   });
 
   const runSimulation = () => {
@@ -77,7 +86,13 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
     setIsPaused(true);
     setCurrentLap(0);
     
-    const driverPool = series === 'FE' ? initialFELeaderboardDrivers : initialLeaderboardDrivers;
+    let driverPool: AnyDriver[] = [];
+    if (series === 'FE') {
+      driverPool = initialFELeaderboardDrivers;
+    } else {
+      driverPool = initialLeaderboardDrivers;
+    }
+
     const driversToShow = driverPool.slice(0, config.numCars).map((driver, index) => ({
       ...driver,
       pos: index + 1,
