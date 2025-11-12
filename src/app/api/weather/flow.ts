@@ -45,7 +45,8 @@ export const getWeatherFlow = ai.defineFlow(
     try {
       const response = await fetch(url);
       if (!response.ok) {
-        throw new Error(`Failed to fetch weather data: ${response.statusText}`);
+        const errorText = await response.text();
+        throw new Error(`Failed to fetch weather data: ${response.statusText} - ${errorText}`);
       }
       const data = await response.json();
 
@@ -62,7 +63,8 @@ export const getWeatherFlow = ai.defineFlow(
       };
     } catch (error) {
       console.error('Error fetching weather data:', error);
-      throw new Error('Could not retrieve weather information.');
+      // Re-throw the original error for better debugging
+      throw error;
     }
   }
 );
