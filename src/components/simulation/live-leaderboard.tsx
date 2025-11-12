@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LeaderboardDriver } from '@/data/leaderboard';
 import { FELaderboardDriver } from '@/data/fe-leaderboard';
 import { cn } from '@/lib/utils';
-import { ChevronUp, ChevronDown, Minus, BatteryCharging, Zap, ArrowDownUp } from 'lucide-react';
+import { ChevronUp, ChevronDown, Minus, BatteryCharging, Zap } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useSimulation } from '@/context/simulation-context';
