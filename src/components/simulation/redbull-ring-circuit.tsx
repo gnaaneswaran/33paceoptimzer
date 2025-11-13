@@ -16,11 +16,10 @@ const msToStr = (ms: number) => {
 
 const RedBullRingDashboard = () => {
     const { drivers: contextDrivers, isRunning, isPaused, simulationSpeed, currentLap, setCurrentLap } = useSimulation();
-    const [drivers, setDrivers] = useState(contextDrivers.map(d => ({...d, time: 0, lap: 1, pos: 0})));
+    const [drivers, setDrivers] = useState(contextDrivers.map(d => ({...d, time: 0, lap: 1, pos: d.lapProgress || 0})));
 
     const pathRef = useRef<SVGPathElement>(null);
     const lastUpdate = useRef<number>();
-    const lastPositions = useRef(contextDrivers.map(d => ({ id: d.shortName, pos: d.lapProgress || 0, lap: 1, time: 0 })));
     const [isMounted, setIsMounted] = useState(false);
 
     useEffect(() => {
@@ -28,15 +27,7 @@ const RedBullRingDashboard = () => {
     }, []);
 
     useEffect(() => {
-        // This syncs the internal state if the context drivers change (e.g., on reset)
-        const initialDriverData = contextDrivers.map(d => ({
-            ...d,
-            pos: d.lapProgress || 0,
-            lap: 1,
-            time: 0,
-        }));
-        setDrivers(initialDriverData);
-        lastPositions.current = initialDriverData.map(d => ({ id: d.shortName, pos: d.lapProgress || 0, lap: 1, time: 0}));
+        setDrivers(contextDrivers.map(d => ({...d, time: 0, lap: 1, pos: d.lapProgress || 0})));
     }, [contextDrivers]);
     
 
@@ -57,44 +48,41 @@ const RedBullRingDashboard = () => {
             lastUpdate.current = now;
 
             if (isRunning && !isPaused) {
-                let maxLapInFrame = currentLap;
-                
-                const newDriverStates = drivers.map((d, idx) => {
-                    let lp = lastPositions.current.find(lp => lp.id === d.shortName)!;
-                    const base = 0.015 + Math.sin((performance.now() / 2000) + idx * 2) * 0.002;
-                    let newPos = lp.pos + base * dt * simulationSpeed;
-                    let newLap = lp.lap;
-                    let newTime = lp.time;
+                let maxLapInFrame = 0;
+                setDrivers(prevDrivers => {
+                    const newDriverStates = prevDrivers.map((d, idx) => {
+                        const base = 0.015 + Math.sin((performance.now() / 2000) + idx * 2) * 0.002;
+                        let newPos = d.pos + base * dt * simulationSpeed;
+                        let newLap = d.lap;
+                        let newTime = d.time;
 
-                    if (newPos >= 1) {
-                        newPos -= 1;
-                        newLap += 1;
-                        newTime = 85000 + (Math.random() * 5000);
-                    }
-                    
-                    const p = pathRef.current?.getPointAtLength(((newPos % 1 + 1) % 1) * pathLen);
-                    const g = document.getElementById(`car-${d.shortName}`);
-                    if (g && p) {
-                        g.setAttribute('transform', `translate(${p.x},${p.y})`);
-                    }
-                    
-                    lp.pos = newPos;
-                    lp.lap = newLap;
-                    lp.time = newTime;
+                        if (newPos >= 1) {
+                            newPos -= 1;
+                            newLap += 1;
+                            newTime = 85000 + (Math.random() * 5000);
+                        }
+                        
+                        const p = pathRef.current?.getPointAtLength(((newPos % 1 + 1) % 1) * pathLen);
+                        const g = document.getElementById(`car-${d.shortName}`);
+                        if (g && p) {
+                            g.setAttribute('transform', `translate(${p.x},${p.y})`);
+                        }
+                        
+                        if (newLap > maxLapInFrame) {
+                            maxLapInFrame = newLap;
+                        }
+                        
+                        return { ...d, pos: newPos, lap: newLap, time: newTime };
+                    });
 
-                    if (newLap > maxLapInFrame) {
-                        maxLapInFrame = newLap;
+                    if (maxLapInFrame > currentLap) {
+                        // Batch state update
+                        Promise.resolve().then(() => setCurrentLap(maxLapInFrame));
                     }
                     
-                    return { ...d, pos: newPos, lap: newLap, time: newTime };
+                    newDriverStates.sort((a,b) => (b.lap + (b as any).pos) - (a.lap + (a as any).pos));
+                    return newDriverStates;
                 });
-
-                newDriverStates.sort((a,b) => (b.lap + (b as any).pos) - (a.lap + (a as any).pos));
-                
-                if (maxLapInFrame > currentLap) {
-                    setCurrentLap(maxLapInFrame);
-                }
-                setDrivers(newDriverStates);
             }
             
             animationFrameId = requestAnimationFrame(render);
@@ -105,9 +93,9 @@ const RedBullRingDashboard = () => {
             cancelAnimationFrame(animationFrameId);
             lastUpdate.current = undefined;
         };
-    }, [isRunning, isPaused, simulationSpeed, isMounted, drivers, currentLap, setCurrentLap]);
+    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap]);
 
-    const sortedDrivers = isMounted ? [...drivers].sort((a, b) => (b.lap + (b as any).pos) - (a.lap + (a as any).pos)) : [];
+    const sortedDrivers = isMounted ? [...drivers].sort((a, b) => (b.lap + (a as any).pos) - (a.lap + (b as any).pos)) : [];
 
     return (
         <div className="dashboard-app w-full h-full p-0">
@@ -185,4 +173,6 @@ const RedBullRingCircuit: React.FC<{ drivers: LeaderboardDriver[] }> = () => {
 export { RedBullRingCircuit };
 
     
+    
+
     

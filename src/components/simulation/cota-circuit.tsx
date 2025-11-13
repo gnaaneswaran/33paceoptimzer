@@ -17,20 +17,18 @@ const msToStr = (ms: number) => {
 const CotaDashboard = () => {
     const { drivers: contextDrivers, isRunning, isPaused, simulationSpeed, currentLap, setCurrentLap } = useSimulation();
     
-    const [drivers, setDrivers] = useState(contextDrivers.map(d => ({...d, time: 0, lap: 1, pos: 0})));
+    const [drivers, setDrivers] = useState(contextDrivers.map(d => ({...d, time: 0, lap: 1, pos: d.lapProgress || 0})));
     const [isMounted, setIsMounted] = useState(false);
     
     const pathRef = useRef<SVGPathElement>(null);
     const lastUpdate = useRef<number>();
-    const lastPositions = useRef(contextDrivers.map(d => ({ id: d.shortName, pos: d.lapProgress || 0 })));
 
     useEffect(() => {
         setIsMounted(true);
     }, []);
 
     useEffect(() => {
-        setDrivers(contextDrivers.map(d => ({...d, time: 0, lap: 1, pos: 0})));
-        lastPositions.current = contextDrivers.map(d => ({ id: d.shortName, pos: d.lapProgress || 0 }));
+        setDrivers(contextDrivers.map(d => ({...d, time: 0, lap: 1, pos: d.lapProgress || 0})));
     }, [contextDrivers]);
 
     useEffect(() => {
@@ -50,40 +48,40 @@ const CotaDashboard = () => {
             lastUpdate.current = now;
 
             if (isRunning && !isPaused) {
-                 let maxLapInFrame = currentLap;
-                const newDriverStates = drivers.map((d: any, idx) => {
-                    let lp = lastPositions.current.find(lp => lp.id === d.shortName)!;
-                    const base = 0.015 + Math.sin((performance.now() / 2000) + idx * 2) * 0.002;
-                    let newPos = lp.pos + base * dt * simulationSpeed;
-                    let newLap = d.lap || 1;
-                    let newTime = d.time || 0;
+                let maxLapInFrame = 0;
+                setDrivers(prevDrivers => {
+                    const newDriverStates = prevDrivers.map((d: any, idx) => {
+                        const base = 0.015 + Math.sin((performance.now() / 2000) + idx * 2) * 0.002;
+                        let newPos = d.pos + base * dt * simulationSpeed;
+                        let newLap = d.lap || 1;
+                        let newTime = d.time || 0;
 
-                    if (newPos >= 1) {
-                        newPos -= 1;
-                        newLap += 1;
-                        newTime = 85000 + (Math.random() * 5000);
-                    }
-                    
-                    const p = pathRef.current?.getPointAtLength(((newPos % 1 + 1) % 1) * pathLen);
-                    const g = document.getElementById(`car-${d.shortName}`);
-                    if (g && p) {
-                        g.setAttribute('transform', `translate(${p.x},${p.y})`);
-                    }
-                    
-                    lp.pos = newPos;
+                        if (newPos >= 1) {
+                            newPos -= 1;
+                            newLap += 1;
+                            newTime = 85000 + (Math.random() * 5000);
+                        }
+                        
+                        const p = pathRef.current?.getPointAtLength(((newPos % 1 + 1) % 1) * pathLen);
+                        const g = document.getElementById(`car-${d.shortName}`);
+                        if (g && p) {
+                            g.setAttribute('transform', `translate(${p.x},${p.y})`);
+                        }
 
-                    if (newLap > maxLapInFrame) {
-                        maxLapInFrame = newLap;
+                        if (newLap > maxLapInFrame) {
+                           maxLapInFrame = newLap;
+                        }
+                        return { ...d, pos: newPos, lap: newLap, time: newTime };
+                    });
+                    
+                    if (maxLapInFrame > currentLap) {
+                        // Batch state update
+                        Promise.resolve().then(() => setCurrentLap(maxLapInFrame));
                     }
-                    return { ...d, pos: newPos, lap: newLap, time: newTime };
+
+                    newDriverStates.sort((a:any,b:any) => (b.lap + b.pos) - (a.lap + a.pos));
+                    return newDriverStates;
                 });
-
-                newDriverStates.sort((a:any,b:any) => (b.lap + b.pos) - (a.lap + a.pos));
-
-                if (maxLapInFrame > currentLap) {
-                    setCurrentLap(maxLapInFrame);
-                }
-                setDrivers(newDriverStates);
             }
             
             animationFrameId = requestAnimationFrame(render);
@@ -94,7 +92,7 @@ const CotaDashboard = () => {
             cancelAnimationFrame(animationFrameId);
             lastUpdate.current = undefined;
         };
-    }, [isRunning, isPaused, simulationSpeed, isMounted, drivers, currentLap, setCurrentLap]);
+    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap]);
 
     const sortedDrivers = isMounted ? [...drivers].sort((a: any, b: any) => (b.lap + b.pos) - (a.lap + a.pos)) : [];
 
@@ -174,4 +172,6 @@ export const CotaCircuit: React.FC<{ drivers: LeaderboardDriver[] }> = () => {
 };
 
     
+    
+
     
