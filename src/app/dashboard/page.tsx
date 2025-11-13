@@ -26,6 +26,7 @@ export default function DashboardPage() {
     const [drivers, setDrivers] = useState(initialDrivers);
     const [running, setRunning] = useState(true);
     const [speedFactor, setSpeedFactor] = useState(1);
+    const [isMounted, setIsMounted] = useState(false);
     
     const pathRef = useRef<SVGPathElement>(null);
     const carsLayerRef = useRef<SVGGElement>(null);
@@ -34,6 +35,17 @@ export default function DashboardPage() {
     const lastPositions = useRef(drivers.map(d => ({ id: d.id, pos: d.pos })));
 
     useEffect(() => {
+        setIsMounted(true);
+    }, []);
+
+    useEffect(() => {
+        if (!isMounted || !running) {
+             if (requestRef.current) {
+                cancelAnimationFrame(requestRef.current);
+            }
+            return;
+        };
+
         if(lastUpdate.current === undefined) {
           lastUpdate.current = performance.now();
         }
@@ -107,9 +119,10 @@ export default function DashboardPage() {
                 cancelAnimationFrame(requestRef.current);
             }
         };
-    }, [running, speedFactor, drivers]);
+    }, [running, speedFactor, drivers, isMounted]);
 
-    const currentLap = Math.max(...drivers.map(d => d.lap));
+    const currentLap = isMounted ? Math.max(...drivers.map(d => d.lap)) : 1;
+    const displayDrivers = isMounted ? drivers : initialDrivers;
 
     return (
         <div className="dashboard-app">
@@ -146,7 +159,7 @@ export default function DashboardPage() {
 
                 <div className="dashboard-main">
                     <div className="dashboard-list dashboard-panel">
-                        {drivers.map((d, i) => (
+                        {displayDrivers.map((d, i) => (
                             <div className="dashboard-driver" key={d.id}>
                                 <div className="dashboard-badge" style={{ background: d.color }}>{i + 1}</div>
                                 <div style={{ minWidth: '90px' }}>{d.id}</div>
@@ -209,6 +222,3 @@ export default function DashboardPage() {
         </div>
     );
 }
-
-    
-    
