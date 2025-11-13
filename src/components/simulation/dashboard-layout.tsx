@@ -20,7 +20,6 @@ import LeaderboardView from "./views/leaderboard-view";
 import { ScrollArea } from "../ui/scroll-area";
 import React from "react";
 import { cn } from "@/lib/utils";
-import LiveLeaderboard from "./live-leaderboard";
 
 
 const seriesIcons: { [key in 'F1' | 'FE' | 'MotoGP']: React.ReactNode } = {
@@ -37,14 +36,9 @@ const seriesTitles = {
 
 
 const MainDashboard = () => (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 p-4 md:p-6 flex-1">
-        <div className="lg:col-span-2">
-            <CircuitViewer />
-        </div>
-        <div className="space-y-6">
-            <LiveLeaderboard />
-            <StrategyPanel />
-        </div>
+    <div className="flex flex-col gap-6 p-4 md:p-6 flex-1">
+        <CircuitViewer />
+        <StrategyPanel />
     </div>
 );
 
