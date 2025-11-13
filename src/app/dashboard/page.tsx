@@ -157,5 +157,3 @@ export default function DashboardPage() {
         stroke="red" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 </body>
 </html>
-
-add this circuit
