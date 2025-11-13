@@ -56,42 +56,44 @@ const RedBullRingDashboard = () => {
             lastUpdate.current = now;
 
             if (isRunning && !isPaused) {
-                setDrivers(prevDrivers => {
-                    const newDriverStates = prevDrivers.map((d, idx) => {
-                        let lp = lastPositions.current.find(lp => lp.id === d.shortName)!;
-                        const base = 0.015 + Math.sin((performance.now() / 2000) + idx * 2) * 0.002;
-                        let newPos = lp.pos + base * dt * simulationSpeed;
-                        let newLap = lp.lap;
-                        let newTime = lp.time;
+                let maxLapInFrame = currentLap;
+                
+                const newDriverStates = drivers.map((d, idx) => {
+                    let lp = lastPositions.current.find(lp => lp.id === d.shortName)!;
+                    const base = 0.015 + Math.sin((performance.now() / 2000) + idx * 2) * 0.002;
+                    let newPos = lp.pos + base * dt * simulationSpeed;
+                    let newLap = lp.lap;
+                    let newTime = lp.time;
 
-                        if (newPos >= 1) {
-                            newPos -= 1;
-                            newLap += 1;
-                            newTime = 85000 + (Math.random() * 5000);
-                        }
-                        
-                        const p = pathRef.current?.getPointAtLength(((newPos % 1 + 1) % 1) * pathLen);
-                        const g = document.getElementById(`car-${d.shortName}`);
-                        if (g && p) {
-                            g.setAttribute('transform', `translate(${p.x},${p.y})`);
-                        }
-                        
-                        lp.pos = newPos;
-                        lp.lap = newLap;
-                        lp.time = newTime;
-
-                        return { ...d, pos: newPos, lap: newLap, time: newTime };
-                    });
-
-                    newDriverStates.sort((a,b) => (b.lap + b.pos) - (a.lap + a.pos));
-                    
-                    const maxLap = Math.max(...newDriverStates.map(d => d.lap));
-                    if (maxLap > currentLap) {
-                        setCurrentLap(maxLap);
+                    if (newPos >= 1) {
+                        newPos -= 1;
+                        newLap += 1;
+                        newTime = 85000 + (Math.random() * 5000);
                     }
+                    
+                    const p = pathRef.current?.getPointAtLength(((newPos % 1 + 1) % 1) * pathLen);
+                    const g = document.getElementById(`car-${d.shortName}`);
+                    if (g && p) {
+                        g.setAttribute('transform', `translate(${p.x},${p.y})`);
+                    }
+                    
+                    lp.pos = newPos;
+                    lp.lap = newLap;
+                    lp.time = newTime;
 
-                    return newDriverStates;
+                    if (newLap > maxLapInFrame) {
+                        maxLapInFrame = newLap;
+                    }
+                    
+                    return { ...d, pos: newPos, lap: newLap, time: newTime };
                 });
+
+                newDriverStates.sort((a,b) => (b.lap + (b as any).pos) - (a.lap + (a as any).pos));
+                setDrivers(newDriverStates);
+
+                if (maxLapInFrame > currentLap) {
+                    setCurrentLap(maxLapInFrame);
+                }
             }
             
             requestRef.current = requestAnimationFrame(render);
@@ -103,7 +105,7 @@ const RedBullRingDashboard = () => {
                 cancelAnimationFrame(requestRef.current);
             }
         };
-    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap]);
+    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap, drivers]);
 
     const sortedDrivers = isMounted ? [...drivers].sort((a, b) => (b.lap + (b as any).pos) - (a.lap + (a as any).pos)) : [];
 
@@ -206,11 +208,10 @@ const RedBullRingDashboard = () => {
     );
 }
 
-const RedBullRingCircuit: React.FC = () => {
+const RedBullRingCircuit: React.FC<{ drivers: LeaderboardDriver[] }> = () => {
     return <RedBullRingDashboard />;
 };
 
 export { RedBullRingCircuit };
-
 
     
