@@ -13,7 +13,6 @@ import SidebarItems from "./sidebar-items";
 import { useSimulation } from "@/context/simulation-context";
 import { Button } from "../ui/button";
 import CircuitViewer from "./circuit-viewer";
-import LiveLeaderboard from "./live-leaderboard";
 import StrategyPanel from "./strategy-panel";
 import DriversView from "./views/drivers-view";
 import ConstructorsView from "./views/constructors-view";
@@ -37,19 +36,12 @@ const seriesTitles = {
 
 
 const MainDashboard = () => (
-     <div className="grid grid-cols-10 gap-6 p-4 md:p-6 min-h-0 flex-1">
-        <div className="col-span-10 lg:col-span-5 h-full">
+    <div className="flex flex-col gap-6 p-4 md:p-6 flex-1">
+        <div className="flex-grow-[2] basis-0">
             <CircuitViewer />
         </div>
-        <div className="col-span-10 lg:col-span-5 flex flex-col h-full">
-            
-            <div className="flex-grow min-h-0 mt-6">
-                <ScrollArea className="h-full pr-3">
-                    <div className="flex flex-col gap-6">
-                        <StrategyPanel />
-                    </div>
-                </ScrollArea>
-            </div>
+        <div className="flex-grow-[1] basis-0">
+            <StrategyPanel />
         </div>
     </div>
 );
