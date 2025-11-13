@@ -2,15 +2,19 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
+import Image from 'next/image';
+
+const DRIVER_IMG = "https://picsum.photos/seed/driver/40/40";
 
 const initialDrivers = [
-  { id: 'ALO', color: '#006F3A', pos: 0.15, lap: 1, speed: 0, time: 0 },
-  { id: 'NOR', color: '#FF7F11', pos: 0, lap: 1, speed: 0, time: 0 },
-  { id: 'VER', color: '#0600EF', pos: 0.05, lap: 1, speed: 0, time: 0 },
-  { id: 'HAM', color: '#DC0000', pos: 0.1, lap: 1, speed: 0, time: 0 },
-  { id: 'LEC', color: '#DC0000', pos: 0.2, lap: 1, speed: 0, time: 0 },
-  { id: 'SAI', color: '#005AFF', pos: 0.25, lap: 1, speed: 0, time: 0 }
+  { id: 'ALO', color: '#006F3A', pos: 0.15, lap: 1, speed: 0, time: 0, img: DRIVER_IMG },
+  { id: 'NOR', color: '#FF7F11', pos: 0, lap: 1, speed: 0, time: 0, img: DRIVER_IMG },
+  { id: 'VER', color: '#0600EF', pos: 0.05, lap: 1, speed: 0, time: 0, img: DRIVER_IMG },
+  { id: 'HAM', color: '#DC0000', pos: 0.1, lap: 1, speed: 0, time: 0, img: DRIVER_IMG },
+  { id: 'LEC', color: '#DC0000', pos: 0.2, lap: 1, speed: 0, time: 0, img: DRIVER_IMG },
+  { id: 'SAI', color: '#005AFF', pos: 0.25, lap: 1, speed: 0, time: 0, img: DRIVER_IMG }
 ];
+
 
 const msToStr = (ms: number) => {
     if (ms === 0) return "-:--.---";
@@ -134,6 +138,7 @@ export default function DashboardPage() {
                         {drivers.map((d, i) => (
                             <div className="dashboard-driver" key={d.id}>
                                 <div className="dashboard-badge" style={{ background: d.color }}>{i + 1}</div>
+                                <Image src={d.img} alt={d.id} width={40} height={40} className="rounded-full" data-ai-hint="driver portrait" />
                                 <div style={{ minWidth: '90px' }}>{d.id}</div>
                                 <div className="dashboard-muted">L{d.lap}</div>
                                 <div className="dashboard-time">{msToStr(d.time)}</div>
@@ -180,3 +185,5 @@ export default function DashboardPage() {
         </div>
     );
 }
+
+    
