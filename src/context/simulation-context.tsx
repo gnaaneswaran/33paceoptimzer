@@ -98,7 +98,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
       pos: index + 1,
       change: 'none',
       gap: '+0.000',
-      lapProgress: 1 - (index * (1 / config.numCars) * 0.5) // Stagger start
+      lapProgress: 0 // All cars start at the same point
     }));
     setDrivers(driversToShow);
     

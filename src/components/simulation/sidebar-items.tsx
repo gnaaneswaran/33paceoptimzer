@@ -21,7 +21,6 @@ import {
   CircleUser,
   LogOut,
   Bolt,
-  LayoutDashboard,
 } from "lucide-react";
 import { Separator } from "../ui/separator";
 import Link from "next/link";
@@ -55,18 +54,6 @@ export default function SidebarItems() {
           {menuItems.map((item) =>
             (!item.series || item.series === selectedSeries) && (
               <SidebarMenuItem key={`${item.id}-${item.series || 'common'}`}>
-                 {item.href ? (
-                    <SidebarMenuButton
-                      asChild
-                      isActive={currentView === item.id}
-                      tooltip={{ children: item.label }}
-                    >
-                      <Link href={item.href}>
-                        {item.icon}
-                        <span>{item.label}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                ) : (
                 <SidebarMenuButton
                   onClick={() => handleNavigation(item.id)}
                   isActive={currentView === item.id}
@@ -75,7 +62,6 @@ export default function SidebarItems() {
                   {item.icon}
                   <span>{item.label}</span>
                 </SidebarMenuButton>
-                )}
               </SidebarMenuItem>
             )
           )}
