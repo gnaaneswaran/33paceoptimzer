@@ -42,7 +42,7 @@ const MainDashboard = () => (
             <CircuitViewer />
         </div>
         <div className="col-span-10 lg:col-span-5 flex flex-col h-full">
-            <LiveLeaderboard />
+            
             <div className="flex-grow min-h-0 mt-6">
                 <ScrollArea className="h-full pr-3">
                     <div className="flex flex-col gap-6">
