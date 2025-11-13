@@ -116,7 +116,7 @@ export default function DashboardPage() {
 
             <div className="dashboard-content">
                 <div className="dashboard-topbar">
-                    <div className="dashboard-muted">Circuit of The Americas · Race</div>
+                    <div className="dashboard-muted">Circuit de Barcelona-Catalunya · Race</div>
                     <div className="dashboard-controls">
                         <button onClick={() => { setRunning(true); }}>Play</button>
                         <button onClick={() => setRunning(false)} className="dashboard-btn-ghost">Pause</button>
@@ -140,22 +140,37 @@ export default function DashboardPage() {
                     <div className="dashboard-track-area dashboard-panel">
                         <div className="track-map-header">
                             <div>
-                                <div className="track-name">Circuit of The Americas</div>
-                                <div className="dashboard-muted">Austin, USA</div>
+                                <div className="track-name">Circuit de Barcelona-Catalunya</div>
+                                <div className="dashboard-muted">Montmeló, Spain</div>
                             </div>
                             <div className="lap-counter">
-                                Lap <span className="current-lap">{currentLap}</span> / 56
+                                Lap <span className="current-lap">{currentLap}</span> / 66
                             </div>
                         </div>
                         <div className="track-map-main">
-                           <svg id="trackSVG" viewBox="0 0 600 450" preserveAspectRatio="xMidYMid meet">
+                           <svg
+                                id="trackSVG"
+                                preserveAspectRatio="xMidYMid meet"
+                                viewBox="0 0 525.094 350.093"
+                            >
                                 <defs>
                                     <filter id="glow"><feGaussianBlur stdDeviation="4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
                                 </defs>
-                                <path ref={pathRef} id="trackPath" fill="none" stroke="#ffffff" strokeWidth="14" strokeLinejoin="round" strokeLinecap="round"
-                                    d="M 520,39 L 517,37 L 508,39 L 449,86 L 402,119 L 345,154 L 283,187 L 271,196 L 271,202 L 282,210 L 282,214 L 275,219 L 269,218 L 258,221 L 254,229 L 259,236 L 288,258 L 293,264 L 295,271 L 294,281 L 280,297 L 268,301 L 257,300 L 219,277 L 210,273 L 205,273 L 196,279 L 161,314 L 153,324 L 154,332 L 168,339 L 294,376 L 331,385 L 345,385 L 349,380 L 349,376 L 321,341 L 318,335 L 318,326 L 350,276 L 351,256 L 361,245 L 365,237 L 363,212 L 366,204 L 378,194 L 411,195 L 418,187 L 431,161 L 436,159 L 440,150 L 520,39 Z" />
-                                <path d="M 520,39 L 517,37 L 508,39 L 449,86 L 402,119 L 345,154 L 283,187 L 271,196 L 271,202 L 282,210 L 282,214 L 275,219 L 269,218 L 258,221 L 254,229 L 259,236 L 288,258 L 293,264 L 295,271 L 294,281 L 280,297 L 268,301 L 257,300 L 219,277 L 210,273 L 205,273 L 196,279 L 161,314 L 153,324 L 154,332 L 168,339 L 294,376 L 331,385 L 345,385 L 349,380 L 349,376 L 321,341 L 318,335 L 318,326 L 350,276 L 351,256 L 361,245 L 365,237 L 363,212 L 366,204 L 378,194 L 411,195 L 418,187 L 431,161 L 436,159 L 440,150 L 520,39 Z"
-                                    fill="none" stroke="#0f1720" strokeWidth="8" />
+                                <g strokeWidth="2.5" strokeMiterlimit="10">
+                                    <polygon
+                                        stroke="#FFFFFF"
+                                        points="0.047 0.047 525.05 0.047 525.05 350.05 0.047 350.05"
+                                        fill="#0f1112"
+                                    />
+                                    <path
+                                        ref={pathRef}
+                                        id="trackPath"
+                                        stroke="#FFFFFF"
+                                        strokeWidth="8"
+                                        fill="none"
+                                        d="m430.35 12.247c10.4-2.2 20 4.6 26.101 12.4 8.699 11.6 13.8 25.3 19.3 38.6 2.2 4.9 3.6 10.6 7.9 14.2 4.399 1.4 8.6-1.7 12.899-0.9 2.8 0.8 5.2 2.8 6.5 5.4 3.8 7.3 6.2 15.2 7.8 23.3 0.301 4.6 0.2 9.2 0 0 13.8-1.5 9.8-6.6 19.3-14.699 25.1-5.101 4-11.101 6.7-17 9.2-109.3 50.4-218.6 100.7-327.9 151-4.7 2.1-9.2 4.699-14.2 5.801-3.9 0.1-8.2 0.6-11.7-1.4-4.3-1.9-6.9-5.9-9.5-9.6-4.4-5.701-8.9-12.201-16-14.801-4 0.1-8.5-0.9-12.2 1.1-6.1 2.801-12.4 5.6-19.2 5.9-7.4 0.5-15.2 0.5-22.1-2.6-12.4-4.6-22.2-14.6-27.7-26.5-6-12.301-8.2-26.701-4.4-40 3.3-14.4 13.6-26.5 26.1-33.9 5.4-3.199 11.2-5.5 16.8-8.199 20.1-9.701 40.3-18.901 60.3-28.701 4.8-2.2 10.4-4.2 15.6-2.3 7.9 2.1 12.3 10 14.3 17.4 3.5 14.499 0.2 30.8-9.6 42.2-4.8 5.699-11.8 8.5-18.3 11.799-11 6-22.4 11.4-33.4 17.5-2 1.301-4.2 3.301-3.8 6-0.6 3.5 2.7 6.301 5.9 6.701 7.4 1.5 15 1.9 22.5 3 3.8 1.199 7.9 0.5 11.7 1.799 5.9 0.5 11.7 1.9 17.6 1.9 16.1 2.9 33.4 1.301 47.9-6.6 6.1-2.9 12.2-5.6 18.1-8.801 2.8-1.5 5.6-4.299 4.7-7.799-1.6-5.701-4.7-10.801-6.3-16.4-1.7-7.9-0.2-15.9-0.5-23.9 1.7-8.9 0.9-18 2.6-26.799 0.5-4.4-0.4-8.8 0.7-13.1 1.4-6 0.2-12.2 1.4-18.3 0.3-7.7 3-16 9.6-20.6 6.7-5.4 15.8-6.3 24-5 6.8-0.3 13.3 1.9 20 1.4 4.3-0.3 8.5 1.5 12.9 1.4 5.7-0.3 11.3 0.9 17 1.3 4.101 0.1 8.2 0.1 12.2 1 4.6 1 9.3-0.2 13.8 0.9 6.2 1.4 12.7 0.4 18.9 1.6 5.7 1.4 11.7-0.1 17.399 1.5 4.7 1.2 9.601-0.2 14.3 0.9 7.001 1.4 14.101 0.5 21 2 4.4 0.8 9-0.2 13.4 0.8 3.9 0.9 8 1.2 12 0.8 1.6-0.8 2.7-2.3 3.7-3.8 0-2.2-1.8-4-2.8-5.9-6.301-9-12.7-17.9-19.101-26.8-4.699-6.5-13-9.5-20.8-8.6-8.8-1-17.5-5.9-21.7-13.8-7-11.9-3.8-28.9 7.7-36.7 5.8-4.2 13-5.7 19.9-6.5 8.7-2.2 17.6-3 26.3-5.1 7.4-1.303 14.8-2.303 22.1-4.303z"
+                                    />
+                                </g>
                                 <g>
                                     {isMounted && initialDrivers.map(d => (
                                         <g key={d.id} id={`car-${d.id}`}>
@@ -169,11 +184,11 @@ export default function DashboardPage() {
                         <div className="track-stats-footer">
                             <div className="stat-item">
                                 <div className="stat-label">Turns</div>
-                                <div className="stat-value">20</div>
+                                <div className="stat-value">16</div>
                             </div>
                              <div className="stat-item">
                                 <div className="stat-label">Full Throttle</div>
-                                <div className="stat-value">65%</div>
+                                <div className="stat-value">55%</div>
                             </div>
                              <div className="stat-item">
                                 <div className="stat-label">Downforce</div>
