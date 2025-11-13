@@ -3,11 +3,55 @@
 
 import { useState, useEffect } from 'react';
 import { useSimulation } from '@/context/simulation-context';
-import { Sun, Cloud, CloudRain, Wind, Droplets, Clock4, Loader, AlertTriangle, CloudSun } from 'lucide-react';
+import { Wind, Droplets, Clock4, AlertTriangle } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { getWeatherFlow, WeatherData } from '@/app/api/weather/flow';
+import type { WeatherData } from '@/app/api/weather/flow';
 import { Skeleton } from '../ui/skeleton';
 import Image from 'next/image';
+
+const dummyWeatherData: { [key: string]: WeatherData } = {
+    'cota': {
+        temp: 29,
+        condition: 'Sunny',
+        windSpeed: 15 / 3.6,
+        windDeg: 180,
+        humidity: 60,
+        icon: 'https://openweathermap.org/img/wn/01d@2x.png',
+        timezone: -18000,
+        name: 'Austin'
+    },
+    'redbull-ring': {
+        temp: 19,
+        condition: 'Partly cloudy',
+        windSpeed: 10 / 3.6,
+        windDeg: 270,
+        humidity: 70,
+        icon: 'https://openweathermap.org/img/wn/02d@2x.png',
+        timezone: 7200,
+        name: 'Spielberg'
+    },
+    'gilles-villeneuve': {
+        temp: 16,
+        condition: 'Overcast',
+        windSpeed: 12 / 3.6,
+        windDeg: 220,
+        humidity: 75,
+        icon: 'https://openweathermap.org/img/wn/04d@2x.png',
+        timezone: -14400,
+        name: 'Montreal'
+    },
+    'barcelona-catalunya': {
+        temp: 24,
+        condition: 'Clear sky',
+        windSpeed: 8 / 3.6,
+        windDeg: 150,
+        humidity: 65,
+        icon: 'https://openweathermap.org/img/wn/01d@2x.png',
+        timezone: 7200,
+        name: 'Montmeló'
+    }
+};
+
 
 const WeatherInfo = ({ icon, value, label }: { icon: React.ReactNode, value: React.ReactNode, label: string }) => (
     <div className="flex items-center gap-1" title={label}>
@@ -25,38 +69,33 @@ export default function WeatherWidget() {
   const [error, setError] = useState<string | null>(null);
   
   useEffect(() => {
-    const fetchWeather = async () => {
-      if (!selectedCircuit.location) return;
+    const fetchWeather = () => {
       setLoading(true);
       setError(null);
       setWeatherData(null);
       
-      try {
-        const result = await getWeatherFlow({
-          lat: selectedCircuit.location.lat,
-          lon: selectedCircuit.location.lon,
-        });
-
-        if ('error' in result) {
-            setError(result.error);
-        } else {
-            setWeatherData(result);
-        }
-      } catch (e: any) {
-        setError(e.message || 'Failed to fetch weather');
-      } finally {
-        setLoading(false);
+      const data = dummyWeatherData[selectedCircuit.id];
+      
+      if (data) {
+        // Simulate network delay
+        setTimeout(() => {
+            setWeatherData(data);
+            setLoading(false);
+        }, 500);
+      } else {
+        setTimeout(() => {
+            setError(`No weather data for ${selectedCircuit.name}`);
+            setLoading(false);
+        }, 500);
       }
     };
 
     fetchWeather();
-    // Refresh weather every 5 minutes
-    const weatherInterval = setInterval(fetchWeather, 5 * 60 * 1000);
-
-    return () => clearInterval(weatherInterval);
   }, [selectedCircuit]);
   
   useEffect(() => {
+    if (!weatherData) return;
+
     const updateLocalTime = () => {
         const now = new Date();
         const localTzOffset = now.getTimezoneOffset() * 60; // in seconds
