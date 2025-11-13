@@ -4,9 +4,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import type { LeaderboardDriver } from '@/data/leaderboard';
 import { useSimulation } from '@/context/simulation-context';
-import Image from 'next/image';
-
-const DRIVER_IMG = "https://picsum.photos/seed/driver/40/40";
 
 const msToStr = (ms: number) => {
     if (ms === 0) return "-:--.---";
@@ -20,7 +17,7 @@ const msToStr = (ms: number) => {
 const CotaDashboard = () => {
     const { drivers: contextDrivers, isRunning, isPaused, simulationSpeed, setSimulationSpeed, runSimulation, pauseSimulation, currentLap, setCurrentLap } = useSimulation();
     
-    const [drivers, setDrivers] = useState(contextDrivers.map(d => ({...d, time: 0, lap: 1})));
+    const [drivers, setDrivers] = useState(contextDrivers.map(d => ({...d, time: 0, lap: 1, pos: 0})));
     const [isMounted, setIsMounted] = useState(false);
     
     const pathRef = useRef<SVGPathElement>(null);
@@ -33,7 +30,7 @@ const CotaDashboard = () => {
     }, []);
 
     useEffect(() => {
-        setDrivers(contextDrivers.map(d => ({...d, time: 0, lap: 1})));
+        setDrivers(contextDrivers.map(d => ({...d, time: 0, lap: 1, pos: 0})));
         lastPositions.current = contextDrivers.map(d => ({ id: d.shortName, pos: d.lapProgress || 0 }));
     }, [contextDrivers]);
 
@@ -103,28 +100,8 @@ const CotaDashboard = () => {
 
 
     return (
-        <div className="dashboard-app w-full h-full">
-            <nav className="dashboard-nav dashboard-panel">
-                <h1>Formula 1</h1>
-                <div className="dashboard-link active">
-                    <div className="dashboard-dot" style={{ background: '#253341' }}>1</div>
-                    <div className="dashboard-lbl">Dashboard</div>
-                </div>
-                <div className="dashboard-link">
-                    <div className="dashboard-dot" style={{ background: '#2a3946' }}></div>
-                    <div className="dashboard-lbl">Track Map</div>
-                </div>
-                <div className="dashboard-link">
-                    <div className="dashboard-dot" style={{ background: '#2a3946' }}></div>
-                    <div className="dashboard-lbl">Standings</div>
-                </div>
-                <div className="dashboard-link">
-                    <div className="dashboard-dot" style={{ background: '#2a3946' }}></div>
-                    <div className="dashboard-lbl">Telemetry</div>
-                </div>
-            </nav>
-
-            <div className="dashboard-content">
+        <div className="dashboard-app w-full h-full p-0">
+            <div className="dashboard-content flex-1">
                 <div className="dashboard-topbar">
                     <div className="dashboard-muted">Circuit of The Americas · Race</div>
                     <div className="dashboard-controls">

@@ -4,9 +4,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import type { LeaderboardDriver } from '@/data/leaderboard';
 import { useSimulation } from '@/context/simulation-context';
-import Image from 'next/image';
-
-const DRIVER_IMG = "https://picsum.photos/seed/driver/40/40";
 
 const msToStr = (ms: number) => {
     if (ms === 0) return "-:--.---";
@@ -19,7 +16,7 @@ const msToStr = (ms: number) => {
 
 const RedBullRingDashboard = () => {
     const { drivers: contextDrivers, isRunning, isPaused, simulationSpeed, setSimulationSpeed, runSimulation, pauseSimulation, currentLap, setCurrentLap } = useSimulation();
-    const [drivers, setDrivers] = useState(contextDrivers.map(d => ({...d, time: 0, lap: 1})));
+    const [drivers, setDrivers] = useState(contextDrivers.map(d => ({...d, time: 0, lap: 1, pos: 0})));
 
     const pathRef = useRef<SVGPathElement>(null);
     const requestRef = useRef<number>();
@@ -115,28 +112,8 @@ const RedBullRingDashboard = () => {
     const sortedDrivers = isMounted ? [...drivers].sort((a, b) => (b.lap + (b as any).pos) - (a.lap + (a as any).pos)) : [];
 
     return (
-        <div className="dashboard-app">
-            <nav className="dashboard-nav dashboard-panel">
-                <h1>Formula 1</h1>
-                <div className="dashboard-link active">
-                    <div className="dashboard-dot" style={{ background: '#253341' }}>1</div>
-                    <div className="dashboard-lbl">Dashboard</div>
-                </div>
-                <div className="dashboard-link">
-                    <div className="dashboard-dot" style={{ background: '#2a3946' }}></div>
-                    <div className="dashboard-lbl">Track Map</div>
-                </div>
-                <div className="dashboard-link">
-                    <div className="dashboard-dot" style={{ background: '#2a3946' }}></div>
-                    <div className="dashboard-lbl">Standings</div>
-                </div>
-                <div className="dashboard-link">
-                    <div className="dashboard-dot" style={{ background: '#2a3946' }}></div>
-                    <div className="dashboard-lbl">Telemetry</div>
-                </div>
-            </nav>
-
-            <div className="dashboard-content">
+        <div className="dashboard-app w-full h-full p-0">
+            <div className="dashboard-content flex-1">
                 <div className="dashboard-topbar">
                     <div className="dashboard-muted">São Paulo Grand Prix · Race</div>
                     <div className="dashboard-controls">
