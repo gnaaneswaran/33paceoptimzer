@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -49,64 +50,45 @@ export default function DashboardPage() {
             const dt = dtMs / 1000;
             lastUpdate.current = now;
 
-            setDrivers(prevDrivers => {
-                if (!running) return prevDrivers;
-
-                let newDrivers = prevDrivers.map((d, idx) => {
+            if (running) {
+                const newDriverStates = drivers.map((d, idx) => {
+                    let lp = lastPositions.current.find(lp => lp.id === d.id)!;
                     const base = 0.015 + Math.sin((performance.now() / 2000) + idx * 2) * 0.002;
-                    let newPos = d.pos + base * dt * speedFactor;
+                    let newPos = lp.pos + base * dt * speedFactor;
                     let newLap = d.lap;
-                    let time = d.time;
+                    let newTime = d.time;
 
                     if (newPos >= 1) {
-                        newPos = newPos - 1;
+                        newPos -= 1;
                         newLap += 1;
-                        // Simulate a realistic lap time around 90 seconds with some variance
-                        time = 85000 + (Math.random() * 5000);
-                    }
-                    return { ...d, pos: newPos, lap: newLap, time };
-                });
-                
-                newDrivers.sort((a,b) => (b.lap + b.pos) - (a.lap + a.pos));
-
-                newDrivers.forEach((d, i) => {
-                    const currentPos = d.pos;
-                    const prev = lastPositions.current.find(lp => lp.id === d.id)?.pos || currentPos;
-                    const t = Math.min(1, 0.15 * (dt * 60));
-                    
-                    let displayPos;
-                    if (currentPos < prev && prev > 0.9 && currentPos < 0.1) {
-                        const dist = (1 - prev) + currentPos;
-                        displayPos = prev + dist * t;
-                        if(displayPos >= 1) displayPos -= 1;
-                    } else {
-                        displayPos = prev + (currentPos - prev) * t;
+                        newTime = 85000 + (Math.random() * 5000);
                     }
                     
-                    const p = pathRef.current?.getPointAtLength(((displayPos % 1 + 1) % 1) * pathLen);
-                    const g = document.getElementById('car-' + d.id);
+                    const p = pathRef.current?.getPointAtLength(((newPos % 1 + 1) % 1) * pathLen);
+                    const g = document.getElementById(`car-${d.id}`);
                     if (g && p) {
                         g.setAttribute('transform', `translate(${p.x},${p.y})`);
                     }
-
-                    const lp = lastPositions.current.find(lp => lp.id === d.id);
-                    if(lp) lp.pos = displayPos;
+                    
+                    lp.pos = newPos;
+                    
+                    return { ...d, pos: newPos, lap: newLap, time: newTime };
                 });
 
-                return newDrivers;
-            });
-
+                newDriverStates.sort((a,b) => (b.lap + a.pos) - (a.lap + a.pos));
+                setDrivers(newDriverStates);
+            }
+            
             requestRef.current = requestAnimationFrame(render);
         };
-
-        lastPositions.current = drivers.map(d => ({id: d.id, pos: d.pos}));
+        
         requestRef.current = requestAnimationFrame(render);
         return () => {
             if (requestRef.current) {
                 cancelAnimationFrame(requestRef.current);
             }
         };
-    }, [running, speedFactor, isMounted]);
+    }, [running, speedFactor, isMounted, drivers]);
 
     const currentLap = isMounted ? Math.max(...drivers.map(d => d.lap)) : 1;
 
@@ -208,4 +190,6 @@ export default function DashboardPage() {
         </div>
     );
 }
+    
+
     
