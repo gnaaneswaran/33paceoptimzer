@@ -5,10 +5,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 
 const initialDrivers = [
+  { id: 'ALO', color: '#b07cff', pos: 0.15, lap: 1, speed: 0, time: 0 },
   { id: 'NOR', color: '#ff8a00', pos: 0, lap: 1, speed: 0, time: 0 },
   { id: 'VER', color: '#3da1ff', pos: 0.05, lap: 1, speed: 0, time: 0 },
   { id: 'HAM', color: '#4ae05a', pos: 0.1, lap: 1, speed: 0, time: 0 },
-  { id: 'ALO', color: '#b07cff', pos: 0.15, lap: 1, speed: 0, time: 0 },
   { id: 'LEC', color: '#00d1ff', pos: 0.2, lap: 1, speed: 0, time: 0 },
   { id: 'SAI', color: '#ffd166', pos: 0.25, lap: 1, speed: 0, time: 0 }
 ];
@@ -41,64 +41,63 @@ export default function DashboardPage() {
             const dt = dtMs / 1000;
             lastUpdate.current = now;
 
-            if (running) {
-                setDrivers(prevDrivers => {
-                    const newDrivers = prevDrivers.map((d, idx) => {
-                        const base = 0.015 + Math.sin((performance.now() / 1000) + idx) * 0.002;
-                        let newPos = d.pos + base * dt * speedFactor;
-                        let newLap = d.lap;
-                        if (newPos >= 1) {
-                            newPos = newPos - 1;
-                            newLap += 1;
-                        }
-                        const time = Math.max(90000 * (1 - 0.25 * Math.cos(newPos * Math.PI * 2)), 85000);
-                        return { ...d, pos: newPos, lap: newLap, time };
-                    });
-                    
-                    newDrivers.sort((a,b) => (b.lap + b.pos) - (a.lap + a.pos));
+            setDrivers(prevDrivers => {
+                if (!running) return prevDrivers;
 
-                    return newDrivers;
+                const newDrivers = prevDrivers.map((d, idx) => {
+                    const base = 0.015 + Math.sin((performance.now() / 1000) + idx) * 0.002;
+                    let newPos = d.pos + base * dt * speedFactor;
+                    let newLap = d.lap;
+                    if (newPos >= 1) {
+                        newPos = newPos - 1;
+                        newLap += 1;
+                    }
+                    const time = Math.max(90000 * (1 - 0.25 * Math.cos(newPos * Math.PI * 2)), 85000) * (1 + (Math.random() - 0.5) * 0.01);
+                    return { ...d, pos: newPos, lap: newLap, time };
                 });
-            }
-
-            drivers.forEach((d, i) => {
-                const driverForPos = drivers.find(drv => drv.id === d.id);
-                if (!driverForPos) return;
-
-                const currentPos = driverForPos.pos;
-                const prev = lastPositions.current[i];
-                const t = Math.min(1, 0.15 * (dt * 60));
                 
-                let displayPos = prev + (currentPos - prev) * t;
+                newDrivers.sort((a,b) => (b.lap + b.pos) - (a.lap + a.pos));
 
-                 // Handle lap crossing for smooth interpolation
-                if (currentPos < prev && prev > 0.9 && currentPos < 0.1) {
-                    const dist = (1 - prev) + currentPos;
-                    displayPos = prev + dist * t;
-                    if(displayPos >= 1) displayPos -= 1;
-                } else {
-                    displayPos = prev + (currentPos - prev) * t;
-                }
-                
-                lastPositions.current[i] = displayPos;
+                // Update car elements on track
+                newDrivers.forEach((d, i) => {
+                    const currentPos = d.pos;
+                    const prev = lastPositions.current.find(lp => lp.id === d.id)?.pos || currentPos;
+                    const t = Math.min(1, 0.15 * (dt * 60));
+                    
+                    let displayPos;
+                    if (currentPos < prev && prev > 0.9 && currentPos < 0.1) {
+                        const dist = (1 - prev) + currentPos;
+                        displayPos = prev + dist * t;
+                        if(displayPos >= 1) displayPos -= 1;
+                    } else {
+                        displayPos = prev + (currentPos - prev) * t;
+                    }
+                    
+                    const p = pathRef.current?.getPointAtLength(((displayPos % 1 + 1) % 1) * pathLen);
+                    const g = document.getElementById('car-' + d.id);
+                    if (g && p) {
+                        g.setAttribute('transform', `translate(${p.x},${p.y})`);
+                    }
 
-                const p = pathRef.current?.getPointAtLength(((displayPos % 1 + 1) % 1) * pathLen);
-                const g = document.getElementById('car-' + d.id);
-                if (g && p) {
-                    g.setAttribute('transform', `translate(${p.x},${p.y})`);
-                }
+                    const lp = lastPositions.current.find(lp => lp.id === d.id);
+                    if(lp) lp.pos = displayPos;
+                });
+
+                return newDrivers;
             });
+
 
             requestRef.current = requestAnimationFrame(render);
         };
 
+        lastPositions.current = drivers.map(d => ({id: d.id, pos: d.pos}));
         requestRef.current = requestAnimationFrame(render);
         return () => {
             if (requestRef.current) {
                 cancelAnimationFrame(requestRef.current);
             }
         };
-    }, [running, speedFactor, drivers]);
+    }, [running, speedFactor]);
 
     const sortedDrivers = [...drivers].sort((a,b) => (b.lap + b.pos) - (a.lap + a.pos));
     const currentLap = Math.max(...drivers.map(d => d.lap));
@@ -201,3 +200,5 @@ export default function DashboardPage() {
         </div>
     );
 }
+
+    
