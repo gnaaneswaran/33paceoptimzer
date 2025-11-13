@@ -131,7 +131,7 @@ const CotaDashboard = () => {
             cancelAnimationFrame(animationFrameId);
             lastUpdate.current = undefined;
         };
-    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap, requestPitStop, setDrivers]);
+    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap, setDrivers]);
 
     const sortedDrivers = isMounted ? [...drivers].sort((a:any,b:any) => a.rank - b.rank) : [];
 
@@ -225,5 +225,7 @@ const CotaDashboard = () => {
 export const CotaCircuit: React.FC<{ drivers: LeaderboardDriver[] }> = () => {
     return <CotaDashboard />;
 };
+
+    
 
     

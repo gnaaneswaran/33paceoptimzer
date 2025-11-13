@@ -131,7 +131,7 @@ const RedBullRingDashboard = () => {
             cancelAnimationFrame(animationFrameId);
             lastUpdate.current = undefined;
         };
-    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap, requestPitStop, setDrivers]);
+    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap, setDrivers]);
 
     const sortedDrivers = isMounted ? [...drivers].sort((a:any,b:any) => a.rank - b.rank) : [];
 
@@ -226,5 +226,7 @@ const RedBullRingCircuit: React.FC<{ drivers: LeaderboardDriver[] }> = () => {
 };
 
 export { RedBullRingCircuit };
+
+    
 
     
