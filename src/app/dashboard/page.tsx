@@ -44,7 +44,12 @@ export default function DashboardPage() {
         if (!isMounted) return;
 
         const pathLen = pathRef.current?.getTotalLength();
-        if (!pathLen || !running) return;
+        if (!pathLen || !running) {
+            if (requestRef.current) {
+                cancelAnimationFrame(requestRef.current);
+            }
+            return;
+        };
 
         const render = (now: number) => {
             if (lastUpdate.current === undefined) {
@@ -54,8 +59,8 @@ export default function DashboardPage() {
             const dt = dtMs / 1000;
             lastUpdate.current = now;
 
-            if (running) {
-                const newDriverStates = drivers.map((d, idx) => {
+            setDrivers(prevDrivers => {
+                 const newDriverStates = prevDrivers.map((d, idx) => {
                     let lp = lastPositions.current.find(lp => lp.id === d.id)!;
                     const base = 0.015 + Math.sin((performance.now() / 2000) + idx * 2) * 0.002;
                     let newPos = lp.pos + base * dt * speedFactor;
@@ -85,8 +90,8 @@ export default function DashboardPage() {
                 });
 
                 newDriverStates.sort((a,b) => (b.lap + a.pos) - (a.lap + a.pos));
-                setDrivers(newDriverStates);
-            }
+                return newDriverStates;
+            });
             
             requestRef.current = requestAnimationFrame(render);
         };
@@ -96,8 +101,9 @@ export default function DashboardPage() {
             if (requestRef.current) {
                 cancelAnimationFrame(requestRef.current);
             }
+            lastUpdate.current = undefined;
         };
-    }, [running, speedFactor, isMounted, drivers]);
+    }, [running, speedFactor, isMounted]);
 
     const currentLap = isMounted ? Math.max(1, ...drivers.map(d => d.lap)) : 1;
     
