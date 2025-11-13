@@ -3,6 +3,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import type { LeaderboardDriver } from '@/data/leaderboard';
 import { useSimulation } from '@/context/simulation-context';
+import Image from 'next/image';
+
+const DRIVER_IMG = "https://picsum.photos/seed/driver/40/40";
 
 const msToStr = (ms: number) => {
     if (ms === 0) return "-:--.---";
@@ -148,6 +151,7 @@ const BarcelonaCatalunyaDashboard = () => {
                         {sortedDrivers.map((d: any, i) => (
                             <div className="dashboard-driver" key={d.shortName}>
                                 <div className="dashboard-badge" style={{ background: d.teamColor }}>{i + 1}</div>
+                                <Image src={DRIVER_IMG} alt={d.shortName} width={40} height={40} className="rounded-full" data-ai-hint="driver portrait" />
                                 <div style={{ minWidth: '90px' }}>{d.shortName}</div>
                                 <div className="dashboard-muted">L{d.lap || 1}</div>
                                 <div className="dashboard-time">{msToStr(d.time || 0)}</div>
