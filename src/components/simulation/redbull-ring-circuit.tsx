@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import type { LeaderboardDriver } from '@/data/leaderboard';
 import { useSimulation } from '@/context/simulation-context';
 import Image from 'next/image';
+import Speedometer from './speedometer';
 
 const DRIVER_IMG = "https://picsum.photos/seed/driver/40/40";
 
@@ -18,7 +19,7 @@ const msToStr = (ms: number) => {
 
 const RedBullRingDashboard = () => {
     const { drivers: contextDrivers, isRunning, isPaused, simulationSpeed, setSimulationSpeed, runSimulation, pauseSimulation, currentLap, setCurrentLap } = useSimulation();
-    const [drivers, setDrivers] = useState(contextDrivers);
+    const [drivers, setDrivers] = useState(contextDrivers.map(d => ({...d, speed: 0, time: 0, lap: 1})));
 
     const pathRef = useRef<SVGPathElement>(null);
     const requestRef = useRef<number>();
@@ -37,6 +38,7 @@ const RedBullRingDashboard = () => {
             pos: d.lapProgress || 0,
             lap: 1,
             time: 0,
+            speed: 0
         }));
         setDrivers(initialDriverData);
         lastPositions.current = initialDriverData.map(d => ({ id: d.shortName, pos: d.lapProgress || 0, lap: 1, time: 0}));
@@ -60,42 +62,48 @@ const RedBullRingDashboard = () => {
             if (isRunning && !isPaused) {
                 let maxLapInFrame = currentLap;
                 
-                const newDriverStates = drivers.map((d, idx) => {
-                    let lp = lastPositions.current.find(lp => lp.id === d.shortName)!;
-                    const base = 0.015 + Math.sin((performance.now() / 2000) + idx * 2) * 0.002;
-                    let newPos = lp.pos + base * dt * simulationSpeed;
-                    let newLap = lp.lap;
-                    let newTime = lp.time;
+                setDrivers(prevDrivers => {
+                    const newDriverStates = prevDrivers.map((d, idx) => {
+                        let lp = lastPositions.current.find(lp => lp.id === d.shortName)!;
+                        const base = 0.015 + Math.sin((performance.now() / 2000) + idx * 2) * 0.002;
+                        let newPos = lp.pos + base * dt * simulationSpeed;
+                        let newLap = lp.lap;
+                        let newTime = lp.time;
+                        let newSpeed = (d as any).speed;
 
-                    if (newPos >= 1) {
-                        newPos -= 1;
-                        newLap += 1;
-                        newTime = 85000 + (Math.random() * 5000);
-                    }
-                    
-                    const p = pathRef.current?.getPointAtLength(((newPos % 1 + 1) % 1) * pathLen);
-                    const g = document.getElementById(`car-${d.shortName}`);
-                    if (g && p) {
-                        g.setAttribute('transform', `translate(${p.x},${p.y})`);
-                    }
-                    
-                    lp.pos = newPos;
-                    lp.lap = newLap;
-                    lp.time = newTime;
+                        if (newPos >= 1) {
+                            newPos -= 1;
+                            newLap += 1;
+                            newTime = 85000 + (Math.random() * 5000);
+                        }
+                        
+                        const p = pathRef.current?.getPointAtLength(((newPos % 1 + 1) % 1) * pathLen);
+                        const g = document.getElementById(`car-${d.shortName}`);
+                        if (g && p) {
+                            g.setAttribute('transform', `translate(${p.x},${p.y})`);
+                        }
+                        
+                        lp.pos = newPos;
+                        lp.lap = newLap;
+                        lp.time = newTime;
 
-                    if (newLap > maxLapInFrame) {
-                        maxLapInFrame = newLap;
-                    }
+                        if (newLap > maxLapInFrame) {
+                            maxLapInFrame = newLap;
+                        }
+
+                        const speedFluctuation = (Math.sin(performance.now() / 500 + idx * 5) * 40) + (Math.random() * 20);
+                        newSpeed = Math.max(80, Math.min(240, 160 + speedFluctuation));
+                        
+                        return { ...d, pos: newPos, lap: newLap, time: newTime, speed: newSpeed };
+                    });
+
+                    newDriverStates.sort((a,b) => (b.lap + (b as any).pos) - (a.lap + (a as any).pos));
                     
-                    return { ...d, pos: newPos, lap: newLap, time: newTime };
+                    if (maxLapInFrame > currentLap) {
+                        setCurrentLap(maxLapInFrame);
+                    }
+                    return newDriverStates;
                 });
-
-                newDriverStates.sort((a,b) => (b.lap + (b as any).pos) - (a.lap + (a as any).pos));
-                setDrivers(newDriverStates);
-
-                if (maxLapInFrame > currentLap) {
-                    setCurrentLap(maxLapInFrame);
-                }
             }
             
             requestRef.current = requestAnimationFrame(render);
@@ -107,7 +115,7 @@ const RedBullRingDashboard = () => {
                 cancelAnimationFrame(requestRef.current);
             }
         };
-    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap, drivers]);
+    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap]);
 
     const sortedDrivers = isMounted ? [...drivers].sort((a, b) => (b.lap + (b as any).pos) - (a.lap + (a as any).pos)) : [];
 
@@ -150,8 +158,9 @@ const RedBullRingDashboard = () => {
                             <div className="dashboard-driver" key={d.shortName}>
                                 <div className="dashboard-badge" style={{ background: d.teamColor }}>{i + 1}</div>
                                 <Image src={DRIVER_IMG} alt={d.shortName} width={40} height={40} className="rounded-full" data-ai-hint="driver portrait" />
-                                <div style={{ minWidth: '90px' }}>{d.shortName}</div>
-                                <div className="dashboard-muted">L{d.lap}</div>
+                                <div style={{ minWidth: '60px' }}>{d.shortName}</div>
+                                <Speedometer speed={d.speed} />
+                                <div className="dashboard-muted ml-auto">L{d.lap}</div>
                                 <div className="dashboard-time">{msToStr(d.time)}</div>
                             </div>
                         ))}

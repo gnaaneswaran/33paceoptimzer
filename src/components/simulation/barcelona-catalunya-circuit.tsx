@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import type { LeaderboardDriver } from '@/data/leaderboard';
 import { useSimulation } from '@/context/simulation-context';
 import Image from 'next/image';
+import Speedometer from './speedometer';
 
 const DRIVER_IMG = "https://picsum.photos/seed/driver/40/40";
 
@@ -30,7 +31,7 @@ const BarcelonaCatalunyaDashboard = () => {
         simulationConfig
     } = useSimulation();
 
-    const [drivers, setDrivers] = useState(contextDrivers);
+    const [drivers, setDrivers] = useState(contextDrivers.map(d => ({...d, speed: 0, time: 0, lap: 1})));
     const [isMounted, setIsMounted] = useState(false);
     
     const pathRef = useRef<SVGPathElement>(null);
@@ -43,7 +44,7 @@ const BarcelonaCatalunyaDashboard = () => {
     }, []);
     
     useEffect(() => {
-        setDrivers(contextDrivers);
+        setDrivers(contextDrivers.map(d => ({...d, speed: 0, time: 0, lap: 1})));
         lastPositions.current = contextDrivers.map(d => ({ id: d.shortName, pos: d.lapProgress || 0 }));
     }, [contextDrivers]);
 
@@ -62,38 +63,43 @@ const BarcelonaCatalunyaDashboard = () => {
             lastUpdate.current = now;
 
             if (isRunning && !isPaused) {
-                const newDriverStates = drivers.map((d: any, idx) => {
-                    let lp = lastPositions.current.find(lp => lp.id === d.shortName)!;
-                    const base = 0.015 + Math.sin((performance.now() / 2000) + idx * 2) * 0.002;
-                    let newPos = lp.pos + base * dt * simulationSpeed;
-                    let newLap = d.lap || 1;
-                    let newTime = d.time || 0;
+                setDrivers(prevDrivers => {
+                    const newDriverStates = prevDrivers.map((d: any, idx) => {
+                        let lp = lastPositions.current.find(lp => lp.id === d.shortName)!;
+                        const base = 0.015 + Math.sin((performance.now() / 2000) + idx * 2) * 0.002;
+                        let newPos = lp.pos + base * dt * simulationSpeed;
+                        let newLap = d.lap || 1;
+                        let newTime = d.time || 0;
+                        let newSpeed = d.speed || 0;
 
-                    if (newPos >= 1) {
-                        newPos -= 1;
-                        newLap += 1;
-                        newTime = 85000 + (Math.random() * 5000);
+                        if (newPos >= 1) {
+                            newPos -= 1;
+                            newLap += 1;
+                            newTime = 85000 + (Math.random() * 5000);
+                        }
+                        
+                        const p = pathRef.current?.getPointAtLength(((newPos % 1 + 1) % 1) * pathLen);
+                        const g = document.getElementById(`car-${d.shortName}`);
+                        if (g && p) {
+                            g.setAttribute('transform', `translate(${p.x},${p.y})`);
+                        }
+                        
+                        lp.pos = newPos;
+
+                        const speedFluctuation = (Math.sin(performance.now() / 500 + idx * 5) * 40) + (Math.random() * 20);
+                        newSpeed = Math.max(80, Math.min(240, 160 + speedFluctuation));
+                        
+                        return { ...d, pos: newPos, lap: newLap, time: newTime, speed: newSpeed };
+                    });
+
+                    newDriverStates.sort((a:any,b:any) => (b.lap + b.pos) - (a.lap + a.pos));
+
+                    const maxLap = Math.max(...newDriverStates.map(d => d.lap));
+                    if (maxLap > currentLap) {
+                        setCurrentLap(maxLap);
                     }
-                    
-                    const p = pathRef.current?.getPointAtLength(((newPos % 1 + 1) % 1) * pathLen);
-                    const g = document.getElementById(`car-${d.shortName}`);
-                    if (g && p) {
-                        g.setAttribute('transform', `translate(${p.x},${p.y})`);
-                    }
-                    
-                    lp.pos = newPos;
-                    
-                    return { ...d, pos: newPos, lap: newLap, time: newTime };
+                    return newDriverStates;
                 });
-
-                newDriverStates.sort((a:any,b:any) => (b.lap + b.pos) - (a.lap + a.pos));
-
-                const maxLap = Math.max(...newDriverStates.map(d => d.lap));
-                if (maxLap > currentLap) {
-                    setCurrentLap(maxLap);
-                }
-
-                setDrivers(newDriverStates);
             }
             
             requestRef.current = requestAnimationFrame(render);
@@ -105,7 +111,7 @@ const BarcelonaCatalunyaDashboard = () => {
                 cancelAnimationFrame(requestRef.current);
             }
         };
-    }, [isRunning, isPaused, simulationSpeed, isMounted, drivers, currentLap, setCurrentLap]);
+    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap]);
 
     const sortedDrivers = isMounted ? [...drivers].sort((a: any, b: any) => (b.lap + b.pos) - (a.lap + a.pos)) : [];
 
@@ -152,8 +158,9 @@ const BarcelonaCatalunyaDashboard = () => {
                             <div className="dashboard-driver" key={d.shortName}>
                                 <div className="dashboard-badge" style={{ background: d.teamColor }}>{i + 1}</div>
                                 <Image src={DRIVER_IMG} alt={d.shortName} width={40} height={40} className="rounded-full" data-ai-hint="driver portrait" />
-                                <div style={{ minWidth: '90px' }}>{d.shortName}</div>
-                                <div className="dashboard-muted">L{d.lap || 1}</div>
+                                <div style={{ minWidth: '60px' }}>{d.shortName}</div>
+                                <Speedometer speed={d.speed} />
+                                <div className="dashboard-muted ml-auto">L{d.lap || 1}</div>
                                 <div className="dashboard-time">{msToStr(d.time || 0)}</div>
                             </div>
                         ))}
