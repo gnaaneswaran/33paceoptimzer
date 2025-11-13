@@ -3,6 +3,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
+import Speedometer from '@/components/simulation/speedometer';
 
 const DRIVER_IMG = "https://picsum.photos/seed/driver/40/40";
 
@@ -60,6 +61,7 @@ export default function DashboardPage() {
                     let newPos = lp.pos + base * dt * speedFactor;
                     let newLap = d.lap;
                     let newTime = d.time;
+                    let newSpeed = d.speed;
 
                     if (newPos >= 1) {
                         newPos -= 1;
@@ -74,8 +76,12 @@ export default function DashboardPage() {
                     }
                     
                     lp.pos = newPos;
+
+                    // Simulate speed changes
+                    const speedFluctuation = (Math.sin(performance.now() / 500 + idx * 5) * 40) + (Math.random() * 20);
+                    newSpeed = Math.max(80, Math.min(240, 160 + speedFluctuation));
                     
-                    return { ...d, pos: newPos, lap: newLap, time: newTime };
+                    return { ...d, pos: newPos, lap: newLap, time: newTime, speed: newSpeed };
                 });
 
                 newDriverStates.sort((a,b) => (b.lap + a.pos) - (a.lap + a.pos));
@@ -138,12 +144,13 @@ export default function DashboardPage() {
 
                 <div className="dashboard-main">
                     <div className="dashboard-list dashboard-panel">
-                        {drivers.map((d, i) => (
+                        {isMounted && drivers.map((d, i) => (
                             <div className="dashboard-driver" key={d.id}>
                                 <div className="dashboard-badge" style={{ background: d.color }}>{i + 1}</div>
                                 <Image src={d.img} alt={d.id} width={40} height={40} className="rounded-full" data-ai-hint="driver portrait" />
-                                <div style={{ minWidth: '90px' }}>{d.id}</div>
-                                <div className="dashboard-muted">L{d.lap}</div>
+                                <div style={{ minWidth: '60px' }}>{d.id}</div>
+                                <Speedometer speed={d.speed} />
+                                <div className="dashboard-muted ml-auto">L{d.lap}</div>
                                 <div className="dashboard-time">{msToStr(d.time)}</div>
                             </div>
                         ))}
@@ -172,14 +179,14 @@ export default function DashboardPage() {
                                 strokeWidth="9"
                                 fill="none"
                                 strokeLinejoin="round" />
-                                <g>
-                                    {isMounted && initialDrivers.map(d => (
+                                {isMounted && <g>
+                                    {initialDrivers.map(d => (
                                         <g key={d.id} id={`car-${d.id}`}>
                                             <circle className="driver-dot" r="8" fill={d.color}></circle>
                                             <text className="driver-label" x="0" y="-14">{d.id}</text>
                                         </g>
                                     ))}
-                                </g>
+                                </g>}
                             </svg>
                         </div>
                     </div>
@@ -188,3 +195,4 @@ export default function DashboardPage() {
         </div>
     );
 }
+

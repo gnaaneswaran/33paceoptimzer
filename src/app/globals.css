@@ -231,7 +231,7 @@ body {
   overflow: hidden;
 }
 .dashboard-list {
-  width: 360px;
+  width: 420px;
   overflow: auto;
   padding-right: 6px;
 }
@@ -353,4 +353,39 @@ body {
 }
 .stat-value {
   font-weight: 600;
+}
+
+/* Speedometer Styles */
+.speedometer-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    width: 160px;
+}
+
+.speedometer-container .gauge {
+    width: 100px;
+    height: 60px;
+}
+
+.speedometer-container .speed-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: #00d084; /* --accent */
+    letter-spacing: 1px;
+    text-align: right;
+}
+
+.speedometer-container .units {
+    font-size: 10px;
+    color: #9aa7b3; /* --muted */
+    text-align: right;
+}
+
+.tick-label {
+    font-size: 11px;
+    fill: #c7d6df;
 }
