@@ -1,14 +1,21 @@
 
 "use client";
 
-import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
 import { circuits, Circuit } from '@/data/circuits';
 import { initialLeaderboardDrivers, LeaderboardDriver } from '@/data/leaderboard';
 import { initialFELeaderboardDrivers, FELaderboardDriver } from '@/data/fe-leaderboard';
 
 type Series = 'F1' | 'FE' | 'MotoGP';
 type SimulationState = 'selection' | 'configuring' | 'dashboard';
-export type AnyDriver = (LeaderboardDriver | FELaderboardDriver) & { lapProgress?: number };
+export type PitStatus = 'none' | 'requested' | 'pitting' | 'exiting';
+export type AnyDriver = (LeaderboardDriver | FELaderboardDriver) & { 
+    lapProgress?: number;
+    pitStatus?: PitStatus;
+    pitStopTimer?: number;
+    tyreAge?: number;
+    speedBoost?: number;
+};
 export type WeatherCondition = "Sunny" | "Overcast" | "Light Rain";
 
 export interface SimulationConfig {
@@ -44,6 +51,7 @@ interface SimulationContextType {
   setCurrentLap: React.Dispatch<React.SetStateAction<number>>;
   simulationConfig: SimulationConfig;
   setSimulationConfig: (config: SimulationConfig) => void;
+  requestPitStop: (driverShortName: string) => void;
 }
 
 const SimulationContext = createContext<SimulationContextType | undefined>(undefined);
@@ -81,7 +89,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
     setIsPaused(true);
   };
   
-  const resetSimulation = (series: Series | null = selectedSeries, config: SimulationConfig = simulationConfig) => {
+  const resetSimulation = useCallback((series: Series | null = selectedSeries, config: SimulationConfig = simulationConfig) => {
     setIsRunning(false);
     setIsPaused(true);
     setCurrentLap(0);
@@ -98,17 +106,29 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
       pos: index + 1,
       change: 'none',
       gap: '+0.000',
-      lapProgress: 0 // All cars start at the same point
+      lapProgress: 0, // All cars start at the same point
+      pitStatus: 'none',
+      pitStopTimer: 0,
+      tyreAge: 0,
+      speedBoost: 1
     }));
     setDrivers(driversToShow);
     
     const newCircuit = circuits.find(c => c.id === config.trackId) || circuits[0];
     _setSelectedCircuit(newCircuit);
-  };
+  }, [selectedSeries, simulationConfig]);
 
   const setSimulationConfig = (config: SimulationConfig) => {
     _setSimulationConfig(config);
     resetSimulation(selectedSeries, config);
+  };
+
+  const requestPitStop = (driverShortName: string) => {
+    setDrivers(prevDrivers =>
+      prevDrivers.map(d =>
+        d.shortName === driverShortName ? { ...d, pitStatus: 'requested' } : d
+      )
+    );
   };
 
 
@@ -173,7 +193,8 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
       currentLap,
       setCurrentLap,
       simulationConfig,
-      setSimulationConfig
+      setSimulationConfig,
+      requestPitStop
     }}>
       {children}
     </SimulationContext.Provider>
@@ -187,3 +208,5 @@ export const useSimulation = () => {
   }
   return context;
 };
+
+    

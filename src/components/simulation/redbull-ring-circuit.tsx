@@ -16,8 +16,19 @@ const msToStr = (ms: number) => {
 }
 
 const RedBullRingDashboard = () => {
-    const { drivers: contextDrivers, isRunning, isPaused, simulationSpeed, currentLap, setCurrentLap } = useSimulation();
-    const [drivers, setDrivers] = useState(contextDrivers.map((d, i) => ({...d, time: 0, lap: 1, pos: d.lapProgress || 0, initialPos: i + 1, gain: 0, gap: 0})));
+    const { drivers: contextDrivers, isRunning, isPaused, simulationSpeed, currentLap, setCurrentLap, requestPitStop } = useSimulation();
+    const [drivers, setDrivers] = useState(contextDrivers.map((d, i) => ({
+        ...d,
+        time: 0,
+        lap: 1,
+        pos: d.lapProgress || 0,
+        initialPos: i + 1,
+        gain: 0,
+        gap: 0,
+        tyreAge: 0,
+        pitStatus: 'none',
+        pitStopTimer: 0,
+    } as any)));
 
     const pathRef = useRef<SVGPathElement>(null);
     const lastUpdate = useRef<number>();
@@ -28,7 +39,18 @@ const RedBullRingDashboard = () => {
     }, []);
 
     useEffect(() => {
-        setDrivers(contextDrivers.map((d, i) => ({...d, time: 0, lap: 1, pos: d.lapProgress || 0, initialPos: i + 1, gain: 0, gap: 0})));
+        setDrivers(contextDrivers.map((d, i) => ({
+            ...d,
+            time: 0,
+            lap: 1,
+            pos: d.lapProgress || 0,
+            initialPos: i + 1,
+            gain: 0,
+            gap: 0,
+            tyreAge: 0,
+            pitStatus: 'none',
+            pitStopTimer: 0,
+        } as any)));
     }, [contextDrivers]);
     
 
@@ -50,37 +72,59 @@ const RedBullRingDashboard = () => {
 
             if (isRunning && !isPaused) {
                 setDrivers(prevDrivers => {
-                    // Update positions first without sorting
                     const updatedDrivers = prevDrivers.map((d: any, idx) => {
-                        const base = 0.015 + Math.sin((performance.now() / 2000) + idx * 2) * 0.002;
-                        let newPos = d.pos + base * dt * simulationSpeed;
-                        let newLap = d.lap || 1;
-                        let newTime = d.time || 0;
+                        let { pos, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost } = d;
 
-                        if (newPos >= 1) {
-                            newPos -= 1;
-                            newLap += 1;
-                            newTime = 85000 + (Math.random() * 5000);
+                        if (pitStatus === 'pitting') {
+                            pitStopTimer -= dtMs;
+                            if (pitStopTimer <= 0) {
+                                pitStatus = 'exiting';
+                                tyreAge = 0; // Fresh tyres
+                                speedBoost = 1.2; // 20% speed boost
+                            }
+                        } else if (pitStatus === 'exiting') {
+                             // Boost lasts for a few seconds
+                            speedBoost -= dt / 5;
+                            if (speedBoost <= 1) {
+                                speedBoost = 1;
+                                pitStatus = 'none';
+                            }
                         }
                         
-                        const p = pathRef.current?.getPointAtLength(((newPos % 1 + 1) % 1) * pathLen);
+                        if (pitStatus !== 'pitting') {
+                            const tyreWearFactor = 1 - Math.min(0.2, tyreAge * 0.002); // Max 20% slowdown
+                            const base = (0.015 + Math.sin((performance.now() / 2000) + idx * 2) * 0.002) * (speedBoost || 1) * tyreWearFactor;
+                            
+                            pos += base * dt * simulationSpeed;
+
+                            if (pos >= 1) {
+                                pos -= 1;
+                                lap += 1;
+                                time = 85000 + (Math.random() * 5000);
+                                tyreAge +=1;
+
+                                if (pitStatus === 'requested') {
+                                    pitStatus = 'pitting';
+                                    pitStopTimer = 20000; // 20 seconds
+                                    pos = 0.001; // Stop at pit lane exit
+                                }
+                            }
+                        }
+                        
+                        const p = pathRef.current?.getPointAtLength(((pos % 1 + 1) % 1) * pathLen);
                         const g = document.getElementById(`car-${d.shortName}`);
                         if (g && p) {
                             g.setAttribute('transform', `translate(${p.x},${p.y})`);
                         }
 
-                        return { ...d, pos: newPos, lap: newLap, time: newTime };
+                        return { ...d, pos, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost };
                     });
                     
-                    // Now, create a sorted list to determine ranks and gaps
-                    const sorted = [...updatedDrivers].sort((a:any,b:any) => ((b.lap - 1) + b.pos) - ((a.lap - 1) + a.pos));
-
-                    let maxLapInFrame = 0;
+                    const sortedForRank = [...updatedDrivers].sort((a:any,b:any) => ((b.lap - 1) + b.pos) - ((a.lap - 1) + a.pos));
                     
-                    // Map the sorted data back to the (potentially unsorted) state
                     const finalDrivers = updatedDrivers.map(driver => {
-                        const rank = sorted.findIndex(d => d.shortName === driver.shortName);
-                        const leader = sorted[0];
+                        const rank = sortedForRank.findIndex(d => d.shortName === driver.shortName);
+                        const leader = sortedForRank[0];
                         
                         let gap = 0;
                         if (rank > 0) {
@@ -89,23 +133,20 @@ const RedBullRingDashboard = () => {
                             gap = (leaderTotalProgress - currentTotalProgress) * 90; // Approx lap time for gap
                         }
                         
-                        if (driver.lap > maxLapInFrame) {
-                           maxLapInFrame = driver.lap;
-                        }
-
                         return {
                             ...driver,
+                            rank: rank + 1,
                             gain: driver.initialPos - (rank + 1),
                             gap: gap,
                         };
                     });
 
-                    if (maxLapInFrame > currentLap) {
-                        Promise.resolve().then(() => setCurrentLap(maxLapInFrame));
+                    const maxLap = Math.max(0, ...finalDrivers.map(d => d.lap));
+                    if (maxLap > currentLap) {
+                        Promise.resolve().then(() => setCurrentLap(maxLap));
                     }
                     
-                    // Only re-sort the final array for rendering
-                    return finalDrivers.sort((a:any,b:any) => ((b.lap - 1) + b.pos) - ((a.lap - 1) + a.pos));
+                    return finalDrivers;
                 });
             }
             
@@ -117,9 +158,9 @@ const RedBullRingDashboard = () => {
             cancelAnimationFrame(animationFrameId);
             lastUpdate.current = undefined;
         };
-    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap]);
+    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap, requestPitStop]);
 
-    const sortedDrivers = isMounted ? drivers : [];
+    const sortedDrivers = isMounted ? [...drivers].sort((a,b) => a.rank - b.rank) : [];
 
     return (
         <div className="w-full h-full flex gap-4">
@@ -130,17 +171,27 @@ const RedBullRingDashboard = () => {
                     <div className="driver">DRIVER</div>
                     <div className="gap">GAP</div>
                     <div className="lap-time">LAST LAP</div>
+                    <div className="pit-col">PIT</div>
                 </div>
                 {sortedDrivers.map((d: any, i) => (
                      <motion.div layoutId={d.shortName} className="sim-lb-row" key={d.shortName}>
                         <div className="team-bar" style={{background: d.teamColor}}></div>
-                        <div className="pos">{i+1}</div>
+                        <div className="pos">{d.rank}</div>
                         <div className={`gain ${d.gain > 0 ? 'text-green-400' : d.gain < 0 ? 'text-red-400' : ''}`}>
                             {d.gain > 0 ? `+${d.gain}` : d.gain < 0 ? d.gain : '-'}
                         </div>
                         <div className="driver">{d.shortName}</div>
                         <div className="gap">{d.gap > 0 ? `+${d.gap.toFixed(3)}` : 'Leader'}</div>
                         <div className="lap-time">{msToStr(d.time || 0)}</div>
+                        <div className="pit-col">
+                           <button 
+                             onClick={() => requestPitStop(d.shortName)}
+                             disabled={d.pitStatus !== 'none'}
+                             className={`btn-pit ${d.pitStatus === 'pitting' ? 'pit-status-pitting' : ''}`}
+                           >
+                            {d.pitStatus === 'pitting' ? `${Math.ceil(d.pitStopTimer / 1000)}s` : d.pitStatus === 'requested' ? 'IN LAP' : 'PIT'}
+                           </button>
+                        </div>
                     </motion.div>
                 ))}
             </div>
@@ -202,12 +253,5 @@ const RedBullRingCircuit: React.FC<{ drivers: LeaderboardDriver[] }> = () => {
 };
 
 export { RedBullRingCircuit };
-
-    
-    
-
-    
-
-    
 
     
