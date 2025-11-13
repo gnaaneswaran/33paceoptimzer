@@ -66,36 +66,37 @@ export default function CircuitViewer() {
     return (
         <Card className="h-full bg-card border-border/50 flex flex-col relative">
              <CardHeader>
-                <div className="flex justify-between items-start">
-                    <CardTitle className="text-lg">
-                        <AnimatePresence mode="wait">
-                            <motion.span
-                                key={selectedCircuit.id}
-                                initial={{ opacity: 0, y: -10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: 10 }}
-                                transition={{ duration: 0.2 }}
-                            >
-                                {selectedCircuit.name}
-                            </motion.span>
-                        </AnimatePresence>
-                    </CardTitle>
-                    <div className="flex flex-col items-end gap-2">
-                        <div className="flex items-center gap-4">
-                            <span className="text-xs font-mono text-muted-foreground">{selectedSeries}</span>
-                            {currentView === 'simulate' && (
-                                <Select onValueChange={handleCircuitChange} defaultValue={selectedCircuit.id}>
-                                    <SelectTrigger className="w-[200px] text-xs h-8 bg-zinc-900 border-primary/20 hover:ring-2 hover:ring-primary/50 focus:ring-primary/50">
-                                        <SelectValue placeholder="Select circuit..." />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {circuits.map(circuit => (
-                                            <SelectItem key={circuit.id} value={circuit.id}>{circuit.name}</SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            )}
-                        </div>
+                <div className="flex justify-between items-start gap-4">
+                    <div className="flex-1">
+                        <CardTitle className="text-lg">
+                            <AnimatePresence mode="wait">
+                                <motion.span
+                                    key={selectedCircuit.id}
+                                    initial={{ opacity: 0, y: -10 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: 10 }}
+                                    transition={{ duration: 0.2 }}
+                                >
+                                    {selectedCircuit.name}
+                                </motion.span>
+                            </AnimatePresence>
+                        </CardTitle>
+                         <span className="text-xs font-mono text-muted-foreground">{selectedSeries}</span>
+                    </div>
+                    <div className="flex items-center gap-4">
+                        <WeatherWidget />
+                        {currentView === 'simulate' && (
+                            <Select onValueChange={handleCircuitChange} defaultValue={selectedCircuit.id}>
+                                <SelectTrigger className="w-[200px] text-xs h-8 bg-zinc-900 border-primary/20 hover:ring-2 hover:ring-primary/50 focus:ring-primary/50">
+                                    <SelectValue placeholder="Select circuit..." />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {circuits.map(circuit => (
+                                        <SelectItem key={circuit.id} value={circuit.id}>{circuit.name}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        )}
                         <CircuitControls />
                     </div>
                 </div>
@@ -107,7 +108,6 @@ export default function CircuitViewer() {
                     }}
                  >
                     <RainEffect isRaining={simulationConfig.weather === "Light Rain" && isRunning && !isPaused} />
-                    <WeatherWidget />
                     <AnimatePresence mode="wait">
                         <motion.div
                             key={selectedCircuit.id}
