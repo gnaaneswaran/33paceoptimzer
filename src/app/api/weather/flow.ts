@@ -32,12 +32,13 @@ export const getWeatherFlow = ai.defineFlow(
   {
     name: 'getWeatherFlow',
     inputSchema: WeatherInputSchema,
-    outputSchema: WeatherOutputSchema,
+    outputSchema: z.union([WeatherOutputSchema, z.object({ error: z.string() })]),
   },
   async ({ lat, lon }) => {
     const apiKey = process.env.OPENWEATHERMAP_API_KEY;
     if (!apiKey) {
-      throw new Error('OpenWeatherMap API key is not configured.');
+      console.error('OpenWeatherMap API key is not configured.');
+      return { error: 'Weather service is not configured.' };
     }
 
     const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`;
@@ -46,7 +47,8 @@ export const getWeatherFlow = ai.defineFlow(
       const response = await fetch(url);
       if (!response.ok) {
         const errorText = await response.text();
-        throw new Error(`Failed to fetch weather data: ${response.statusText} - ${errorText}`);
+        console.error(`Failed to fetch weather data: ${response.statusText} - ${errorText}`);
+        return { error: `Could not fetch weather. Status: ${response.statusText}` };
       }
       const data = await response.json();
 
@@ -63,8 +65,10 @@ export const getWeatherFlow = ai.defineFlow(
       };
     } catch (error) {
       console.error('Error fetching weather data:', error);
-      // Re-throw the original error for better debugging
-      throw error;
+       if (error instanceof Error) {
+        return { error: error.message };
+      }
+      return { error: 'An unknown error occurred while fetching weather.' };
     }
   }
 );
