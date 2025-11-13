@@ -6,50 +6,9 @@ import { useSimulation } from "@/context/simulation-context";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { circuits } from "@/data/circuits";
 import { AnimatePresence, motion } from "framer-motion";
-import { Button } from "../ui/button";
-import { Play, Pause, RotateCcw, FastForward } from "lucide-react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu";
-import { cn } from "@/lib/utils";
 import WeatherWidget from "./weather-widget";
 import RainEffect from "./rain-effect";
 
-
-const CircuitControls = () => {
-    const { isRunning, isPaused, runSimulation, pauseSimulation, resetSimulation, simulationSpeed, setSimulationSpeed } = useSimulation();
-
-    const handleRunPause = () => {
-        if (isRunning && !isPaused) {
-            pauseSimulation();
-        } else {
-            runSimulation();
-        }
-    };
-
-    return (
-        <div className="flex items-center gap-2">
-             <Button variant="ghost" size="icon" className="h-8 w-8 bg-zinc-900/80 hover:bg-border" onClick={handleRunPause}>
-                {isRunning && !isPaused ? <Pause className="h-4 w-4" /> : <Play className={cn("h-4 w-4", isRunning && isPaused ? "" : "text-primary")} />}
-            </Button>
-            <Button variant="ghost" size="icon" className="h-8 w-8 bg-zinc-900/80 hover:bg-border" onClick={() => resetSimulation()}>
-                <RotateCcw className="h-4 w-4" />
-            </Button>
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm" className="h-8 bg-zinc-900/80 hover:bg-border flex items-center gap-1 text-xs px-2">
-                        <FastForward className="h-4 w-4" />
-                        <span className="tabular-nums">x{simulationSpeed}</span>
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                    <DropdownMenuItem onClick={() => setSimulationSpeed(0.5)}>x0.5</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setSimulationSpeed(1)}>x1</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setSimulationSpeed(2)}>x2</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setSimulationSpeed(4)}>x4</DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
-        </div>
-    )
-}
 
 export default function CircuitViewer() {
     const { selectedSeries, selectedCircuit, setSelectedCircuit, currentView, drivers, isRunning, isPaused, simulationConfig } = useSimulation();
@@ -97,7 +56,6 @@ export default function CircuitViewer() {
                                 </SelectContent>
                             </Select>
                         )}
-                        <CircuitControls />
                     </div>
                 </div>
             </CardHeader>
