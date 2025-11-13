@@ -4,6 +4,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import type { LeaderboardDriver } from '@/data/leaderboard';
 import { useSimulation } from '@/context/simulation-context';
+import { motion } from 'framer-motion';
 
 const msToStr = (ms: number) => {
     if (ms === 0) return "-:--.---";
@@ -16,7 +17,7 @@ const msToStr = (ms: number) => {
 
 const RedBullRingDashboard = () => {
     const { drivers: contextDrivers, isRunning, isPaused, simulationSpeed, currentLap, setCurrentLap } = useSimulation();
-    const [drivers, setDrivers] = useState(contextDrivers.map(d => ({...d, time: 0, lap: 1, pos: d.lapProgress || 0})));
+    const [drivers, setDrivers] = useState(contextDrivers.map(d => ({...d, time: 0, lap: 1, pos: d.lapProgress || 0, gain: 0, gap: 0})));
 
     const pathRef = useRef<SVGPathElement>(null);
     const lastUpdate = useRef<number>();
@@ -27,7 +28,7 @@ const RedBullRingDashboard = () => {
     }, []);
 
     useEffect(() => {
-        setDrivers(contextDrivers.map(d => ({...d, time: 0, lap: 1, pos: d.lapProgress || 0})));
+        setDrivers(contextDrivers.map((d, i) => ({...d, time: 0, lap: 1, pos: d.lapProgress || 0, initialPos: i + 1, gain: 0, gap: 0})));
     }, [contextDrivers]);
     
 
@@ -48,13 +49,13 @@ const RedBullRingDashboard = () => {
             lastUpdate.current = now;
 
             if (isRunning && !isPaused) {
-                let maxLapInFrame = 0;
                 setDrivers(prevDrivers => {
-                    const newDriverStates = prevDrivers.map((d, idx) => {
+                     let leaderProgress = 0;
+                    const newDriverStates = prevDrivers.map((d: any, idx) => {
                         const base = 0.015 + Math.sin((performance.now() / 2000) + idx * 2) * 0.002;
                         let newPos = d.pos + base * dt * simulationSpeed;
-                        let newLap = d.lap;
-                        let newTime = d.time;
+                        let newLap = d.lap || 1;
+                        let newTime = d.time || 0;
 
                         if (newPos >= 1) {
                             newPos -= 1;
@@ -68,20 +69,35 @@ const RedBullRingDashboard = () => {
                             g.setAttribute('transform', `translate(${p.x},${p.y})`);
                         }
                         
-                        if (newLap > maxLapInFrame) {
-                            maxLapInFrame = newLap;
+                        const driverTotalProgress = (newLap -1) + newPos;
+                        if(driverTotalProgress > leaderProgress) {
+                            leaderProgress = driverTotalProgress;
                         }
-                        
+
                         return { ...d, pos: newPos, lap: newLap, time: newTime };
                     });
 
+                    const sorted = newDriverStates.sort((a:any,b:any) => ((b.lap - 1) + b.pos) - ((a.lap - 1) + a.pos));
+
+                    let maxLapInFrame = 0;
+                    sorted.forEach((d, i) => {
+                        d.gain = d.initialPos - (i + 1);
+                         if (i === 0) {
+                            d.gap = 0;
+                        } else {
+                            const leaderTotalProgress = (sorted[0].lap - 1) + sorted[0].pos;
+                            const currentTotalProgress = (d.lap - 1) + d.pos;
+                            d.gap = (leaderTotalProgress - currentTotalProgress) * 90;
+                        }
+                         if (d.lap > maxLapInFrame) {
+                           maxLapInFrame = d.lap;
+                        }
+                    });
+
                     if (maxLapInFrame > currentLap) {
-                        // Batch state update
                         Promise.resolve().then(() => setCurrentLap(maxLapInFrame));
                     }
-                    
-                    newDriverStates.sort((a,b) => (b.lap + (b as any).pos) - (a.lap + (a as any).pos));
-                    return newDriverStates;
+                    return sorted;
                 });
             }
             
@@ -95,20 +111,31 @@ const RedBullRingDashboard = () => {
         };
     }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap]);
 
-    const sortedDrivers = isMounted ? [...drivers].sort((a, b) => (b.lap + (a as any).pos) - (a.lap + (b as any).pos)) : [];
+    const sortedDrivers = isMounted ? drivers : [];
 
     return (
         <div className="dashboard-app w-full h-full p-0">
             <div className="dashboard-content flex-1">
                 <div className="dashboard-main">
-                    <div className="dashboard-list dashboard-panel no-scrollbar">
-                        {isMounted && sortedDrivers.map((d: any, i) => (
-                            <div className="dashboard-driver" key={d.shortName}>
-                                <div className="dashboard-badge" style={{ background: d.teamColor }}>{i + 1}</div>
-                                <div style={{ minWidth: '60px' }}>{d.shortName}</div>
-                                <div className="dashboard-muted ml-auto">L{d.lap}</div>
-                                <div className="dashboard-time">{msToStr(d.time)}</div>
-                            </div>
+                    <div className="sim-leaderboard no-scrollbar">
+                        <div className="sim-lb-header">
+                            <div className="pos">POS</div>
+                            <div className="gain">+/-</div>
+                            <div className="driver">DRIVER</div>
+                            <div className="gap">GAP</div>
+                            <div className="lap-time">LAST LAP</div>
+                        </div>
+                        {sortedDrivers.map((d: any, i) => (
+                             <motion.div layout className="sim-lb-row" key={d.shortName}>
+                                <div className="team-bar" style={{background: d.teamColor}}></div>
+                                <div className="pos">{i+1}</div>
+                                <div className={`gain ${d.gain > 0 ? 'text-green-400' : d.gain < 0 ? 'text-red-400' : ''}`}>
+                                    {d.gain > 0 ? `+${d.gain}` : d.gain < 0 ? d.gain : '-'}
+                                </div>
+                                <div className="driver">{d.shortName}</div>
+                                <div className="gap">{d.gap > 0 ? `+${d.gap.toFixed(3)}` : 'Leader'}</div>
+                                <div className="lap-time">{msToStr(d.time || 0)}</div>
+                            </motion.div>
                         ))}
                     </div>
 
@@ -173,6 +200,8 @@ const RedBullRingCircuit: React.FC<{ drivers: LeaderboardDriver[] }> = () => {
 export { RedBullRingCircuit };
 
     
+    
+
     
 
     
