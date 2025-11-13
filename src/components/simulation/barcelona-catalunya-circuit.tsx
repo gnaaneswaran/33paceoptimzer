@@ -1,10 +1,10 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
 import type { LeaderboardDriver } from '@/data/leaderboard';
 import { useSimulation } from '@/context/simulation-context';
 import Image from 'next/image';
-import Speedometer from './speedometer';
 
 const DRIVER_IMG = "https://picsum.photos/seed/driver/40/40";
 
@@ -31,7 +31,7 @@ const BarcelonaCatalunyaDashboard = () => {
         simulationConfig
     } = useSimulation();
 
-    const [drivers, setDrivers] = useState(contextDrivers.map(d => ({...d, speed: 0, time: 0, lap: 1})));
+    const [drivers, setDrivers] = useState(contextDrivers.map(d => ({...d, time: 0, lap: 1})));
     const [isMounted, setIsMounted] = useState(false);
     
     const pathRef = useRef<SVGPathElement>(null);
@@ -44,7 +44,7 @@ const BarcelonaCatalunyaDashboard = () => {
     }, []);
     
     useEffect(() => {
-        setDrivers(contextDrivers.map(d => ({...d, speed: 0, time: 0, lap: 1})));
+        setDrivers(contextDrivers.map(d => ({...d, time: 0, lap: 1})));
         lastPositions.current = contextDrivers.map(d => ({ id: d.shortName, pos: d.lapProgress || 0 }));
     }, [contextDrivers]);
 
@@ -70,7 +70,6 @@ const BarcelonaCatalunyaDashboard = () => {
                         let newPos = lp.pos + base * dt * simulationSpeed;
                         let newLap = d.lap || 1;
                         let newTime = d.time || 0;
-                        let newSpeed = d.speed || 0;
 
                         if (newPos >= 1) {
                             newPos -= 1;
@@ -85,11 +84,8 @@ const BarcelonaCatalunyaDashboard = () => {
                         }
                         
                         lp.pos = newPos;
-
-                        const speedFluctuation = (Math.sin(performance.now() / 500 + idx * 5) * 40) + (Math.random() * 20);
-                        newSpeed = Math.max(80, Math.min(240, 160 + speedFluctuation));
                         
-                        return { ...d, pos: newPos, lap: newLap, time: newTime, speed: newSpeed };
+                        return { ...d, pos: newPos, lap: newLap, time: newTime };
                     });
 
                     newDriverStates.sort((a:any,b:any) => (b.lap + b.pos) - (a.lap + a.pos));
@@ -157,9 +153,7 @@ const BarcelonaCatalunyaDashboard = () => {
                         {sortedDrivers.map((d: any, i) => (
                             <div className="dashboard-driver" key={d.shortName}>
                                 <div className="dashboard-badge" style={{ background: d.teamColor }}>{i + 1}</div>
-                                <Image src={DRIVER_IMG} alt={d.shortName} width={40} height={40} className="rounded-full" data-ai-hint="driver portrait" />
                                 <div style={{ minWidth: '60px' }}>{d.shortName}</div>
-                                <Speedometer speed={d.speed} />
                                 <div className="dashboard-muted ml-auto">L{d.lap || 1}</div>
                                 <div className="dashboard-time">{msToStr(d.time || 0)}</div>
                             </div>
@@ -210,4 +204,6 @@ const BarcelonaCatalunyaDashboard = () => {
 export const BarcelonaCatalunyaCircuit: React.FC<{ drivers: LeaderboardDriver[] }> = () => {
     return <BarcelonaCatalunyaDashboard />;
 };
+    
+
     
