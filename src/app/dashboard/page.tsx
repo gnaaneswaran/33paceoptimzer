@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -37,7 +36,7 @@ export default function DashboardPage() {
     }, []);
 
     useEffect(() => {
-        if (!isMounted) return;
+        if (!isMounted || !running) return;
 
         const pathLen = pathRef.current?.getTotalLength();
         if (!pathLen) return;
@@ -75,7 +74,7 @@ export default function DashboardPage() {
                     return { ...d, pos: newPos, lap: newLap, time: newTime };
                 });
 
-                newDriverStates.sort((a,b) => (b.lap + a.pos) - (a.lap + a.pos));
+                newDriverStates.sort((a,b) => (b.lap + b.pos) - (a.lap + a.pos));
                 setDrivers(newDriverStates);
             }
             
@@ -90,7 +89,7 @@ export default function DashboardPage() {
         };
     }, [running, speedFactor, isMounted, drivers]);
 
-    const currentLap = isMounted ? Math.max(...drivers.map(d => d.lap)) : 1;
+    const currentLap = isMounted ? Math.max(1, ...drivers.map(d => d.lap)) : 1;
 
     return (
         <div className="dashboard-app">
@@ -160,14 +159,16 @@ export default function DashboardPage() {
                                 strokeWidth="9"
                                 fill="none"
                                 strokeLinejoin="round" />
-                                <g>
-                                    {isMounted && initialDrivers.map(d => (
-                                        <g key={d.id} id={`car-${d.id}`}>
-                                            <circle className="driver-dot" r="8" fill={d.color}></circle>
-                                            <text className="driver-label" x="0" y="-14">{d.id}</text>
-                                        </g>
-                                    ))}
-                                </g>
+                                {isMounted && (
+                                  <g>
+                                      {initialDrivers.map(d => (
+                                          <g key={d.id} id={`car-${d.id}`}>
+                                              <circle className="driver-dot" r="8" fill={d.color}></circle>
+                                              <text className="driver-label" x="0" y="-14">{d.id}</text>
+                                          </g>
+                                      ))}
+                                  </g>
+                                )}
                             </svg>
                         </div>
                     </div>
@@ -175,5 +176,4 @@ export default function DashboardPage() {
             </div>
         </div>
     );
-
-    
+}
