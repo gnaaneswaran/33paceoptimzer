@@ -1,3 +1,4 @@
+
 // COTA (Circuit of The Americas) track SVG
 // Centerline path data has been simplified and optimized for animation.
 
