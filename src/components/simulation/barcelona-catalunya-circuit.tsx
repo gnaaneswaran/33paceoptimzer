@@ -1,53 +1,202 @@
-import React from 'react';
+"use client";
+
+import React, { useState, useEffect, useRef } from 'react';
 import type { LeaderboardDriver } from '@/data/leaderboard';
 import { useSimulation } from '@/context/simulation-context';
 
-export const BarcelonaCatalunyaCircuit = ({ drivers }: { drivers: LeaderboardDriver[] }) => {
-    const baseDuration = 55;
-    const { simulationSpeed, isPaused, selectedCircuit } = useSimulation();
-    const isReversed = selectedCircuit.direction === 'counter-clockwise';
+const msToStr = (ms: number) => {
+    if (ms === 0) return "-:--.---";
+    const totalSeconds = ms / 1000;
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = Math.floor(totalSeconds % 60);
+    const milliseconds = Math.floor(ms % 1000);
+    return `${minutes.toString().padStart(1, '0')}:${seconds.toString().padStart(2, '0')}.${milliseconds.toString().padStart(3, '0')}`;
+}
+
+const BarcelonaCatalunyaDashboard = () => {
+    const { 
+        drivers: contextDrivers, 
+        isRunning, 
+        isPaused, 
+        simulationSpeed, 
+        setSimulationSpeed, 
+        runSimulation, 
+        pauseSimulation, 
+        currentLap, 
+        setCurrentLap,
+        simulationConfig
+    } = useSimulation();
+
+    const [drivers, setDrivers] = useState(contextDrivers);
+    const [isMounted, setIsMounted] = useState(false);
     
+    const pathRef = useRef<SVGPathElement>(null);
+    const requestRef = useRef<number>();
+    const lastUpdate = useRef<number>();
+    const lastPositions = useRef(contextDrivers.map(d => ({ id: d.shortName, pos: d.lapProgress || 0 })));
+
+    useEffect(() => {
+        setIsMounted(true);
+    }, []);
+    
+    useEffect(() => {
+        setDrivers(contextDrivers);
+        lastPositions.current = contextDrivers.map(d => ({ id: d.shortName, pos: d.lapProgress || 0 }));
+    }, [contextDrivers]);
+
+    useEffect(() => {
+        if (!isMounted) return;
+
+        const pathLen = pathRef.current?.getTotalLength();
+        if (!pathLen) return;
+
+        const render = (now: number) => {
+            if (lastUpdate.current === undefined) {
+                lastUpdate.current = now;
+            }
+            const dtMs = now - lastUpdate.current;
+            const dt = dtMs / 1000;
+            lastUpdate.current = now;
+
+            if (isRunning && !isPaused) {
+                const newDriverStates = drivers.map((d: any, idx) => {
+                    let lp = lastPositions.current.find(lp => lp.id === d.shortName)!;
+                    const base = 0.015 + Math.sin((performance.now() / 2000) + idx * 2) * 0.002;
+                    let newPos = lp.pos + base * dt * simulationSpeed;
+                    let newLap = d.lap || 1;
+                    let newTime = d.time || 0;
+
+                    if (newPos >= 1) {
+                        newPos -= 1;
+                        newLap += 1;
+                        newTime = 85000 + (Math.random() * 5000);
+                    }
+                    
+                    const p = pathRef.current?.getPointAtLength(((newPos % 1 + 1) % 1) * pathLen);
+                    const g = document.getElementById(`car-${d.shortName}`);
+                    if (g && p) {
+                        g.setAttribute('transform', `translate(${p.x},${p.y})`);
+                    }
+                    
+                    lp.pos = newPos;
+                    
+                    return { ...d, pos: newPos, lap: newLap, time: newTime };
+                });
+
+                newDriverStates.sort((a:any,b:any) => (b.lap + b.pos) - (a.lap + a.pos));
+
+                const maxLap = Math.max(...newDriverStates.map(d => d.lap));
+                if (maxLap > currentLap) {
+                    setCurrentLap(maxLap);
+                }
+
+                setDrivers(newDriverStates);
+            }
+            
+            requestRef.current = requestAnimationFrame(render);
+        };
+        
+        requestRef.current = requestAnimationFrame(render);
+        return () => {
+            if (requestRef.current) {
+                cancelAnimationFrame(requestRef.current);
+            }
+        };
+    }, [isRunning, isPaused, simulationSpeed, isMounted, drivers, currentLap, setCurrentLap]);
+
+    const sortedDrivers = isMounted ? [...drivers].sort((a: any, b: any) => (b.lap + b.pos) - (a.lap + a.pos)) : [];
+
+    if (!isMounted) {
+        return <div className="w-full h-full flex items-center justify-center">Loading Circuit...</div>;
+    }
+
     return (
-        <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 525 350"
-            aria-label="Circuit de Barcelona-Catalunya Track Map"
-            width="100%"
-            height="100%"
-            preserveAspectRatio="xMidYMid meet"
-        >
-          <g>
-            <g strokeMiterlimit="10">
-                <path
-                    id="centerline"
-                    stroke="#333"
-                    strokeWidth="15"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    fill="none"
-                    d={isReversed 
-                        ? "M22.1,22.1C4.303,29.5 2.303,14.8 4.303,7.4C3,17.6-3,26.3-6.5,19.9C-36.7,7.7 -28.9,-3.8 -13.8,-7C-5.9,-21.7 -1,-17.5-8.6,-8.8C-17.9,-12.7 -9,-19.1 -5.9,-2.8C-2.3,2.7 -0.8,1.6 0.8,12C1.2,8 0.9,3.9 0.8,13.4C-0.2,9 0.8,4.4 2,21C1.4,14.1 1.4,7.001 0.9,14.3C-0.2,9.6 1.2,4.7 1.5,17.399C-0.1,11.7 1.4,5.7 1.6,18.9C-0.2,12.7 1.4,6.2 0.9,13.8C0.1,9.3 1,4.6 1,12.2C0.9,11.3 -0.3,5.7 1.4,12.9C1.5,8.5 -0.3,4.3 1.4,20C1.9,13.3 -0.3,6.8 -5,24C-6.3,15.8 -5.4,6.7 -20.6,9.6C-16,3 -7.7,0.3 -18.3,1.4C-12.2,0.2 -6,1.4 -13.1,0.7C-8.8,-0.4 -4.4,0.5 -26.799,2.6C-18,0.9 -8.9,1.7 -23.9,-0.5C-15.9,-0.2 -7.9,-1.7 -16.4,-6.3C-10.801,-4.7 -5.701,-1.6 -7.799,4.7C-4.299,5.6 -1.5,2.8 -8.801,18.1C-5.6,12.2 -2.9,6.1 -6.6,47.9C1.301,33.4 2.9,16.1 1.9,17.6C1.9,11.7 0.5,5.9 1.799,11.7C0.5,7.9 1.199,3.8 3,22.5C1.9,15 1.5,7.4 6.701,5.9C6.301,2.7 3.5,-0.6 6,-3.8C3.301,-4.2 1.301,-2 17.5,-33.4C11.4,-22.4 6,-11 11.799,-18.3C8.5,-11.8 5.699,-4.8 42.2,-9.6C30.8,0.2 14.499,3.5 17.4,14.3C10,12.3 2.1,7.9 -2.3,15.6C-4.2,10.4 -2.2,4.8 -28.701,60.3C-18.901,40.3 -9.701,20.1 -8.199,16.8C-5.5,11.2 -3.199,5.4 -33.9,26.1C-26.5,13.6 -14.4,3.3 -40,-4.4C-26.701,-8.2 -12.301,-6 -26.5,-27.7C-14.6,-22.2 -4.6,-12.4 -2.6,-22.1C0.5,-15.2 0.5,-7.4 5.9,-19.2C5.6,-12.4 2.801,-6.1 1.1,-12.2C-0.9,-8.5 0.1,-4 -14.801,-16C-12.201,-8.9 -5.701,-4.4 -9.6,-9.5C-5.9,-6.9 -1.9,-4.3 -1.4,-11.7C0.6,-8.2 0.1,-3.9 5.801,-14.2C4.699,-9.2 2.1,-4.7 151,-327.9C100.7,-218.6 50.4,-109.3 9.2,-17C6.7,-11.101 4,-5.101 25.1,-14.699C19.3,-6.6 9.8,-1.5 13.8,0C9.2,0.2 4.6,0.301 23.3,7.8C15.2,6.2 7.3,3.8 5.4,6.5C2.8,5.2 0.8,2.8 -0.9,12.899C-1.7,8.6 1.4,4.399 14.2,7.9C10.6,3.6 4.9,2.2 38.6,19.3C25.3,13.8 11.6,8.699 12.4,26.101C4.6,20 -2.2,10.4 12.247,430.35z"
-                        : "m430.35 12.247c10.4-2.2 20 4.6 26.101 12.4 8.699 11.6 13.8 25.3 19.3 38.6 2.2 4.9 3.6 10.6 7.9 14.2 4.399 1.4 8.6-1.7 12.899-0.9 2.8 0.8 5.2 2.8 6.5 5.4 3.8 7.3 6.2 15.2 7.8 23.3 0.301 4.6 0.2 9.2 0 13.8-1.5 9.8-6.6 19.3-14.699 25.1-5.101 4-11.101 6.7-17 9.2-109.3 50.4-218.6 100.7-327.9 151-4.7 2.1-9.2 4.699-14.2 5.801-3.9 0.1-8.2 0.6-11.7-1.4-4.3-1.9-6.9-5.9-9.5-9.6-4.4-5.701-8.9-12.201-16-14.801-4 0.1-8.5-0.9-12.2 1.1-6.1 2.801-12.4 5.6-19.2 5.9-7.4 0.5-15.2 0.5-22.1-2.6-12.4-4.6-22.2-14.6-27.7-26.5-6-12.301-8.2-26.701-4.4-40 3.3-14.4 13.6-26.5 26.1-33.9 5.4-3.199 11.2-5.5 16.8-8.199 20.1-9.701 40.3-18.901 60.3-28.701 4.8-2.2 10.4-4.2 15.6-2.3 7.9 2.1 12.3 10 14.3 17.4 3.5 14.499 0.2 30.8-9.6 42.2-4.8 5.699-11.8 8.5-18.3 11.799-11 6-22.4 11.4-33.4 17.5-2 1.301-4.2 3.301-3.8 6-0.6 3.5 2.7 6.301 5.9 6.701 7.4 1.5 15 1.9 22.5 3 3.8 1.199 7.9 0.5 11.7 1.799 5.9 0.5 11.7 1.9 17.6 1.9 16.1 2.9 33.4 1.301 47.9-6.6 6.1-2.9 12.2-5.6 18.1-8.801 2.8-1.5 5.6-4.299 4.7-7.799-16-5.701-4.7-10.801-6.3-16.4-1.7-7.9-0.2-15.9-0.5-23.9 1.7-8.9 0.9-18 2.6-26.799 0.5-4.4-0.4-8.8 0.7-13.1 1.4-6 0.2-12.2 1.4-18.3 0.3-7.7 3-16 9.6-20.6 6.7-5.4 15.8-6.3 24-5 6.8-0.3 13.3 1.9 20 1.4 4.3-0.3 8.5 1.5 12.9 1.4 5.7-0.3 11.3 0.9 17 1.3 4.101 0.1 8.2 0.1 12.2 1 4.6 1 9.3-0.2 13.8 0.9 6.2 1.4 12.7 0.4 18.9 1.6 5.7 1.4 11.7-0.1 17.399 1.5 4.7 1.2 9.601-0.2 14.3 0.9 7.001 1.4 14.101 0.5 21 2 4.4 0.8 9-0.2 13.4 0.8 3.9 0.9 8 1.2 12 0.8 1.6-0.8 2.7-2.3 3.7-3.8 0-2.2-1.8-4-2.8-5.9-6.301-9-12.7-17.9-19.101-26.8-4.699-6.5-13-9.5-20.8-8.6-8.8-1-17.5-5.9-21.7-13.8-7-11.9-3.8-28.9 7.7-36.7 5.8-4.2 13-5.7 19.9-6.5 8.7-2.2 17.6-3 26.3-5.1 7.4-1.303 14.8-2.303 22.1-4.303z"}
-                />
-            </g>
-            <g style={{ animationPlayState: isPaused ? 'paused' : 'running' }}>
-              {drivers.map((driver, index) => (
-                <g key={driver.shortName}>
-                  <circle r="6" fill={driver.teamColor} opacity="0.8">
-                      <animateMotion dur={`${(baseDuration + index * 0.4) / simulationSpeed}s`} begin={`-${index * 0.5}s`} repeatCount="indefinite" rotate="auto">
-                          <mpath href="#centerline" />
-                      </animateMotion>
-                  </circle>
-                  <text fill="white" fontSize="7" fontFamily="monospace" textAnchor="middle" dy="2.5">
-                      <animateMotion dur={`${(baseDuration + index * 0.4) / simulationSpeed}s`} begin={`-${index * 0.5}s`} repeatCount="indefinite" rotate="auto">
-                          <mpath href="#centerline" />
-                      </animateMotion>
-                      {driver.shortName}
-                  </text>
-                </g>
-              ))}
-            </g>
-          </g>
-        </svg>
+        <div className="dashboard-app w-full h-full">
+            <nav className="dashboard-nav dashboard-panel">
+                <h1>Formula 1</h1>
+                <div className="dashboard-link active">
+                    <div className="dashboard-dot" style={{ background: '#253341' }}>1</div>
+                    <div className="dashboard-lbl">Dashboard</div>
+                </div>
+                <div className="dashboard-link">
+                    <div className="dashboard-dot" style={{ background: '#2a3946' }}></div>
+                    <div className="dashboard-lbl">Track Map</div>
+                </div>
+                <div className="dashboard-link">
+                    <div className="dashboard-dot" style={{ background: '#2a3946' }}></div>
+                    <div className="dashboard-lbl">Standings</div>
+                </div>
+                <div className="dashboard-link">
+                    <div className="dashboard-dot" style={{ background: '#2a3946' }}></div>
+                    <div className="dashboard-lbl">Telemetry</div>
+                </div>
+            </nav>
+
+            <div className="dashboard-content">
+                <div className="dashboard-topbar">
+                    <div className="dashboard-muted">Circuit de Barcelona-Catalunya · Race</div>
+                    <div className="dashboard-controls">
+                        <button onClick={runSimulation}>Play</button>
+                        <button onClick={pauseSimulation} className="dashboard-btn-ghost">Pause</button>
+                        <label className="dashboard-muted" style={{ marginLeft: '6px' }}>Speed</label>
+                        <input type="range" min="0.25" max="4" step="0.25" value={simulationSpeed} onChange={(e) => setSimulationSpeed(parseFloat(e.target.value))} />
+                    </div>
+                </div>
+
+                <div className="dashboard-main">
+                    <div className="dashboard-list dashboard-panel">
+                        {sortedDrivers.map((d: any, i) => (
+                            <div className="dashboard-driver" key={d.shortName}>
+                                <div className="dashboard-badge" style={{ background: d.teamColor }}>{i + 1}</div>
+                                <div style={{ minWidth: '90px' }}>{d.shortName}</div>
+                                <div className="dashboard-muted">L{d.lap || 1}</div>
+                                <div className="dashboard-time">{msToStr(d.time || 0)}</div>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="dashboard-track-area dashboard-panel">
+                        <div className="track-map-header">
+                            <div>
+                                <div className="track-name">Circuit de Barcelona-Catalunya</div>
+                                <div className="dashboard-muted">Montmeló, Spain</div>
+                            </div>
+                            <div className="lap-counter">
+                                Lap <span className="current-lap">{currentLap}</span> / 66
+                            </div>
+                        </div>
+                        <div className="track-map-main">
+                            <svg
+                                id="trackSVG"
+                                preserveAspectRatio="xMidYMid meet"
+                                viewBox="0 0 525 350"
+                            >
+                                <path
+                                ref={pathRef}
+                                d="M430.35 12.247 C440.75 10.047 450.35 16.847 456.451 24.647 C465.15 36.247 470.25 49.947 475.75 63.247 C477.95 68.147 479.35 73.847 483.65 77.447 C488.049 78.847 492.25 75.747 496.549 76.547 C499.35 77.347 501.75 79.347 503.05 81.947 C506.85 89.247 509.25 97.147 510.85 105.247 C511.151 109.847 511.05 114.447 510.85 119.047 C509.35 128.847 504.25 138.347 496.151 144.147 C491.05 148.147 485.05 150.847 479.15 153.347 L151.35 304.347 C146.65 306.447 142.15 309.047 137.15 310.147 C133.25 310.247 128.95 310.747 125.45 308.747 C121.15 306.847 118.55 302.947 115.95 299.247 C111.55 293.547 107.05 287.047 99.95 284.447 C95.95 284.547 91.45 283.547 87.75 285.547 C81.65 288.347 75.35 291.147 68.55 291.447 C61.15 291.947 53.35 291.947 46.45 288.847 C34.05 284.247 24.25 274.247 18.75 262.347 C12.75 250.047 10.55 235.647 14.35 222.347 C17.65 207.947 27.95 195.847 40.45 188.447 C45.85 185.247 51.65 182.947 57.25 180.247 L117.55 151.547 C122.35 149.347 127.95 147.347 133.15 149.247 C141.05 151.347 145.45 159.247 147.45 166.647 C150.95 181.147 147.65 197.447 137.85 208.847 C133.05 214.547 126.05 217.347 119.55 220.647 L86.15 238.147 C84.15 239.447 82 241.447 82.45 244.147 C81.85 247.647 85.15 250.447 88.35 250.847 C95.75 252.347 103.35 252.747 110.85 253.847 C114.65 255.047 118.75 254.347 122.55 255.647 C128.45 256.147 134.25 257.547 140.15 257.547 C156.25 260.447 173.55 258.847 188.05 250.947 L213.45 239.147 C216.25 237.647 219.05 234.847 218.15 231.347 C216.55 225.647 213.45 220.547 211.85 214.947 C210.15 207.047 211.65 199.047 211.35 191.047 C213.05 182.147 212.25 173.047 213.95 164.247 C214.45 159.847 213.55 155.447 214.65 151.147 C216.05 145.147 214.85 138.947 215.95 132.847 C216.25 125.147 219 116.847 225.65 112.247 C232.35 106.847 241.45 105.847 249.65 107.147 C256.45 106.847 263.05 109.047 269.75 108.547 C274.05 108.247 278.25 110.047 282.65 109.947 C288.35 109.647 294.05 110.947 299.75 111.347 C303.85 111.447 307.95 111.447 311.95 112.347 C316.55 113.347 321.25 112.147 325.75 113.247 C331.95 114.647 338.45 113.647 344.65 115.047 C350.35 116.447 356.35 114.847 362.05 116.347 C366.75 117.547 371.75 116.047 376.45 117.147 C383.451 118.547 390.551 117.647 397.45 119.147 C401.85 120.147 406.45 119.147 410.75 120.247 C415.65 121.647 420.45 122.147 425.25 121.847 C426.85 121.047 427.95 119.547 428.95 118.047 C428.95 115.847 427.15 114.047 426.15 112.147 L407.05 85.347 C402.35 78.847 394.05 75.847 386.25 76.747 C377.45 75.747 368.75 70.847 364.55 62.947 C357.55 51.047 360.75 34.047 372.25 26.247 C378.05 22.047 385.25 20.547 392.15 19.747 L430.35 12.247 Z"
+                                stroke="#FFF"
+                                strokeWidth="9"
+                                fill="none"
+                                strokeLinejoin="round" />
+                                <g>
+                                    {contextDrivers.map(d => (
+                                        <g key={d.shortName} id={`car-${d.shortName}`}>
+                                            <circle className="driver-dot" r="8" fill={d.teamColor}></circle>
+                                            <text className="driver-label" x="0" y="-14">{d.shortName}</text>
+                                        </g>
+                                    ))}
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     );
 }
+
+
+export const BarcelonaCatalunyaCircuit: React.FC<{ drivers: LeaderboardDriver[] }> = () => {
+    return <BarcelonaCatalunyaDashboard />;
+};
+    
