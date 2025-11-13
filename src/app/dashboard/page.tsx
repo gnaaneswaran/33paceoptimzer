@@ -30,15 +30,19 @@ export default function DashboardPage() {
     const pathRef = useRef<SVGPathElement>(null);
     const carsLayerRef = useRef<SVGGElement>(null);
     const requestRef = useRef<number>();
-    const lastUpdate = useRef<number>(performance.now());
+    const lastUpdate = useRef<number>();
     const lastPositions = useRef(drivers.map(d => ({ id: d.id, pos: d.pos })));
 
     useEffect(() => {
+        if(lastUpdate.current === undefined) {
+          lastUpdate.current = performance.now();
+        }
+
         const pathLen = pathRef.current?.getTotalLength();
         if (!pathLen) return;
 
         const render = (now: number) => {
-            const dtMs = now - lastUpdate.current;
+            const dtMs = now - (lastUpdate.current || now);
             const dt = dtMs / 1000;
             lastUpdate.current = now;
 
@@ -103,7 +107,7 @@ export default function DashboardPage() {
                 cancelAnimationFrame(requestRef.current);
             }
         };
-    }, [running, speedFactor]);
+    }, [running, speedFactor, drivers]);
 
     const currentLap = Math.max(...drivers.map(d => d.lap));
 
@@ -133,7 +137,7 @@ export default function DashboardPage() {
                 <div className="dashboard-topbar">
                     <div className="dashboard-muted">Circuit of The Americas · Race</div>
                     <div className="dashboard-controls">
-                        <button onClick={() => { setRunning(true); lastUpdate.current = performance.now(); }}>Play</button>
+                        <button onClick={() => { setRunning(true); if(lastUpdate.current === undefined) lastUpdate.current = performance.now(); }}>Play</button>
                         <button onClick={() => setRunning(false)} className="dashboard-btn-ghost">Pause</button>
                         <label className="dashboard-muted" style={{ marginLeft: '6px' }}>Speed</label>
                         <input type="range" min="0.25" max="4" step="0.25" value={speedFactor} onChange={(e) => setSpeedFactor(parseFloat(e.target.value))} />
@@ -205,3 +209,5 @@ export default function DashboardPage() {
         </div>
     );
 }
+
+    
