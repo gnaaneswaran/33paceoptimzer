@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -74,7 +75,7 @@ export default function DashboardPage() {
                     return { ...d, pos: newPos, lap: newLap, time: newTime };
                 });
 
-                newDriverStates.sort((a,b) => (b.lap + b.pos) - (a.lap + a.pos));
+                newDriverStates.sort((a,b) => (b.lap + a.pos) - (a.lap + a.pos));
                 setDrivers(newDriverStates);
             }
             
@@ -90,6 +91,10 @@ export default function DashboardPage() {
     }, [running, speedFactor, isMounted, drivers]);
 
     const currentLap = isMounted ? Math.max(1, ...drivers.map(d => d.lap)) : 1;
+
+    if (!isMounted) {
+        return <div className="w-full h-screen flex items-center justify-center">Loading Dashboard...</div>;
+    }
 
     return (
         <div className="dashboard-app">
@@ -126,7 +131,7 @@ export default function DashboardPage() {
 
                 <div className="dashboard-main">
                     <div className="dashboard-list dashboard-panel">
-                        {isMounted && drivers.map((d, i) => (
+                        {drivers.map((d, i) => (
                             <div className="dashboard-driver" key={d.id}>
                                 <div className="dashboard-badge" style={{ background: d.color }}>{i + 1}</div>
                                 <div style={{ minWidth: '90px' }}>{d.id}</div>
@@ -159,16 +164,14 @@ export default function DashboardPage() {
                                 strokeWidth="9"
                                 fill="none"
                                 strokeLinejoin="round" />
-                                {isMounted && (
-                                  <g>
-                                      {initialDrivers.map(d => (
-                                          <g key={d.id} id={`car-${d.id}`}>
-                                              <circle className="driver-dot" r="8" fill={d.color}></circle>
-                                              <text className="driver-label" x="0" y="-14">{d.id}</text>
-                                          </g>
-                                      ))}
-                                  </g>
-                                )}
+                                <g>
+                                    {initialDrivers.map(d => (
+                                        <g key={d.id} id={`car-${d.id}`}>
+                                            <circle className="driver-dot" r="8" fill={d.color}></circle>
+                                            <text className="driver-label" x="0" y="-14">{d.id}</text>
+                                        </g>
+                                    ))}
+                                </g>
                             </svg>
                         </div>
                     </div>
