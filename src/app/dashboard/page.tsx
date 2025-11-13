@@ -137,7 +137,7 @@ export default function DashboardPage() {
                 <div className="dashboard-topbar">
                     <div className="dashboard-muted">Circuit of The Americas · Race</div>
                     <div className="dashboard-controls">
-                        <button onClick={() => { setRunning(true); if(lastUpdate.current === undefined) lastUpdate.current = performance.now(); }}>Play</button>
+                        <button onClick={() => { setRunning(true); }}>Play</button>
                         <button onClick={() => setRunning(false)} className="dashboard-btn-ghost">Pause</button>
                         <label className="dashboard-muted" style={{ marginLeft: '6px' }}>Speed</label>
                         <input type="range" min="0.25" max="4" step="0.25" value={speedFactor} onChange={(e) => setSpeedFactor(parseFloat(e.target.value))} />
@@ -210,4 +210,5 @@ export default function DashboardPage() {
     );
 }
 
+    
     
