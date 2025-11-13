@@ -5,20 +5,21 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 
 const initialDrivers = [
-  { id: 'ALO', color: '#b07cff', pos: 0.15, lap: 1, speed: 0, time: 0 },
-  { id: 'NOR', color: '#ff8a00', pos: 0, lap: 1, speed: 0, time: 0 },
-  { id: 'VER', color: '#3da1ff', pos: 0.05, lap: 1, speed: 0, time: 0 },
-  { id: 'HAM', color: '#4ae05a', pos: 0.1, lap: 1, speed: 0, time: 0 },
-  { id: 'LEC', color: '#00d1ff', pos: 0.2, lap: 1, speed: 0, time: 0 },
-  { id: 'SAI', color: '#ffd166', pos: 0.25, lap: 1, speed: 0, time: 0 }
+  { id: 'ALO', color: '#006F3A', pos: 0.15, lap: 1, speed: 0, time: 0 },
+  { id: 'NOR', color: '#FF7F11', pos: 0, lap: 1, speed: 0, time: 0 },
+  { id: 'VER', color: '#0600EF', pos: 0.05, lap: 1, speed: 0, time: 0 },
+  { id: 'HAM', color: '#DC0000', pos: 0.1, lap: 1, speed: 0, time: 0 },
+  { id: 'LEC', color: '#DC0000', pos: 0.2, lap: 1, speed: 0, time: 0 },
+  { id: 'SAI', color: '#005AFF', pos: 0.25, lap: 1, speed: 0, time: 0 }
 ];
 
 const msToStr = (ms: number) => {
+    if (ms === 0) return "-:--.---";
     const totalSeconds = ms / 1000;
     const minutes = Math.floor(totalSeconds / 60);
     const seconds = Math.floor(totalSeconds % 60);
     const milliseconds = Math.floor(ms % 1000);
-    return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}.${milliseconds.toString().padStart(3, '0')}`;
+    return `${minutes.toString().padStart(1, '0')}:${seconds.toString().padStart(2, '0')}.${milliseconds.toString().padStart(3, '0')}`;
 }
 
 export default function DashboardPage() {
@@ -30,7 +31,7 @@ export default function DashboardPage() {
     const carsLayerRef = useRef<SVGGElement>(null);
     const requestRef = useRef<number>();
     const lastUpdate = useRef<number>(performance.now());
-    const lastPositions = useRef(drivers.map(d => d.pos));
+    const lastPositions = useRef(drivers.map(d => ({ id: d.id, pos: d.pos })));
 
     useEffect(() => {
         const pathLen = pathRef.current?.getTotalLength();
@@ -44,27 +45,33 @@ export default function DashboardPage() {
             setDrivers(prevDrivers => {
                 if (!running) return prevDrivers;
 
-                const newDrivers = prevDrivers.map((d, idx) => {
-                    const base = 0.015 + Math.sin((performance.now() / 1000) + idx) * 0.002;
+                let newDrivers = prevDrivers.map((d, idx) => {
+                    const base = 0.015 + Math.sin((performance.now() / 2000) + idx * 2) * 0.002;
                     let newPos = d.pos + base * dt * speedFactor;
                     let newLap = d.lap;
+                    let time = d.time;
+
                     if (newPos >= 1) {
                         newPos = newPos - 1;
                         newLap += 1;
+                        // Simulate a realistic lap time around 90 seconds with some variance
+                        time = 85000 + (Math.random() * 5000);
                     }
-                    const time = Math.max(90000 * (1 - 0.25 * Math.cos(newPos * Math.PI * 2)), 85000) * (1 + (Math.random() - 0.5) * 0.01);
                     return { ...d, pos: newPos, lap: newLap, time };
                 });
                 
+                // This is the critical part: sorting on every frame.
                 newDrivers.sort((a,b) => (b.lap + b.pos) - (a.lap + a.pos));
 
                 // Update car elements on track
                 newDrivers.forEach((d, i) => {
                     const currentPos = d.pos;
                     const prev = lastPositions.current.find(lp => lp.id === d.id)?.pos || currentPos;
+                    // Interpolate for smoother visual movement
                     const t = Math.min(1, 0.15 * (dt * 60));
                     
                     let displayPos;
+                    // Handle lap crossover smoothly
                     if (currentPos < prev && prev > 0.9 && currentPos < 0.1) {
                         const dist = (1 - prev) + currentPos;
                         displayPos = prev + dist * t;
@@ -86,7 +93,6 @@ export default function DashboardPage() {
                 return newDrivers;
             });
 
-
             requestRef.current = requestAnimationFrame(render);
         };
 
@@ -99,7 +105,6 @@ export default function DashboardPage() {
         };
     }, [running, speedFactor]);
 
-    const sortedDrivers = [...drivers].sort((a,b) => (b.lap + b.pos) - (a.lap + a.pos));
     const currentLap = Math.max(...drivers.map(d => d.lap));
 
     return (
@@ -137,7 +142,7 @@ export default function DashboardPage() {
 
                 <div className="dashboard-main">
                     <div className="dashboard-list dashboard-panel">
-                        {sortedDrivers.map((d, i) => (
+                        {drivers.map((d, i) => (
                             <div className="dashboard-driver" key={d.id}>
                                 <div className="dashboard-badge" style={{ background: d.color }}>{i + 1}</div>
                                 <div style={{ minWidth: '90px' }}>{d.id}</div>
@@ -158,13 +163,13 @@ export default function DashboardPage() {
                             </div>
                         </div>
                         <div className="track-map-main">
-                            <svg id="trackSVG" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid meet">
+                           <svg id="trackSVG" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid meet">
                                 <defs>
                                     <filter id="glow"><feGaussianBlur stdDeviation="4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
                                 </defs>
                                 <path ref={pathRef} id="trackPath" fill="none" stroke="#ffffff" strokeWidth="14" strokeLinejoin="round" strokeLinecap="round"
-                                    d="M180,120 C240,40 480,20 620,90 C740,150 920,120 980,200 C1050,300 940,420 800,420 C690,420 540,520 420,480 C300,440 200,520 160,420 C120,320 140,240 180,200 C220,160 180,120 180,120 Z" />
-                                <path d="M180,120 C240,40 480,20 620,90 C740,150 920,120 980,200 C1050,300 940,420 800,420 C690,420 540,520 420,480 C300,440 200,520 160,420 C120,320 140,240 180,200 C220,160 180,120 180,120 Z"
+                                    d="M180,200 C140,240 120,320 160,420 C200,520 300,440 420,480 C540,520 690,420 800,420 C940,420 1050,300 980,200 C920,120 740,150 620,90 C480,20 240,40 180,120 C180,120 220,160 180,200 Z" />
+                                <path d="M180,200 C140,240 120,320 160,420 C200,520 300,440 420,480 C540,520 690,420 800,420 C940,420 1050,300 980,200 C920,120 740,150 620,90 C480,20 240,40 180,120 C180,120 220,160 180,200 Z"
                                     fill="none" stroke="#0f1720" strokeWidth="8" />
                                 <g ref={carsLayerRef}>
                                     {initialDrivers.map(d => (
