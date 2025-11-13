@@ -50,8 +50,8 @@ const CotaDashboard = () => {
 
             if (isRunning && !isPaused) {
                 setDrivers(prevDrivers => {
-                    let leaderProgress = 0;
-                    const newDriverStates = prevDrivers.map((d: any, idx) => {
+                    // Update positions first without sorting
+                    const updatedDrivers = prevDrivers.map((d: any, idx) => {
                         const base = 0.015 + Math.sin((performance.now() / 2000) + idx * 2) * 0.002;
                         let newPos = d.pos + base * dt * simulationSpeed;
                         let newLap = d.lap || 1;
@@ -68,36 +68,45 @@ const CotaDashboard = () => {
                         if (g && p) {
                             g.setAttribute('transform', `translate(${p.x},${p.y})`);
                         }
-                        
-                        const driverTotalProgress = (newLap -1) + newPos;
-                        if(driverTotalProgress > leaderProgress) {
-                            leaderProgress = driverTotalProgress;
-                        }
 
                         return { ...d, pos: newPos, lap: newLap, time: newTime };
                     });
                     
-                    const sorted = newDriverStates.sort((a:any,b:any) => ((b.lap - 1) + b.pos) - ((a.lap - 1) + a.pos));
+                    // Now, create a sorted list to determine ranks and gaps
+                    const sorted = [...updatedDrivers].sort((a:any,b:any) => ((b.lap - 1) + b.pos) - ((a.lap - 1) + a.pos));
 
                     let maxLapInFrame = 0;
-                    sorted.forEach((d, i) => {
-                        d.gain = d.initialPos - (i + 1);
-                         if (i === 0) {
-                            d.gap = 0;
-                        } else {
-                            const leaderTotalProgress = (sorted[0].lap - 1) + sorted[0].pos;
-                            const currentTotalProgress = (d.lap - 1) + d.pos;
-                            d.gap = (leaderTotalProgress - currentTotalProgress) * 90;
+
+                    // Map the sorted data back to the (potentially unsorted) state
+                    const finalDrivers = updatedDrivers.map(driver => {
+                        const rank = sorted.findIndex(d => d.shortName === driver.shortName);
+                        const leader = sorted[0];
+
+                        let gap = 0;
+                        if (rank > 0) {
+                            const leaderTotalProgress = (leader.lap - 1) + leader.pos;
+                            const currentTotalProgress = (driver.lap - 1) + driver.pos;
+                            gap = (leaderTotalProgress - currentTotalProgress) * 90; // Approx lap time for gap
                         }
-                         if (d.lap > maxLapInFrame) {
-                           maxLapInFrame = d.lap;
+                        
+                        if (driver.lap > maxLapInFrame) {
+                           maxLapInFrame = driver.lap;
                         }
+
+                        return {
+                            ...driver,
+                            gain: driver.initialPos - (rank + 1),
+                            gap: gap,
+                        };
                     });
+
 
                     if (maxLapInFrame > currentLap) {
                         Promise.resolve().then(() => setCurrentLap(maxLapInFrame));
                     }
-                    return sorted;
+                    
+                    // Only re-sort the final array for rendering
+                    return finalDrivers.sort((a:any,b:any) => ((b.lap - 1) + b.pos) - ((a.lap - 1) + a.pos));
                 });
             }
             
@@ -114,78 +123,74 @@ const CotaDashboard = () => {
     const sortedDrivers = isMounted ? drivers : [];
 
     return (
-        <div className="dashboard-app w-full h-full p-0">
-            <div className="dashboard-content flex-1">
-                <div className="dashboard-main">
-                    <div className="sim-leaderboard no-scrollbar">
-                        <div className="sim-lb-header">
-                            <div className="pos">POS</div>
-                            <div className="gain">+/-</div>
-                            <div className="driver">DRIVER</div>
-                            <div className="gap">GAP</div>
-                            <div className="lap-time">LAST LAP</div>
+        <div className="w-full h-full flex gap-4">
+            <div className="sim-leaderboard no-scrollbar">
+                <div className="sim-lb-header">
+                    <div className="pos">POS</div>
+                    <div className="gain">+/-</div>
+                    <div className="driver">DRIVER</div>
+                    <div className="gap">GAP</div>
+                    <div className="lap-time">LAST LAP</div>
+                </div>
+                {sortedDrivers.map((d: any, i) => (
+                     <motion.div layoutId={d.shortName} className="sim-lb-row" key={d.shortName}>
+                        <div className="team-bar" style={{background: d.teamColor}}></div>
+                        <div className="pos">{i+1}</div>
+                        <div className={`gain ${d.gain > 0 ? 'text-green-400' : d.gain < 0 ? 'text-red-400' : ''}`}>
+                            {d.gain > 0 ? `+${d.gain}` : d.gain < 0 ? d.gain : '-'}
                         </div>
-                        {sortedDrivers.map((d: any, i) => (
-                             <motion.div layout className="sim-lb-row" key={d.shortName}>
-                                <div className="team-bar" style={{background: d.teamColor}}></div>
-                                <div className="pos">{i+1}</div>
-                                <div className={`gain ${d.gain > 0 ? 'text-green-400' : d.gain < 0 ? 'text-red-400' : ''}`}>
-                                    {d.gain > 0 ? `+${d.gain}` : d.gain < 0 ? d.gain : '-'}
-                                </div>
-                                <div className="driver">{d.shortName}</div>
-                                <div className="gap">{d.gap > 0 ? `+${d.gap.toFixed(3)}` : 'Leader'}</div>
-                                <div className="lap-time">{msToStr(d.time || 0)}</div>
-                            </motion.div>
-                        ))}
-                    </div>
+                        <div className="driver">{d.shortName}</div>
+                        <div className="gap">{d.gap > 0 ? `+${d.gap.toFixed(3)}` : 'Leader'}</div>
+                        <div className="lap-time">{msToStr(d.time || 0)}</div>
+                    </motion.div>
+                ))}
+            </div>
 
-                    <div className="dashboard-track-area dashboard-panel">
-                        <div className="track-map-header">
-                            <div>
-                                <div className="track-name">Circuit of The Americas</div>
-                                <div className="dashboard-muted">Austin, USA</div>
-                            </div>
-                            <div className="lap-counter">
-                                Lap <span className="current-lap">{currentLap}</span> / 56
-                            </div>
-                        </div>
-                        <div className="track-map-main">
-                           <svg id="trackSVG" viewBox="0 0 600 450" preserveAspectRatio="xMidYMid meet">
-                                <defs>
-                                    <filter id="glow"><feGaussianBlur stdDeviation="4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-                                </defs>
-                                <path ref={pathRef} id="trackPath" fill="none" stroke="#ffffff" strokeWidth="14" strokeLinejoin="round" strokeLinecap="round"
-                                    d="M 520,39 L 517,37 L 508,39 L 449,86 L 402,119 L 345,154 L 283,187 L 271,196 L 271,202 L 282,210 L 282,214 L 275,219 L 269,218 L 258,221 L 254,229 L 259,236 L 288,258 L 293,264 L 295,271 L 294,281 L 280,297 L 268,301 L 257,300 L 219,277 L 210,273 L 205,273 L 196,279 L 161,314 L 153,324 L 154,332 L 168,339 L 294,376 L 331,385 L 345,385 L 349,380 L 349,376 L 321,341 L 318,335 L 318,326 L 350,276 L 351,256 L 361,245 L 365,237 L 363,212 L 366,204 L 378,194 L 411,195 L 418,187 L 431,161 L 436,159 L 440,150 L 520,39 Z" />
-                                <path d="M 520,39 L 517,37 L 508,39 L 449,86 L 402,119 L 345,154 L 283,187 L 271,196 L 271,202 L 282,210 L 282,214 L 275,219 L 269,218 L 258,221 L 254,229 L 259,236 L 288,258 L 293,264 L 295,271 L 294,281 L 280,297 L 268,301 L 257,300 L 219,277 L 210,273 L 205,273 L 196,279 L 161,314 L 153,324 L 154,332 L 168,339 L 294,376 L 331,385 L 345,385 L 349,380 L 349,376 L 321,341 L 318,335 L 318,326 L 350,276 L 351,256 L 361,245 L 365,237 L 363,212 L 366,204 L 378,194 L 411,195 L 418,187 L 431,161 L 436,159 L 440,150 L 520,39 Z"
-                                    fill="none" stroke="#0f1720" strokeWidth="8" />
-                                <g>
-                                    {isMounted && contextDrivers.map((d: any) => (
-                                        <g key={d.shortName} id={`car-${d.shortName}`}>
-                                            <circle className="driver-dot" r="8" fill={d.teamColor}></circle>
-                                            <text className="driver-label" x="0" y="-14">{d.shortName}</text>
-                                        </g>
-                                    ))}
+            <div className="dashboard-track-area dashboard-panel flex-1">
+                <div className="track-map-header">
+                    <div>
+                        <div className="track-name">Circuit of The Americas</div>
+                        <div className="dashboard-muted">Austin, USA</div>
+                    </div>
+                    <div className="lap-counter">
+                        Lap <span className="current-lap">{currentLap}</span> / 56
+                    </div>
+                </div>
+                <div className="track-map-main">
+                   <svg id="trackSVG" viewBox="0 0 600 450" preserveAspectRatio="xMidYMid meet">
+                        <defs>
+                            <filter id="glow"><feGaussianBlur stdDeviation="4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+                        </defs>
+                        <path ref={pathRef} id="trackPath" fill="none" stroke="#ffffff" strokeWidth="14" strokeLinejoin="round" strokeLinecap="round"
+                            d="M 520,39 L 517,37 L 508,39 L 449,86 L 402,119 L 345,154 L 283,187 L 271,196 L 271,202 L 282,210 L 282,214 L 275,219 L 269,218 L 258,221 L 254,229 L 259,236 L 288,258 L 293,264 L 295,271 L 294,281 L 280,297 L 268,301 L 257,300 L 219,277 L 210,273 L 205,273 L 196,279 L 161,314 L 153,324 L 154,332 L 168,339 L 294,376 L 331,385 L 345,385 L 349,380 L 349,376 L 321,341 L 318,335 L 318,326 L 350,276 L 351,256 L 361,245 L 365,237 L 363,212 L 366,204 L 378,194 L 411,195 L 418,187 L 431,161 L 436,159 L 440,150 L 520,39 Z" />
+                        <path d="M 520,39 L 517,37 L 508,39 L 449,86 L 402,119 L 345,154 L 283,187 L 271,196 L 271,202 L 282,210 L 282,214 L 275,219 L 269,218 L 258,221 L 254,229 L 259,236 L 288,258 L 293,264 L 295,271 L 294,281 L 280,297 L 268,301 L 257,300 L 219,277 L 210,273 L 205,273 L 196,279 L 161,314 L 153,324 L 154,332 L 168,339 L 294,376 L 331,385 L 345,385 L 349,380 L 349,376 L 321,341 L 318,335 L 318,326 L 350,276 L 351,256 L 361,245 L 365,237 L 363,212 L 366,204 L 378,194 L 411,195 L 418,187 L 431,161 L 436,159 L 440,150 L 520,39 Z"
+                            fill="none" stroke="#0f1720" strokeWidth="8" />
+                        <g>
+                            {isMounted && contextDrivers.map((d: any) => (
+                                <g key={d.shortName} id={`car-${d.shortName}`}>
+                                    <circle className="driver-dot" r="8" fill={d.teamColor}></circle>
+                                    <text className="driver-label" x="0" y="-14">{d.shortName}</text>
                                 </g>
-                            </svg>
-                        </div>
-                        <div className="track-stats-footer">
-                            <div className="stat-item">
-                                <div className="stat-label">Turns</div>
-                                <div className="stat-value">20</div>
-                            </div>
-                             <div className="stat-item">
-                                <div className="stat-label">Full Throttle</div>
-                                <div className="stat-value">65%</div>
-                            </div>
-                             <div className="stat-item">
-                                <div className="stat-label">Downforce</div>
-                                <div className="stat-value">High</div>
-                            </div>
-                             <div className="stat-item">
-                                <div className="stat-label">Tyre Wear</div>
-                                <div className="stat-value">Medium</div>
-                            </div>
-                        </div>
+                            ))}
+                        </g>
+                    </svg>
+                </div>
+                <div className="track-stats-footer">
+                    <div className="stat-item">
+                        <div className="stat-label">Turns</div>
+                        <div className="stat-value">20</div>
+                    </div>
+                     <div className="stat-item">
+                        <div className="stat-label">Full Throttle</div>
+                        <div className="stat-value">65%</div>
+                    </div>
+                     <div className="stat-item">
+                        <div className="stat-label">Downforce</div>
+                        <div className="stat-value">High</div>
+                    </div>
+                     <div className="stat-item">
+                        <div className="stat-label">Tyre Wear</div>
+                        <div className="stat-value">Medium</div>
                     </div>
                 </div>
             </div>
@@ -199,6 +204,8 @@ export const CotaCircuit: React.FC<{ drivers: LeaderboardDriver[] }> = () => {
 };
 
     
+    
+
     
 
     
