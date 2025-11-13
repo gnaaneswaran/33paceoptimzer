@@ -20,9 +20,6 @@ const BarcelonaCatalunyaDashboard = () => {
         isRunning, 
         isPaused, 
         simulationSpeed, 
-        setSimulationSpeed, 
-        runSimulation, 
-        pauseSimulation, 
         currentLap, 
         setCurrentLap,
     } = useSimulation();
@@ -49,6 +46,8 @@ const BarcelonaCatalunyaDashboard = () => {
 
         const pathLen = pathRef.current?.getTotalLength();
         if (!pathLen) return;
+
+        let animationFrameId: number;
 
         const render = (now: number) => {
             if (lastUpdate.current === undefined) {
@@ -95,16 +94,16 @@ const BarcelonaCatalunyaDashboard = () => {
                 setDrivers(newDriverStates);
             }
             
-            requestRef.current = requestAnimationFrame(render);
+            animationFrameId = requestAnimationFrame(render);
         };
         
-        requestRef.current = requestAnimationFrame(render);
+        animationFrameId = requestAnimationFrame(render);
         return () => {
-            if (requestRef.current) {
-                cancelAnimationFrame(requestRef.current);
-            }
+            cancelAnimationFrame(animationFrameId);
+            lastUpdate.current = undefined;
         };
-    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap, drivers]);
+    }, [isRunning, isPaused, simulationSpeed, isMounted, drivers, currentLap, setCurrentLap]);
+
 
     const sortedDrivers = isMounted ? [...drivers].sort((a: any, b: any) => (b.lap + b.pos) - (a.lap + a.pos)) : [];
 
@@ -115,18 +114,8 @@ const BarcelonaCatalunyaDashboard = () => {
     return (
         <div className="dashboard-app w-full h-full p-0">
             <div className="dashboard-content flex-1">
-                <div className="dashboard-topbar">
-                    <div className="dashboard-muted">Circuit de Barcelona-Catalunya · Race</div>
-                    <div className="dashboard-controls">
-                        <button onClick={runSimulation}>Play</button>
-                        <button onClick={pauseSimulation} className="dashboard-btn-ghost">Pause</button>
-                        <label className="dashboard-muted" style={{ marginLeft: '6px' }}>Speed</label>
-                        <input type="range" min="0.25" max="4" step="0.25" value={simulationSpeed} onChange={(e) => setSimulationSpeed(parseFloat(e.target.value))} />
-                    </div>
-                </div>
-
                 <div className="dashboard-main">
-                    <div className="dashboard-list dashboard-panel">
+                    <div className="dashboard-list dashboard-panel no-scrollbar">
                         {sortedDrivers.map((d: any, i) => (
                             <div className="dashboard-driver" key={d.shortName}>
                                 <div className="dashboard-badge" style={{ background: d.teamColor }}>{i + 1}</div>

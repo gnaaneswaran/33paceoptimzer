@@ -15,13 +15,12 @@ const msToStr = (ms: number) => {
 }
 
 const CotaDashboard = () => {
-    const { drivers: contextDrivers, isRunning, isPaused, simulationSpeed, setSimulationSpeed, runSimulation, pauseSimulation, currentLap, setCurrentLap } = useSimulation();
+    const { drivers: contextDrivers, isRunning, isPaused, simulationSpeed, currentLap, setCurrentLap } = useSimulation();
     
     const [drivers, setDrivers] = useState(contextDrivers.map(d => ({...d, time: 0, lap: 1, pos: 0})));
     const [isMounted, setIsMounted] = useState(false);
     
     const pathRef = useRef<SVGPathElement>(null);
-    const requestRef = useRef<number>();
     const lastUpdate = useRef<number>();
     const lastPositions = useRef(contextDrivers.map(d => ({ id: d.shortName, pos: d.lapProgress || 0 })));
 
@@ -39,6 +38,8 @@ const CotaDashboard = () => {
 
         const pathLen = pathRef.current?.getTotalLength();
         if (!pathLen) return;
+        
+        let animationFrameId: number;
 
         const render = (now: number) => {
             if (lastUpdate.current === undefined) {
@@ -49,7 +50,7 @@ const CotaDashboard = () => {
             lastUpdate.current = now;
 
             if (isRunning && !isPaused) {
-                let maxLapInFrame = currentLap;
+                 let maxLapInFrame = currentLap;
                 const newDriverStates = drivers.map((d: any, idx) => {
                     let lp = lastPositions.current.find(lp => lp.id === d.shortName)!;
                     const base = 0.015 + Math.sin((performance.now() / 2000) + idx * 2) * 0.002;
@@ -85,16 +86,15 @@ const CotaDashboard = () => {
                 setDrivers(newDriverStates);
             }
             
-            requestRef.current = requestAnimationFrame(render);
+            animationFrameId = requestAnimationFrame(render);
         };
         
-        requestRef.current = requestAnimationFrame(render);
+        animationFrameId = requestAnimationFrame(render);
         return () => {
-            if (requestRef.current) {
-                cancelAnimationFrame(requestRef.current);
-            }
+            cancelAnimationFrame(animationFrameId);
+            lastUpdate.current = undefined;
         };
-    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap, drivers]);
+    }, [isRunning, isPaused, simulationSpeed, isMounted, drivers, currentLap, setCurrentLap]);
 
     const sortedDrivers = isMounted ? [...drivers].sort((a: any, b: any) => (b.lap + b.pos) - (a.lap + a.pos)) : [];
 
@@ -102,18 +102,8 @@ const CotaDashboard = () => {
     return (
         <div className="dashboard-app w-full h-full p-0">
             <div className="dashboard-content flex-1">
-                <div className="dashboard-topbar">
-                    <div className="dashboard-muted">Circuit of The Americas · Race</div>
-                    <div className="dashboard-controls">
-                        <button onClick={runSimulation}>Play</button>
-                        <button onClick={pauseSimulation} className="dashboard-btn-ghost">Pause</button>
-                        <label className="dashboard-muted" style={{ marginLeft: '6px' }}>Speed</label>
-                        <input type="range" min="0.25" max="4" step="0.25" value={simulationSpeed} onChange={(e) => setSimulationSpeed(parseFloat(e.target.value))} />
-                    </div>
-                </div>
-
                 <div className="dashboard-main">
-                    <div className="dashboard-list dashboard-panel">
+                    <div className="dashboard-list dashboard-panel no-scrollbar">
                         {isMounted && sortedDrivers.map((d: any, i) => (
                             <div className="dashboard-driver" key={d.shortName}>
                                 <div className="dashboard-badge" style={{ background: d.teamColor }}>{i + 1}</div>

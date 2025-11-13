@@ -15,11 +15,10 @@ const msToStr = (ms: number) => {
 }
 
 const RedBullRingDashboard = () => {
-    const { drivers: contextDrivers, isRunning, isPaused, simulationSpeed, setSimulationSpeed, runSimulation, pauseSimulation, currentLap, setCurrentLap } = useSimulation();
+    const { drivers: contextDrivers, isRunning, isPaused, simulationSpeed, currentLap, setCurrentLap } = useSimulation();
     const [drivers, setDrivers] = useState(contextDrivers.map(d => ({...d, time: 0, lap: 1, pos: 0})));
 
     const pathRef = useRef<SVGPathElement>(null);
-    const requestRef = useRef<number>();
     const lastUpdate = useRef<number>();
     const lastPositions = useRef(contextDrivers.map(d => ({ id: d.shortName, pos: d.lapProgress || 0, lap: 1, time: 0 })));
     const [isMounted, setIsMounted] = useState(false);
@@ -46,6 +45,8 @@ const RedBullRingDashboard = () => {
 
         const pathLen = pathRef.current?.getTotalLength();
         if (!pathLen) return;
+
+        let animationFrameId: number;
 
         const render = (now: number) => {
             if (lastUpdate.current === undefined) {
@@ -96,34 +97,23 @@ const RedBullRingDashboard = () => {
                 setDrivers(newDriverStates);
             }
             
-            requestRef.current = requestAnimationFrame(render);
+            animationFrameId = requestAnimationFrame(render);
         };
         
-        requestRef.current = requestAnimationFrame(render);
+        animationFrameId = requestAnimationFrame(render);
         return () => {
-            if (requestRef.current) {
-                cancelAnimationFrame(requestRef.current);
-            }
+            cancelAnimationFrame(animationFrameId);
+            lastUpdate.current = undefined;
         };
-    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap, drivers]);
+    }, [isRunning, isPaused, simulationSpeed, isMounted, drivers, currentLap, setCurrentLap]);
 
     const sortedDrivers = isMounted ? [...drivers].sort((a, b) => (b.lap + (b as any).pos) - (a.lap + (a as any).pos)) : [];
 
     return (
         <div className="dashboard-app w-full h-full p-0">
             <div className="dashboard-content flex-1">
-                <div className="dashboard-topbar">
-                    <div className="dashboard-muted">São Paulo Grand Prix · Race</div>
-                    <div className="dashboard-controls">
-                        <button onClick={runSimulation}>Play</button>
-                        <button onClick={pauseSimulation} className="dashboard-btn-ghost">Pause</button>
-                        <label className="dashboard-muted" style={{ marginLeft: '6px' }}>Speed</label>
-                        <input type="range" min="0.25" max="4" step="0.25" value={simulationSpeed} onChange={(e) => setSimulationSpeed(parseFloat(e.target.value))} />
-                    </div>
-                </div>
-
                 <div className="dashboard-main">
-                    <div className="dashboard-list dashboard-panel">
+                    <div className="dashboard-list dashboard-panel no-scrollbar">
                         {isMounted && sortedDrivers.map((d: any, i) => (
                             <div className="dashboard-driver" key={d.shortName}>
                                 <div className="dashboard-badge" style={{ background: d.teamColor }}>{i + 1}</div>
