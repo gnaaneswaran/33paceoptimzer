@@ -18,7 +18,7 @@ const msToStr = (ms: number) => {
 const CotaDashboard = () => {
     const { drivers: contextDrivers, isRunning, isPaused, simulationSpeed, currentLap, setCurrentLap } = useSimulation();
     
-    const [drivers, setDrivers] = useState(contextDrivers.map(d => ({...d, time: 0, lap: 1, pos: d.lapProgress || 0, gain: 0, gap: 0})));
+    const [drivers, setDrivers] = useState(contextDrivers.map((d, i) => ({...d, time: 0, lap: 1, pos: d.lapProgress || 0, initialPos: i + 1, gain: 0, gap: 0})));
     const [isMounted, setIsMounted] = useState(false);
     
     const pathRef = useRef<SVGPathElement>(null);
