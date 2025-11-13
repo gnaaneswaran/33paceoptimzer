@@ -17,7 +17,8 @@ const msToStr = (ms: number) => {
 
 const BarcelonaCatalunyaDashboard = () => {
     const { 
-        drivers: contextDrivers, 
+        drivers,
+        setDrivers, 
         isRunning, 
         isPaused, 
         simulationSpeed, 
@@ -25,20 +26,7 @@ const BarcelonaCatalunyaDashboard = () => {
         setCurrentLap,
         requestPitStop,
     } = useSimulation();
-
-    const [drivers, setDrivers] = useState(contextDrivers.map((d, i) => ({
-        ...d,
-        time: 0,
-        lap: 1,
-        pos: d.lapProgress || 0,
-        initialPos: i + 1,
-        gain: 0,
-        gap: 0,
-        tyreAge: 0,
-        pitStatus: 'none',
-        pitStopTimer: 0,
-    } as any)));
-
+    
     const [isMounted, setIsMounted] = useState(false);
     
     const pathRef = useRef<SVGPathElement>(null);
@@ -47,21 +35,6 @@ const BarcelonaCatalunyaDashboard = () => {
     useEffect(() => {
         setIsMounted(true);
     }, []);
-    
-    useEffect(() => {
-        setDrivers(contextDrivers.map((d, i) => ({
-            ...d,
-            time: 0,
-            lap: 1,
-            pos: d.lapProgress || 0,
-            initialPos: i + 1,
-            gain: 0,
-            gap: 0,
-            tyreAge: 0,
-            pitStatus: 'none',
-            pitStopTimer: 0,
-        } as any)));
-    }, [contextDrivers]);
 
     useEffect(() => {
         if (!isMounted) return;
@@ -81,8 +54,8 @@ const BarcelonaCatalunyaDashboard = () => {
 
             if (isRunning && !isPaused) {
                  setDrivers(prevDrivers => {
-                    const updatedDrivers = prevDrivers.map((d: any, idx) => {
-                        let { pos, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost } = d;
+                    const updatedDrivers = prevDrivers.map((d, idx) => {
+                        let { lapProgress, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost } = d as any;
 
                         if (pitStatus === 'pitting') {
                             pitStopTimer -= dtMs;
@@ -101,57 +74,57 @@ const BarcelonaCatalunyaDashboard = () => {
                         }
                         
                         if (pitStatus !== 'pitting') {
-                            const tyreWearFactor = 1 - Math.min(0.2, tyreAge * 0.002); // Max 20% slowdown
+                            const tyreWearFactor = 1 - Math.min(0.2, (tyreAge || 0) * 0.002);
                             const base = (0.015 + Math.sin((performance.now() / 2000) + idx * 2) * 0.002) * (speedBoost || 1) * tyreWearFactor;
                             
-                            pos += base * dt * simulationSpeed;
+                            lapProgress += base * dt * simulationSpeed;
 
-                            if (pos >= 1) {
-                                pos -= 1;
-                                lap += 1;
+                            if (lapProgress >= 1) {
+                                lapProgress -= 1;
+                                lap = (lap || 1) + 1;
                                 time = 85000 + (Math.random() * 5000);
-                                tyreAge +=1;
+                                tyreAge = (tyreAge || 0) + 1;
 
                                 if (pitStatus === 'requested') {
                                     pitStatus = 'pitting';
                                     pitStopTimer = 20000; // 20 seconds
-                                    pos = 0.001; // Stop at pit lane exit
+                                    lapProgress = 0.001; // Stop at pit lane exit
                                 }
                             }
                         }
                         
-                        const p = pathRef.current?.getPointAtLength(((pos % 1 + 1) % 1) * pathLen);
+                        const p = pathRef.current?.getPointAtLength(((lapProgress % 1 + 1) % 1) * pathLen);
                         const g = document.getElementById(`car-${d.shortName}`);
                         if (g && p) {
                             g.setAttribute('transform', `translate(${p.x},${p.y})`);
                         }
                         
-                        return { ...d, pos, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost };
+                        return { ...d, lapProgress, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost };
                     });
 
                     // Sort for ranking and gap calculation
-                    const sortedForRank = [...updatedDrivers].sort((a: any, b: any) => ((b.lap - 1) + b.pos) - ((a.lap - 1) + a.pos));
+                    const sortedForRank = [...updatedDrivers].sort((a: any, b: any) => ((b.lap - 1) + b.lapProgress) - ((a.lap - 1) + a.lapProgress));
 
-                    const finalDrivers = updatedDrivers.map(driver => {
+                    const finalDrivers = updatedDrivers.map((driver:any, index: number) => {
                         const rank = sortedForRank.findIndex(d => d.shortName === driver.shortName);
                         const leader = sortedForRank[0];
                         
                         let gap = 0;
                         if (rank > 0) {
-                            const leaderTotalProgress = (leader.lap - 1) + leader.pos;
-                            const currentTotalProgress = (driver.lap - 1) + driver.pos;
+                            const leaderTotalProgress = (leader.lap - 1) + leader.lapProgress;
+                            const currentTotalProgress = (driver.lap - 1) + driver.lapProgress;
                             gap = (leaderTotalProgress - currentTotalProgress) * 90; // Approx lap time for gap
                         }
                         
                         return {
                             ...driver,
                             rank: rank + 1,
-                            gain: driver.initialPos - (rank + 1),
+                            gain: (driver.initialPos || index + 1) - (rank + 1),
                             gap: gap,
                         };
                     });
                     
-                    const maxLap = Math.max(0, ...finalDrivers.map(d => d.lap));
+                    const maxLap = Math.max(0, ...finalDrivers.map((d:any) => d.lap || 0));
                     if (maxLap > currentLap) {
                         Promise.resolve().then(() => setCurrentLap(maxLap));
                     }
@@ -169,10 +142,10 @@ const BarcelonaCatalunyaDashboard = () => {
             cancelAnimationFrame(animationFrameId);
             lastUpdate.current = undefined;
         };
-    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap]);
+    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap, setDrivers]);
 
 
-    const sortedDrivers = isMounted ? [...drivers].sort((a,b) => a.rank - b.rank) : [];
+    const sortedDrivers = isMounted ? [...drivers].sort((a:any,b:any) => a.rank - b.rank) : [];
 
     if (!isMounted) {
         return <div className="w-full h-full flex items-center justify-center">Loading Circuit...</div>;
@@ -236,7 +209,7 @@ const BarcelonaCatalunyaDashboard = () => {
                         fill="none"
                         strokeLinejoin="round" />
                         <g>
-                            {contextDrivers.map(d => (
+                            {drivers.map(d => (
                                 <g key={d.shortName} id={`car-${d.shortName}`}>
                                     <circle className="driver-dot" r="8" fill={d.teamColor}></circle>
                                     <text className="driver-label" x="0" y="-14">{d.shortName}</text>
