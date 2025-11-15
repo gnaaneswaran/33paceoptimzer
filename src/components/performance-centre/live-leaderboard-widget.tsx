@@ -1,7 +1,6 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useSimulation } from "@/context/simulation-context";
 import { motion, AnimatePresence } from "framer-motion";
@@ -9,20 +8,20 @@ import { motion, AnimatePresence } from "framer-motion";
 export const LiveLeaderboardWidget = () => {
     const { drivers } = useSimulation();
 
-    // Sort drivers by rank if it exists, otherwise use original order
-    const sortedDrivers = [...drivers].sort((a: any, b: any) => (a.rank || a.pos) - (b.rank || b.pos));
+    // Sort drivers by their current rank from the simulation
+    const sortedDrivers = [...drivers].sort((a: any, b: any) => a.rank - b.rank);
 
     const getGap = (driver: any, leader: any) => {
-        if (!leader || driver.shortName === leader.shortName) return 'Leader';
+        if (!leader || driver.rank === 1) return 'Leader';
         if (typeof driver.gap === 'number') {
-            // Handle race start where gap is 0 but not leader
-            if (driver.gap === 0 && driver.rank > 1) return '+0.000';
-            return `+${driver.gap.toFixed(3)}`;
+            if (driver.gap > 0) {
+                return `+${driver.gap.toFixed(3)}`;
+            }
         }
-        return driver.gap || '+0.000';
+        return '+0.000';
     };
 
-    const leader = sortedDrivers[0];
+    const leader = sortedDrivers.find(d => d.rank === 1);
 
     return (
         <Card className="h-full flex flex-col">
