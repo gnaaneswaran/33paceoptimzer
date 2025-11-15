@@ -1,4 +1,6 @@
 
+"use client";
+
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { AreaChart, Area, ResponsiveContainer, Tooltip } from "recharts";
 import { HelpCircle } from "lucide-react";
