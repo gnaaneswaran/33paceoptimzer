@@ -22,6 +22,7 @@ import {
   LogOut,
   Bolt,
   GaugeCircle,
+  Fuel,
 } from "lucide-react";
 import { Separator } from "../ui/separator";
 import Link from "next/link";
@@ -32,6 +33,7 @@ const menuItems = [
   { id: "constructors", label: "Constructors Info", icon: <Car /> },
   { id: "leaderboard", label: "F1 2025 Leaderboard", icon: <Trophy />, series: "F1" },
   { id: "leaderboard", label: "FE 2025 Leaderboard", icon: <Bolt />, series: "FE" },
+  { id: 'pitstops', label: 'Pit Stops', icon: <Fuel /> },
   { id: "exports", label: "Exports", icon: <FileText /> },
 ];
 

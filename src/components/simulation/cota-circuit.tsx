@@ -23,7 +23,7 @@ const tyreWearLimits = {
 
 
 const CotaDashboard = () => {
-    const { drivers, setDrivers, isRunning, isPaused, simulationSpeed, currentLap, setCurrentLap, requestPitStop } = useSimulation();
+    const { drivers, setDrivers, isRunning, isPaused, simulationSpeed, currentLap, setCurrentLap, requestPitStop, simulationConfig } = useSimulation();
     
     const [isMounted, setIsMounted] = useState(false);
     
@@ -53,7 +53,7 @@ const CotaDashboard = () => {
             if (isRunning && !isPaused) {
                 setDrivers(prevDrivers => {
                     const updatedDrivers = prevDrivers.map((d, idx) => {
-                       let { lapProgress, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost, tyre, targetPitLap } = d as any;
+                       let { lapProgress, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost, tyre, targetPitLap, pitStopsMade, pitStops } = d as any;
                         
                         const basePitTime = 20000; // 20 seconds at 1x speed
                         const dynamicPitTime = basePitTime / simulationSpeed;
@@ -65,6 +65,9 @@ const CotaDashboard = () => {
                                 tyreAge = 0; // Fresh tyres
                                 speedBoost = 1.2; // 20% speed boost
                                 tyre = 'H'; // Assume they pit for Hards
+                                pitStopsMade = (pitStopsMade || 0) + 1;
+                                pitStops.push({ lap: lap, pitTime: dynamicPitTime });
+
                                 const nextTyreLimits = tyreWearLimits[tyre as keyof typeof tyreWearLimits];
                                 targetPitLap = lap + nextTyreLimits.base + Math.floor(Math.random() * nextTyreLimits.window) - (nextTyreLimits.window / 2);
                             }
@@ -89,7 +92,7 @@ const CotaDashboard = () => {
                                 time = 95000 + (Math.random() * 5000); // COTA has a longer lap time
                                 tyreAge = (tyreAge || 0) + 1;
 
-                                if (lap >= targetPitLap && pitStatus === 'none') {
+                                if (lap >= targetPitLap && pitStatus === 'none' && (lap < simulationConfig.totalLaps - 5)) {
                                     pitStatus = 'requested';
                                 }
 
@@ -107,7 +110,7 @@ const CotaDashboard = () => {
                             g.setAttribute('transform', `translate(${p.x},${p.y})`);
                         }
 
-                        return { ...d, lapProgress, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost, tyre, targetPitLap };
+                        return { ...d, lapProgress, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost, tyre, targetPitLap, pitStopsMade, pitStops };
                     });
                     
                     const sortedForRank = [...updatedDrivers].sort((a:any,b:any) => ((b.lap - 1) + b.lapProgress) - ((a.lap - 1) + a.lapProgress));
@@ -148,7 +151,7 @@ const CotaDashboard = () => {
             cancelAnimationFrame(animationFrameId);
             lastUpdate.current = undefined;
         };
-    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap, setDrivers]);
+    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap, setDrivers, simulationConfig]);
 
     const sortedDrivers = isMounted ? [...drivers].sort((a:any,b:any) => a.rank - b.rank) : [];
 
@@ -159,6 +162,7 @@ const CotaDashboard = () => {
                     <div className="pos">POS</div>
                     <div className="gain">+/-</div>
                     <div className="driver">DRIVER</div>
+                    <div className="tyre-col">TYRE</div>
                     <div className="gap">GAP</div>
                     <div className="lap-time">LAST LAP</div>
                     <div className="pit-col">PIT</div>
@@ -171,6 +175,7 @@ const CotaDashboard = () => {
                             {d.gain > 0 ? `+${d.gain}` : d.gain < 0 ? d.gain : '-'}
                         </div>
                         <div className="driver">{d.shortName}</div>
+                        <div className="tyre-col">{d.tyre}</div>
                         <div className="gap">{d.gap > 0 ? `+${d.gap.toFixed(3)}` : 'Leader'}</div>
                         <div className="lap-time">{msToStr(d.time || 0)}</div>
                         <div className="pit-col">
@@ -193,7 +198,7 @@ const CotaDashboard = () => {
                         <div className="dashboard-muted">Austin, USA</div>
                     </div>
                     <div className="lap-counter">
-                        Lap <span className="current-lap">{currentLap}</span> / 56
+                        Lap <span className="current-lap">{currentLap}</span> / {simulationConfig.totalLaps}
                     </div>
                 </div>
                 <div className="track-map-main">
@@ -242,7 +247,3 @@ const CotaDashboard = () => {
 export const CotaCircuit: React.FC<{ drivers: LeaderboardDriver[] }> = () => {
     return <CotaDashboard />;
 };
-
-    
-
-    

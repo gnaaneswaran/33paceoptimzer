@@ -9,6 +9,12 @@ import { initialFELeaderboardDrivers, FELaderboardDriver } from '@/data/fe-leade
 type Series = 'F1' | 'FE' | 'MotoGP';
 type SimulationState = 'selection' | 'configuring' | 'dashboard';
 export type PitStatus = 'none' | 'requested' | 'pitting' | 'exiting';
+
+interface PitStop {
+    lap: number;
+    pitTime: number;
+}
+
 export type AnyDriver = (LeaderboardDriver | FELaderboardDriver) & { 
     lapProgress?: number;
     pitStatus?: PitStatus;
@@ -17,13 +23,16 @@ export type AnyDriver = (LeaderboardDriver | FELaderboardDriver) & {
     speedBoost?: number;
     tyre?: 'S' | 'M' | 'H';
     targetPitLap?: number;
+    pitStops?: PitStop[];
+    pitStopsMade?: number;
+    totalLaps?: number;
 };
 export type WeatherCondition = "Sunny" | "Overcast" | "Light Rain";
 
 export interface SimulationConfig {
   numCars: number;
   trackId: string;
-  pitStops: number;
+  totalLaps: number;
   safetyMode: "None" | "Yellow Flag" | "Double Yellow" | "Safety Car" | "Red Flag";
   weather: WeatherCondition;
   fuelStrategy: "Light" | "Balanced" | "Heavy";
@@ -85,7 +94,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   const [simulationConfig, _setSimulationConfig] = useState<SimulationConfig>({
     numCars: 10,
     trackId: circuits[0].id,
-    pitStops: 1,
+    totalLaps: circuits[0].totalLaps,
     safetyMode: 'None',
     weather: 'Sunny',
     fuelStrategy: 'Balanced',
@@ -133,17 +142,22 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
           speedBoost: 1,
           tyre: tyreShort,
           targetPitLap,
+          pitStops: [],
+          pitStopsMade: 0,
         };
     });
     setDrivers(driversToShow);
     
     const newCircuit = circuits.find(c => c.id === config.trackId) || circuits[0];
     _setSelectedCircuit(newCircuit);
+    _setSimulationConfig(prev => ({ ...prev, totalLaps: newCircuit.totalLaps }));
   }, [selectedSeries, simulationConfig]);
 
   const setSimulationConfig = (config: SimulationConfig) => {
-    _setSimulationConfig(config);
-    resetSimulation(selectedSeries, config);
+    const newCircuit = circuits.find(c => c.id === config.trackId) || circuits[0];
+    const newConfig = { ...config, totalLaps: newCircuit.totalLaps };
+    _setSimulationConfig(newConfig);
+    resetSimulation(selectedSeries, newConfig);
   };
 
   const requestPitStop = (driverShortName: string) => {
@@ -161,7 +175,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
       const storedCircuit = circuits.find(c => c.id === storedCircuitId);
       if (storedCircuit) {
         _setSelectedCircuit(storedCircuit);
-         _setSimulationConfig(prev => ({ ...prev, trackId: storedCircuit.id, numCars: prev.numCars || 10 }));
+         _setSimulationConfig(prev => ({ ...prev, trackId: storedCircuit.id, numCars: prev.numCars || 10, totalLaps: storedCircuit.totalLaps }));
       }
     }
     // Initialize with default config
@@ -172,7 +186,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   const setSelectedCircuit = (circuit: Circuit) => {
     _setSelectedCircuit(circuit);
     localStorage.setItem('selectedCircuit', circuit.id);
-    const newConfig = { ...simulationConfig, trackId: circuit.id };
+    const newConfig = { ...simulationConfig, trackId: circuit.id, totalLaps: circuit.totalLaps };
     _setSimulationConfig(newConfig);
     resetSimulation(selectedSeries, newConfig);
   };
@@ -231,5 +245,3 @@ export const useSimulation = () => {
   }
   return context;
 };
-
-    

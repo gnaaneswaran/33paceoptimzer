@@ -17,6 +17,7 @@ import StrategyPanel from "./strategy-panel";
 import DriversView from "./views/drivers-view";
 import ConstructorsView from "./views/constructors-view";
 import LeaderboardView from "./views/leaderboard-view";
+import PitStopsView from "./views/pit-stops-view";
 import { ScrollArea } from "../ui/scroll-area";
 import React from "react";
 import { cn } from "@/lib/utils";
@@ -58,6 +59,8 @@ const DashboardContent = () => {
                 return <ConstructorsView />;
             case 'leaderboard':
                 return <LeaderboardView />;
+            case 'pitstops':
+                return <PitStopsView />;
             default:
                 return <MainDashboard />;
         }

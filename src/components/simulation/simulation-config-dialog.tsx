@@ -36,7 +36,7 @@ import { useState } from "react";
 const formSchema = z.object({
   numCars: z.coerce.number().min(2, "Must have at least 2 cars").max(20, "Cannot exceed 20 cars"),
   trackId: z.string().nonempty("Please select a track."),
-  pitStops: z.coerce.number().min(0).max(6),
+  totalLaps: z.coerce.number().min(5, "Minimum 5 laps").max(100, "Maximum 100 laps"),
   safetyMode: z.enum(["None", "Yellow Flag", "Double Yellow", "Safety Car", "Red Flag"]),
   weather: z.enum(["Sunny", "Overcast", "Light Rain"]),
   fuelStrategy: z.enum(["Light", "Balanced", "Heavy"]),
@@ -56,12 +56,14 @@ export function SimulationConfigDialog() {
   const { setSimulationConfig, setSimulationState, simulationConfig, selectedSeries } = useSimulation();
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
 
+  const selectedCircuitData = circuits.find(c => c.id === simulationConfig.trackId) || circuits[0];
+
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
         numCars: simulationConfig.numCars,
         trackId: simulationConfig.trackId,
-        pitStops: simulationConfig.pitStops,
+        totalLaps: selectedCircuitData.totalLaps,
         safetyMode: simulationConfig.safetyMode,
         weather: simulationConfig.weather,
         fuelStrategy: simulationConfig.fuelStrategy,
@@ -96,7 +98,16 @@ export function SimulationConfigDialog() {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Race Track</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <Select 
+                            onValueChange={(value) => {
+                                field.onChange(value);
+                                const circuit = circuits.find(c => c.id === value);
+                                if (circuit) {
+                                    form.setValue('totalLaps', circuit.totalLaps);
+                                }
+                            }} 
+                            defaultValue={field.value}
+                          >
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder="Select a track" />
@@ -105,7 +116,7 @@ export function SimulationConfigDialog() {
                             <SelectContent>
                               {circuits.map((circuit) => (
                                 <SelectItem key={circuit.id} value={circuit.id}>
-                                  {circuit.name} ({circuit.totalLaps} Laps)
+                                  {circuit.name}
                                 </SelectItem>
                               ))}
                             </SelectContent>
@@ -114,33 +125,34 @@ export function SimulationConfigDialog() {
                         </FormItem>
                       )}
                     />
-                    <FormField
-                      control={form.control}
-                      name="numCars"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Number of Cars</FormLabel>
-                          <FormControl>
-                            <Input type="number" {...field} />
-                          </FormControl>
-                           <FormDescription>Max 20 cars for visual clarity.</FormDescription>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="pitStops"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Number of Pit Stops</FormLabel>
-                          <FormControl>
-                            <Input type="number" {...field} min={0} max={6} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                    <div className="grid grid-cols-2 gap-4">
+                        <FormField
+                        control={form.control}
+                        name="numCars"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Number of Cars</FormLabel>
+                            <FormControl>
+                                <Input type="number" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                        <FormField
+                        control={form.control}
+                        name="totalLaps"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Total Laps</FormLabel>
+                            <FormControl>
+                                <Input type="number" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                    </div>
                 </div>
                  <div className="space-y-6">
                      <FormField
