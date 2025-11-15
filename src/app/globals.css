@@ -130,6 +130,9 @@ body {
       -ms-overflow-style: none;
       scrollbar-width: none;
   }
+  .tyre-col {
+    width: 60px; text-align: center !important;
+  }
 }
 
 @keyframes move-lines {

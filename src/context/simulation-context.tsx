@@ -7,7 +7,7 @@ import { initialLeaderboardDrivers, LeaderboardDriver } from '@/data/leaderboard
 import { initialFELeaderboardDrivers, FELaderboardDriver } from '@/data/fe-leaderboard';
 
 type Series = 'F1' | 'FE' | 'MotoGP';
-type SimulationState = 'selection' | 'configuring' | 'dashboard';
+type SimulationState = 'selection' | 'configuring' | 'driver-config' | 'dashboard';
 export type PitStatus = 'none' | 'requested' | 'pitting' | 'exiting';
 
 interface PitStop {
@@ -40,6 +40,13 @@ export interface SimulationConfig {
   randomness: number;
 }
 
+export type DriverConfig = {
+    tyreCompound: "Soft" | "Medium" | "Hard" | "Inter" | "Wet";
+    aggression: "Calm" | "Balanced" | "Overdrive" | "AI-Adaptive";
+    strategy: "Undercut" | "Overcut" | "SafetyCar" | "PaceSurge";
+    thermalEfficiency: "Cold" | "Optimal" | "Hot-Blooded";
+}
+
 interface SimulationContextType {
   selectedSeries: Series | null;
   setSelectedSeries: (series: Series | null) => void;
@@ -62,6 +69,8 @@ interface SimulationContextType {
   setCurrentLap: React.Dispatch<React.SetStateAction<number>>;
   simulationConfig: SimulationConfig;
   setSimulationConfig: (config: SimulationConfig) => void;
+  driverConfigs: Record<string, DriverConfig>;
+  setDriverConfigs: React.Dispatch<React.SetStateAction<Record<string, DriverConfig>>>;
   requestPitStop: (driverShortName: string) => void;
 }
 
@@ -102,6 +111,8 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
     randomness: 25,
   });
 
+  const [driverConfigs, setDriverConfigs] = useState<Record<string, DriverConfig>>({});
+
   const runSimulation = () => {
     if (!isRunning) {
       setIsRunning(true);
@@ -125,8 +136,17 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
       driverPool = JSON.parse(JSON.stringify(initialLeaderboardDrivers));
     }
 
+    const defaultDriverConfig: DriverConfig = {
+        tyreCompound: "Medium",
+        aggression: "Balanced",
+        strategy: "Overcut",
+        thermalEfficiency: "Optimal",
+    };
+
+    const initialConfigs: Record<string, DriverConfig> = {};
     const driversToShow = driverPool.slice(0, config.numCars).map((driver, index) => {
-        const tyreShort = tyreCompoundMap[config.tyrePreset] as 'S' | 'M' | 'H';
+        initialConfigs[driver.shortName] = defaultDriverConfig;
+        const tyreShort = driverConfigs[driver.shortName]?.tyreCompound.charAt(0) as 'S' | 'M' | 'H' || 'M';
         const tyreLimits = tyreWearLimits[tyreShort];
         const targetPitLap = tyreLimits.base + Math.floor(Math.random() * tyreLimits.window) - (tyreLimits.window / 2);
         
@@ -146,12 +166,14 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
           pitStopsMade: 0,
         };
     });
+
+    setDriverConfigs(initialConfigs);
     setDrivers(driversToShow);
     
     const newCircuit = circuits.find(c => c.id === config.trackId) || circuits[0];
     _setSelectedCircuit(newCircuit);
     _setSimulationConfig(prev => ({ ...prev, totalLaps: newCircuit.totalLaps }));
-  }, [selectedSeries, simulationConfig]);
+  }, [selectedSeries, simulationConfig, driverConfigs]);
 
   const setSimulationConfig = (config: SimulationConfig) => {
     const newCircuit = circuits.find(c => c.id === config.trackId) || circuits[0];
@@ -231,6 +253,8 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
       setCurrentLap,
       simulationConfig,
       setSimulationConfig,
+      driverConfigs,
+      setDriverConfigs,
       requestPitStop
     }}>
       {children}

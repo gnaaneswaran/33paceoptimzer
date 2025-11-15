@@ -76,7 +76,7 @@ export function SimulationConfigDialog() {
     setSimulationConfig({
         ...values
     });
-    setSimulationState("dashboard");
+    setSimulationState("driver-config");
   }
 
   return (
@@ -283,7 +283,7 @@ export function SimulationConfigDialog() {
           </CardContent>
           <CardFooter className="flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={() => setSimulationState('selection')}>Cancel</Button>
-            <Button type="submit">Launch Simulation</Button>
+            <Button type="submit">Driver Config</Button>
           </CardFooter>
         </form>
       </Form>

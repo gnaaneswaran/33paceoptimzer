@@ -8,6 +8,7 @@ import DashboardLayout from "@/components/simulation/dashboard-layout";
 import { useSimulation } from '@/context/simulation-context';
 import { AnimatePresence, motion } from 'framer-motion';
 import { SimulationConfigDialog } from "@/components/simulation/simulation-config-dialog";
+import DriverConfigScreen from "@/components/simulation/driver-config-screen";
 
 const SimulationContent = () => {
   const { simulationState } = useSimulation();
@@ -36,6 +37,18 @@ const SimulationContent = () => {
           className="flex-1 flex flex-col items-center justify-center p-4"
         >
             <SimulationConfigDialog />
+        </motion.div>
+      )}
+      {simulationState === 'driver-config' && (
+        <motion.div
+            key="driver-config"
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.98 }}
+            transition={{ duration: 0.3 }}
+            className="flex-1 flex flex-col items-center justify-center p-4"
+        >
+            <DriverConfigScreen />
         </motion.div>
       )}
        {simulationState === 'dashboard' && (
