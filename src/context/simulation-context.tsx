@@ -9,11 +9,14 @@ import { initialFELeaderboardDrivers, FELaderboardDriver } from '@/data/fe-leade
 type Series = 'F1' | 'FE' | 'MotoGP';
 type SimulationState = 'selection' | 'configuring' | 'driver-config' | 'dashboard';
 export type PitStatus = 'none' | 'requested' | 'pitting' | 'exiting';
+export type FlagStatus = "None" | "Yellow Flag" | "Double Yellow" | "Safety Car" | "Red Flag";
 
 interface PitStop {
     lap: number;
     pitTime: number;
 }
+
+type DriverStatus = "on_track" | "crashed" | "retired";
 
 export type AnyDriver = (LeaderboardDriver | FELaderboardDriver) & { 
     lapProgress?: number;
@@ -26,6 +29,7 @@ export type AnyDriver = (LeaderboardDriver | FELaderboardDriver) & {
     pitStops?: PitStop[];
     pitStopsMade?: number;
     totalLaps?: number;
+    status?: DriverStatus;
 };
 export type WeatherCondition = "Sunny" | "Overcast" | "Light Rain";
 
@@ -45,6 +49,11 @@ export type DriverConfig = {
     aggression: "Calm" | "Balanced" | "Overdrive" | "AI-Adaptive";
     strategy: "Undercut" | "Overcut" | "SafetyCar" | "PaceSurge";
     thermalEfficiency: "Cold" | "Optimal" | "Hot-Blooded";
+}
+
+interface SafetyCar {
+    lap: number;
+    lapProgress: number;
 }
 
 interface SimulationContextType {
@@ -72,17 +81,22 @@ interface SimulationContextType {
   driverConfigs: Record<string, DriverConfig>;
   setDriverConfigs: React.Dispatch<React.SetStateAction<Record<string, DriverConfig>>>;
   requestPitStop: (driverShortName: string) => void;
+  flagStatus: FlagStatus;
+  setFlagStatus: (status: FlagStatus) => void;
+  safetyCar: SafetyCar | null;
+  setSafetyCar: React.Dispatch<React.SetStateAction<SafetyCar | null>>;
+  clearWreck: () => void;
 }
 
 const SimulationContext = createContext<SimulationContextType | undefined>(undefined);
 
 const tyreWearLimits = {
-    'S': { base: 18, window: 4 }, // Pits around lap 18 +/- 2
-    'M': { base: 28, window: 6 }, // Pits around lap 28 +/- 3
-    'H': { base: 40, window: 8 }, // Pits around lap 40 +/- 4
+    'S': { base: 18, window: 4 }, 
+    'M': { base: 28, window: 6 },
+    'H': { base: 40, window: 8 },
 };
 
-const tyreCompoundMap = {
+const tyreCompoundMap: { [key: string]: 'S' | 'M' | 'H' } = {
     "Soft": "S",
     "Medium": "M",
     "Hard": "H"
@@ -100,6 +114,9 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   const [isPaused, setIsPaused] = useState(true);
   const [simulationSpeed, setSimulationSpeed] = useState(1);
   const [currentLap, setCurrentLap] = useState(0);
+  const [flagStatus, _setFlagStatus] = useState<FlagStatus>('None');
+  const [safetyCar, setSafetyCar] = useState<SafetyCar | null>(null);
+
   const [simulationConfig, _setSimulationConfig] = useState<SimulationConfig>({
     numCars: 10,
     trackId: circuits[0].id,
@@ -128,6 +145,8 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
     setIsRunning(false);
     setIsPaused(true);
     setCurrentLap(0);
+    _setFlagStatus('None');
+    setSafetyCar(null);
     
     let driverPool: AnyDriver[] = [];
     if (series === 'FE') {
@@ -146,16 +165,17 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
     const initialConfigs: Record<string, DriverConfig> = {};
     const driversToShow = driverPool.slice(0, config.numCars).map((driver, index) => {
         initialConfigs[driver.shortName] = defaultDriverConfig;
-        const tyreShort = driverConfigs[driver.shortName]?.tyreCompound.charAt(0) as 'S' | 'M' | 'H' || 'M';
+        const tyreShort = tyreCompoundMap[config.tyrePreset];
         const tyreLimits = tyreWearLimits[tyreShort];
         const targetPitLap = tyreLimits.base + Math.floor(Math.random() * tyreLimits.window) - (tyreLimits.window / 2);
         
         return {
           ...driver,
           pos: index + 1,
+          initialPos: index + 1,
           change: 'none',
           gap: '+0.000',
-          lapProgress: 0, 
+          lapProgress: 0.01 * (config.numCars - index),
           pitStatus: 'none',
           pitStopTimer: 0,
           tyreAge: 0,
@@ -164,6 +184,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
           targetPitLap,
           pitStops: [],
           pitStopsMade: 0,
+          status: 'on_track',
         };
     });
 
@@ -188,6 +209,36 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
         d.shortName === driverShortName && d.pitStatus === 'none' ? { ...d, pitStatus: 'requested' } : d
       )
     );
+  };
+
+  const setFlagStatus = (status: FlagStatus) => {
+    _setFlagStatus(status);
+    if (status === 'Safety Car') {
+        const leader = [...drivers].sort((a,b) => b.lapProgress! - a.lapProgress!)[0];
+        setSafetyCar({ lap: leader.lap || 1, lapProgress: (leader.lapProgress || 0) + 0.1 });
+    } else {
+        setSafetyCar(null);
+    }
+    
+    if (status !== 'None') {
+        // Random chance of incident
+        if (Math.random() < 0.4) { // 40% chance of incident
+            const activeDrivers = drivers.filter(d => d.status === 'on_track');
+            if (activeDrivers.length > 2) {
+                const numToCrash = Math.random() < 0.7 ? 2 : 3; // 70% chance of 2 cars, 30% for 3
+                const shuffled = activeDrivers.sort(() => 0.5 - Math.random());
+                const crashedDrivers = shuffled.slice(0, numToCrash).map(d => d.shortName);
+                
+                setDrivers(prev => prev.map(d => crashedDrivers.includes(d.shortName) ? { ...d, status: 'crashed' } : d));
+            }
+        }
+    }
+  };
+  
+  const clearWreck = () => {
+    setDrivers(prev => prev.map(d => d.status === 'crashed' ? { ...d, status: 'retired' } : d).filter(d => d.status !== 'retired'));
+    _setFlagStatus('None');
+    setSafetyCar(null);
   };
 
 
@@ -255,7 +306,12 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
       setSimulationConfig,
       driverConfigs,
       setDriverConfigs,
-      requestPitStop
+      requestPitStop,
+      flagStatus,
+      setFlagStatus,
+      safetyCar,
+      setSafetyCar,
+      clearWreck
     }}>
       {children}
     </SimulationContext.Provider>
@@ -269,3 +325,5 @@ export const useSimulation = () => {
   }
   return context;
 };
+
+    

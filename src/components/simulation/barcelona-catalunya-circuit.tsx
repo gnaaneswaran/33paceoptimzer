@@ -5,6 +5,14 @@ import React, { useState, useEffect, useRef } from 'react';
 import type { LeaderboardDriver } from '@/data/leaderboard';
 import { useSimulation } from '@/context/simulation-context';
 import { motion } from 'framer-motion';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Button } from '../ui/button';
 
 const msToStr = (ms: number) => {
     if (ms === 0) return "-:--.---";
@@ -16,9 +24,9 @@ const msToStr = (ms: number) => {
 }
 
 const tyreWearLimits = {
-    'S': { base: 18, window: 4 }, // Pits around lap 18 +/- 2
-    'M': { base: 28, window: 6 }, // Pits around lap 28 +/- 3
-    'H': { base: 40, window: 8 }, // Pits around lap 40 +/- 4
+    'S': { base: 18, window: 4 }, 
+    'M': { base: 28, window: 6 },
+    'H': { base: 40, window: 8 },
 };
 
 
@@ -33,6 +41,11 @@ const BarcelonaCatalunyaDashboard = () => {
         setCurrentLap,
         requestPitStop,
         simulationConfig,
+        safetyCar,
+        setSafetyCar,
+        flagStatus,
+        setFlagStatus,
+        clearWreck
     } = useSimulation();
     
     const [isMounted, setIsMounted] = useState(false);
@@ -60,11 +73,44 @@ const BarcelonaCatalunyaDashboard = () => {
             const dt = dtMs / 1000;
             lastUpdate.current = now;
 
-            if (isRunning && !isPaused) {
+            if (isRunning && !isPaused && flagStatus !== 'Red Flag') {
                  setDrivers(prevDrivers => {
+                    let racePaceMultiplier = 1;
+                    if (flagStatus === 'Safety Car' || flagStatus === 'Double Yellow') {
+                        racePaceMultiplier = 0.5;
+                    } else if (flagStatus === 'Yellow Flag') {
+                        racePaceMultiplier = 0.8;
+                    }
+
+                    if (safetyCar) {
+                         let { lapProgress, lap } = safetyCar;
+                         const base = 0.015 * 0.5; // SC speed
+                         lapProgress += base * dt * simulationSpeed;
+                         if (lapProgress >= 1) {
+                             lapProgress -= 1;
+                             lap += 1;
+                         }
+                         setSafetyCar({ ...safetyCar, lap, lapProgress });
+                         const scElement = document.getElementById(`car-SC`);
+                         if (scElement && pathRef.current) {
+                            const p = pathRef.current.getPointAtLength(((lapProgress % 1 + 1) % 1) * pathLen);
+                            scElement.setAttribute('transform', `translate(${p.x},${p.y})`);
+                         }
+                    }
+
                     const updatedDrivers = prevDrivers.map((d, idx) => {
-                        let { lapProgress, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost, tyre, targetPitLap, pitStopsMade, pitStops } = d as any;
+                        let { lapProgress, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost, tyre, targetPitLap, pitStopsMade, pitStops, status } = d as any;
                         
+                        if (status === 'crashed') {
+                            // Don't update position if crashed
+                            const p = pathRef.current?.getPointAtLength(((lapProgress % 1 + 1) % 1) * pathLen);
+                            const g = document.getElementById(`car-${d.shortName}`);
+                             if (g && p) {
+                                g.setAttribute('transform', `translate(${p.x},${p.y})`);
+                            }
+                            return d;
+                        }
+
                         const basePitTime = 20000; // 20 seconds at 1x speed
                         const dynamicPitTime = basePitTime / simulationSpeed;
 
@@ -95,7 +141,7 @@ const BarcelonaCatalunyaDashboard = () => {
                             const tyreWearFactor = 1 - Math.min(0.2, (tyreAge || 0) * 0.005);
                             const base = (0.015 + Math.sin((performance.now() / 2000) + idx * 2) * 0.002) * (speedBoost || 1) * tyreWearFactor;
                             
-                            lapProgress += base * dt * simulationSpeed;
+                            lapProgress += base * dt * simulationSpeed * racePaceMultiplier;
 
                             if (lapProgress >= 1) {
                                 lapProgress -= 1;
@@ -103,16 +149,16 @@ const BarcelonaCatalunyaDashboard = () => {
                                 time = 85000 + (Math.random() * 5000);
                                 tyreAge = (tyreAge || 0) + 1;
 
-                                // Check for automatic pit stop based on target lap
-                                if (lap >= targetPitLap && pitStatus === 'none' && (lap < simulationConfig.totalLaps - 5)) {
-                                    pitStatus = 'requested'; // Request a pit stop
+                                if ((lap >= targetPitLap || flagStatus === 'Safety Car') && pitStatus === 'none' && (lap < simulationConfig.totalLaps - 5)) {
+                                    if(Math.random() > (flagStatus === 'Safety Car' ? 0.3 : 0.8)) {
+                                        pitStatus = 'requested';
+                                    }
                                 }
 
-                                // If a pitstop is requested, pit on the next lap
                                 if (pitStatus === 'requested') {
                                     pitStatus = 'pitting';
                                     pitStopTimer = dynamicPitTime; 
-                                    lapProgress = 0.001; // Position car at pit exit line
+                                    lapProgress = 0.001; 
                                 }
                             }
                         }
@@ -126,10 +172,11 @@ const BarcelonaCatalunyaDashboard = () => {
                         return { ...d, lapProgress, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost, tyre, targetPitLap, pitStopsMade, pitStops };
                     });
 
-                    // Sort for ranking and gap calculation
-                    const sortedForRank = [...updatedDrivers].sort((a: any, b: any) => ((b.lap - 1) + b.lapProgress) - ((a.lap - 1) + a.lapProgress));
+                    const sortedForRank = [...updatedDrivers].filter(d => d.status !== 'crashed').sort((a: any, b: any) => ((b.lap - 1) + b.lapProgress) - ((a.lap - 1) + a.lapProgress));
 
                     const finalDrivers = updatedDrivers.map((driver:any, index: number) => {
+                        if (driver.status === 'crashed') return { ...driver, rank: 99, gap: -1 };
+                        
                         const rank = sortedForRank.findIndex(d => d.shortName === driver.shortName);
                         const leader = sortedForRank[0];
                         
@@ -137,7 +184,7 @@ const BarcelonaCatalunyaDashboard = () => {
                         if (rank > 0) {
                             const leaderTotalProgress = (leader.lap - 1) + leader.lapProgress;
                             const currentTotalProgress = (driver.lap - 1) + driver.lapProgress;
-                            gap = (leaderTotalProgress - currentTotalProgress) * 90; // Approx lap time for gap
+                            gap = (leaderTotalProgress - currentTotalProgress) * 90;
                         }
                         
                         return {
@@ -148,7 +195,7 @@ const BarcelonaCatalunyaDashboard = () => {
                         };
                     });
                     
-                    const maxLap = Math.max(0, ...finalDrivers.map((d:any) => d.lap || 0));
+                    const maxLap = Math.max(0, ...finalDrivers.filter(d => d.status !== 'crashed').map((d:any) => d.lap || 0));
                     if (maxLap > currentLap) {
                         Promise.resolve().then(() => setCurrentLap(maxLap));
                     }
@@ -166,14 +213,11 @@ const BarcelonaCatalunyaDashboard = () => {
             cancelAnimationFrame(animationFrameId);
             lastUpdate.current = undefined;
         };
-    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap, setDrivers, simulationConfig]);
+    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap, setDrivers, simulationConfig, flagStatus, safetyCar, setSafetyCar]);
 
 
     const sortedDrivers = isMounted ? [...drivers].sort((a:any,b:any) => a.rank - b.rank) : [];
-
-    if (!isMounted) {
-        return <div className="w-full h-full flex items-center justify-center">Loading Circuit...</div>;
-    }
+    const hasCrashedCars = drivers.some(d => d.status === 'crashed');
 
     return (
         <div className="w-full h-full flex gap-4">
@@ -190,18 +234,18 @@ const BarcelonaCatalunyaDashboard = () => {
                 {sortedDrivers.map((d: any, i) => (
                     <motion.div layoutId={d.shortName} className="sim-lb-row" key={d.shortName}>
                         <div className="team-bar" style={{background: d.teamColor}}></div>
-                        <div className="pos">{d.rank}</div>
+                         <div className="pos">{d.status === 'crashed' ? 'DNF' : d.rank}</div>
                         <div className={`gain ${d.gain > 0 ? 'text-green-400' : d.gain < 0 ? 'text-red-400' : ''}`}>
-                            {d.gain > 0 ? `+${d.gain}` : d.gain < 0 ? d.gain : '-'}
+                            {d.status === 'crashed' ? '' : d.gain > 0 ? `+${d.gain}` : d.gain < 0 ? d.gain : '-'}
                         </div>
                         <div className="driver">{d.shortName}</div>
                         <div className="tyre-col">{d.tyre}</div>
-                        <div className="gap">{d.gap > 0 ? `+${d.gap.toFixed(3)}` : 'Leader'}</div>
-                        <div className="lap-time">{msToStr(d.time || 0)}</div>
+                        <div className="gap">{d.status === 'crashed' ? 'CRASH' : (d.gap > 0 ? `+${d.gap.toFixed(3)}` : 'Leader')}</div>
+                        <div className="lap-time">{d.status === 'crashed' ? '' : msToStr(d.time || 0)}</div>
                         <div className="pit-col">
                            <button 
                              onClick={() => requestPitStop(d.shortName)}
-                             disabled={d.pitStatus !== 'none'}
+                             disabled={d.pitStatus !== 'none' || d.status === 'crashed'}
                              className={`btn-pit ${d.pitStatus === 'pitting' ? 'pit-status-pitting' : ''}`}
                            >
                             {d.pitStatus === 'pitting' ? `${Math.ceil(d.pitStopTimer / 1000)}s` : d.pitStatus === 'requested' ? 'IN LAP' : 'PIT'}
@@ -212,13 +256,28 @@ const BarcelonaCatalunyaDashboard = () => {
             </div>
 
             <div className="dashboard-track-area dashboard-panel flex-1">
-                <div className="track-map-header">
-                    <div>
+                <div className="track-map-header items-start">
+                    <div className="flex-1">
                         <div className="track-name">Circuit de Barcelona-Catalunya</div>
                         <div className="dashboard-muted">Montmeló, Spain</div>
                     </div>
-                    <div className="lap-counter">
-                        Lap <span className="current-lap">{currentLap}</span> / {simulationConfig.totalLaps}
+                     <div className="flex flex-col items-end gap-2">
+                        <div className="lap-counter">
+                            Lap <span className="current-lap">{currentLap}</span> / {simulationConfig.totalLaps}
+                        </div>
+                         <Select onValueChange={(value) => setFlagStatus(value as any)} value={flagStatus}>
+                            <SelectTrigger className="w-[180px] h-8 text-xs">
+                                <SelectValue placeholder="Safety Options" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="None">Race Control: Clear</SelectItem>
+                                <SelectItem value="Yellow Flag">Yellow Flag</SelectItem>
+                                <SelectItem value="Double Yellow">Double Yellow</SelectItem>
+                                <SelectItem value="Safety Car">Safety Car</SelectItem>
+                                <SelectItem value="Red Flag">Red Flag</SelectItem>
+                            </SelectContent>
+                        </Select>
+                         {hasCrashedCars && <Button onClick={clearWreck} size="sm" variant="destructive">Clear Wreck</Button>}
                     </div>
                 </div>
                 <div className="track-map-main">
@@ -241,6 +300,12 @@ const BarcelonaCatalunyaDashboard = () => {
                                     <text className="driver-label" x="0" y="-14">{d.shortName}</text>
                                 </g>
                             ))}
+                            {safetyCar && (
+                                 <g id="car-SC">
+                                    <circle className="driver-dot" r="8" fill="#FFC800"></circle>
+                                    <text className="driver-label" x="0" y="-14">SC</text>
+                                </g>
+                            )}
                         </g>
                     </svg>
                 </div>
@@ -253,3 +318,5 @@ const BarcelonaCatalunyaDashboard = () => {
 export const BarcelonaCatalunyaCircuit: React.FC<{ drivers: LeaderboardDriver[] }> = () => {
     return <BarcelonaCatalunyaDashboard />;
 };
+
+    
