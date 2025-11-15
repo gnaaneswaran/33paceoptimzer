@@ -59,6 +59,11 @@ const CotaDashboard = () => {
     }, []);
 
     const renderLoop = useCallback((now: number) => {
+        if (!isRunning || isPaused) {
+            animationFrameIdRef.current = requestAnimationFrame(renderLoop);
+            return;
+        }
+
         if (lastUpdate.current === undefined) {
             lastUpdate.current = now;
         }
@@ -213,35 +218,21 @@ const CotaDashboard = () => {
                 
                 return finalDrivers;
             });
-        } else {
-             // If paused, still update car positions on SVG without changing data
-             drivers.forEach(d => {
-                const p = pathRef.current?.getPointAtLength(((d.lapProgress! % 1 + 1) % 1) * pathLen);
-                const g = document.getElementById(`car-${d.shortName}`);
-                if (g && p) {
-                    g.setAttribute('transform', `translate(${p.x},${p.y})`);
-                }
-             });
         }
        
        animationFrameIdRef.current = requestAnimationFrame(renderLoop);
-    }, [setDrivers, simulationSpeed, flagStatus, safetyCar, setSafetyCar, simulationConfig.totalLaps, currentLap, setCurrentLap, drivers]);
+    }, [setDrivers, simulationSpeed, flagStatus, safetyCar, setSafetyCar, simulationConfig.totalLaps, currentLap, setCurrentLap, drivers, isRunning, isPaused]);
 
     useEffect(() => {
-        if (isRunning && !isPaused) {
-            lastUpdate.current = performance.now();
-            animationFrameIdRef.current = requestAnimationFrame(renderLoop);
-        } else {
-            if (animationFrameIdRef.current) {
-                cancelAnimationFrame(animationFrameIdRef.current);
-            }
-        }
+        lastUpdate.current = performance.now();
+        animationFrameIdRef.current = requestAnimationFrame(renderLoop);
+
         return () => {
             if (animationFrameIdRef.current) {
                 cancelAnimationFrame(animationFrameIdRef.current);
             }
         };
-    }, [isRunning, isPaused, renderLoop]);
+    }, [renderLoop]);
 
     const sortedDrivers = isMounted ? [...drivers].sort((a:any,b:any) => a.rank - b.rank) : [];
     const hasCrashedCars = drivers.some(d => d.status === 'crashed');
