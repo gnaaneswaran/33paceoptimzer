@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,19 +10,21 @@ import React from "react";
 export const LiveLeaderboardWidget = () => {
     const { drivers } = useSimulation();
 
-    // Use useMemo to re-calculate and re-sort the drivers array ONLY when the drivers state changes.
-    // This creates a new sorted array, which is crucial for React to detect the change and re-render the component.
+    // The useMemo hook ensures that the drivers are re-sorted only when the `drivers` prop changes.
+    // This is crucial for performance and for React's reconciliation process to correctly detect changes.
     const sortedDrivers = React.useMemo(() => {
+        // Create a new sorted array from the drivers prop.
+        // Sorting is based on the `rank` property, which is updated in real-time by the simulation.
         return [...drivers].sort((a: any, b: any) => (a.rank || a.pos) - (b.rank || b.pos));
     }, [drivers]);
 
     const getGap = (driver: any, leader: any) => {
-        if (!leader || driver.rank === 1) return 'Leader';
-        if (typeof driver.gap === 'number') {
-            if (driver.gap > 0) {
-                return `+${driver.gap.toFixed(3)}`;
-            }
+        if (!leader || driver.rank === 1) return 'Leader'; // The leader has no gap.
+        if (typeof driver.gap === 'number' && driver.gap > 0) {
+            // Format the gap to three decimal places.
+            return `+${driver.gap.toFixed(3)}`;
         }
+        // Fallback for when the gap is not available or is zero.
         return '+0.000';
     };
 

@@ -27,9 +27,9 @@ export default function PerformanceCentrePage() {
                                     <OptimalPitstopsWidget />
                                 </div>
                                 <div className="col-span-12 md:col-span-6 lg:col-span-4 row-span-3">
-                                    <TelemetryStreamWidget />
+                                     <TelemetryStreamWidget />
                                 </div>
-                                <div className="col-span-12 lg:col-span-4 row-span-6">
+                                <div className="col-span-12 lg:col-span-4 row-span-3">
                                     <DecisionDivergenceWidget />
                                 </div>
                             </div>
