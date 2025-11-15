@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar } from 'recharts';
 import { PageLayout } from "@/components/performance-centre/page-layout";
@@ -34,6 +35,12 @@ const sectorData = [
 ];
 
 export default function DriverAnalysisPage() {
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
   return (
     <PageLayout
       title="Driver Analysis"
@@ -46,19 +53,21 @@ export default function DriverAnalysisPage() {
                     <CardTitle>Driver Profile: VER</CardTitle>
                     <CardDescription>Recent Trend: Improving</CardDescription>
                 </CardHeader>
-                <CardContent className="flex justify-center">
-                    <RadarChart cx={150} cy={130} outerRadius={80} width={300} height={260} data={radarData}>
-                        <defs>
-                            <linearGradient id="radarGradient" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.6}/>
-                                <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0.2}/>
-                            </linearGradient>
-                        </defs>
-                        <PolarGrid stroke="hsl(var(--border))" />
-                        <PolarAngleAxis dataKey="subject" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} />
-                        <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
-                        <Radar name="VER" dataKey="A" stroke="hsl(var(--primary))" fill="url(#radarGradient)" fillOpacity={0.8} />
-                    </RadarChart>
+                <CardContent className="flex justify-center h-[260px] items-center">
+                    {isMounted && (
+                        <RadarChart cx={150} cy={130} outerRadius={80} width={300} height={260} data={radarData}>
+                            <defs>
+                                <linearGradient id="radarGradient" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.6}/>
+                                    <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0.2}/>
+                                </linearGradient>
+                            </defs>
+                            <PolarGrid stroke="hsl(var(--border))" />
+                            <PolarAngleAxis dataKey="subject" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} />
+                            <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
+                            <Radar name="VER" dataKey="A" stroke="hsl(var(--primary))" fill="url(#radarGradient)" fillOpacity={0.8} />
+                        </RadarChart>
+                    )}
                 </CardContent>
             </Card>
         </div>
