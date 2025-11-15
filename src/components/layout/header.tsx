@@ -2,7 +2,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Menu, Zap } from "lucide-react";
 import Link from "next/link";
 import { useState, useEffect } from "react";
@@ -85,6 +85,10 @@ export default function Header() {
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="w-full bg-background/95 backdrop-blur-lg">
+                <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
+                <SheetDescription className="sr-only">
+                    Main navigation links for Pace Optimizer.
+                </SheetDescription>
               <div className="flex flex-col items-center justify-center h-full">
                 <Link href="/" className="flex items-center gap-2 mb-16" onClick={() => setIsSheetOpen(false)}>
                   <Zap className="h-8 w-8 text-primary" />
@@ -126,5 +130,3 @@ export default function Header() {
     </header>
   );
 }
-
-    
