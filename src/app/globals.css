@@ -447,6 +447,7 @@ body {
 .pos { width: 40px; text-align: center !important; font-weight: 800; }
 .gain { width: 40px; text-align: center !important; }
 .driver { flex: 1; }
+.tyre-col { width: 60px; text-align: center !important; }
 .gap { width: 80px; }
 .lap-time { width: 90px; font-variant-numeric: tabular-nums; }
 .pit-col { width: 60px; text-align: right !important; }

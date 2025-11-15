@@ -17,7 +17,7 @@ const msToStr = (ms: number) => {
 export const GillesVilleneuveCircuit = ({ drivers: contextDrivers }: { drivers: LeaderboardDriver[] }) => {
     const { isRunning, isPaused, simulationSpeed, selectedCircuit, currentLap, setCurrentLap } = useSimulation();
     const isReversed = selectedCircuit.direction === 'counter-clockwise';
-    const [drivers, setDrivers] = useState(contextDrivers.map((d, i) => ({ ...d, time: 0, lap: 1, initialPos: i + 1, gain: 0, gap: 0 })));
+    const [drivers, setDrivers] = useState(contextDrivers.map((d, i) => ({ ...d, time: 0, lap: 1, initialPos: i + 1, gain: 0, gap: 0, tyre: 'M' })));
     const [isMounted, setIsMounted] = useState(false);
 
     useEffect(() => {
@@ -58,6 +58,7 @@ export const GillesVilleneuveCircuit = ({ drivers: contextDrivers }: { drivers: 
                             <div className="pos">POS</div>
                             <div className="gain">+/-</div>
                             <div className="driver">DRIVER</div>
+                             <div className="tyre-col">TYRE</div>
                             <div className="gap">GAP</div>
                             <div className="lap-time">LAST LAP</div>
                         </div>
@@ -69,6 +70,7 @@ export const GillesVilleneuveCircuit = ({ drivers: contextDrivers }: { drivers: 
                                     {d.gain > 0 ? `+${d.gain}` : d.gain < 0 ? d.gain : '-'}
                                 </div>
                                 <div className="driver">{d.shortName}</div>
+                                <div className="tyre-col">{d.tyre}</div>
                                 <div className="gap">{d.gap > 0 ? `+${d.gap.toFixed(3)}` : 'Leader'}</div>
                                 <div className="lap-time">{msToStr(d.time || 0)}</div>
                             </motion.div>
