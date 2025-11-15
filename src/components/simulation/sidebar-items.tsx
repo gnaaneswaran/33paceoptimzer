@@ -21,12 +21,14 @@ import {
   CircleUser,
   LogOut,
   Bolt,
+  Speedometer,
 } from "lucide-react";
 import { Separator } from "../ui/separator";
 import Link from "next/link";
 
 const menuItems = [
   { id: "simulate", label: "Simulate Race", icon: <LayoutGrid /> },
+  { id: "performance-centre", label: "Performance Centre", icon: <Speedometer /> },
   { id: "drivers", label: "Drivers Info", icon: <Users /> },
   { id: "constructors", label: "Constructors Info", icon: <Car /> },
   { id: "leaderboard", label: "F1 2025 Leaderboard", icon: <Trophy />, series: "F1" },
@@ -38,6 +40,10 @@ export default function SidebarItems() {
   const { selectedSeries, currentView, setCurrentView } = useSimulation();
 
   const handleNavigation = (view: string) => {
+    if (view === 'performance-centre') {
+        window.location.href = '/performance-centre';
+        return;
+    }
     setCurrentView(view);
   };
   
