@@ -16,10 +16,11 @@ const msToStr = (ms: number) => {
 }
 
 const tyreWearLimits = {
-    'S': 18,
-    'M': 28,
-    'H': 40,
+    'S': { base: 18, window: 4 }, // Pits around lap 18 +/- 2
+    'M': { base: 28, window: 6 }, // Pits around lap 28 +/- 3
+    'H': { base: 40, window: 8 }, // Pits around lap 40 +/- 4
 };
+
 
 const CotaDashboard = () => {
     const { drivers, setDrivers, isRunning, isPaused, simulationSpeed, currentLap, setCurrentLap, requestPitStop } = useSimulation();
@@ -52,7 +53,7 @@ const CotaDashboard = () => {
             if (isRunning && !isPaused) {
                 setDrivers(prevDrivers => {
                     const updatedDrivers = prevDrivers.map((d, idx) => {
-                       let { lapProgress, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost, tyre } = d as any;
+                       let { lapProgress, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost, tyre, targetPitLap } = d as any;
                         
                         const basePitTime = 20000; // 20 seconds at 1x speed
                         const dynamicPitTime = basePitTime / simulationSpeed;
@@ -64,6 +65,8 @@ const CotaDashboard = () => {
                                 tyreAge = 0; // Fresh tyres
                                 speedBoost = 1.2; // 20% speed boost
                                 tyre = 'H'; // Assume they pit for Hards
+                                const nextTyreLimits = tyreWearLimits[tyre as keyof typeof tyreWearLimits];
+                                targetPitLap = lap + nextTyreLimits.base + Math.floor(Math.random() * nextTyreLimits.window) - (nextTyreLimits.window / 2);
                             }
                         } else if (pitStatus === 'exiting') {
                              // Boost lasts for a few seconds
@@ -75,7 +78,7 @@ const CotaDashboard = () => {
                         }
                         
                         if (pitStatus !== 'pitting') {
-                            const tyreWearFactor = 1 - Math.min(0.2, (tyreAge || 0) * 0.003);
+                            const tyreWearFactor = 1 - Math.min(0.2, (tyreAge || 0) * 0.005);
                             const base = (0.015 + Math.sin((performance.now() / 2000) + idx * 2) * 0.002) * (speedBoost || 1) * tyreWearFactor;
                             
                             lapProgress += base * dt * simulationSpeed;
@@ -86,8 +89,7 @@ const CotaDashboard = () => {
                                 time = 95000 + (Math.random() * 5000); // COTA has a longer lap time
                                 tyreAge = (tyreAge || 0) + 1;
 
-                                const currentTyreLimit = tyreWearLimits[tyre as keyof typeof tyreWearLimits] || 25;
-                                if (tyreAge > currentTyreLimit && pitStatus === 'none') {
+                                if (lap >= targetPitLap && pitStatus === 'none') {
                                     pitStatus = 'requested';
                                 }
 
@@ -105,7 +107,7 @@ const CotaDashboard = () => {
                             g.setAttribute('transform', `translate(${p.x},${p.y})`);
                         }
 
-                        return { ...d, lapProgress, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost, tyre };
+                        return { ...d, lapProgress, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost, tyre, targetPitLap };
                     });
                     
                     const sortedForRank = [...updatedDrivers].sort((a:any,b:any) => ((b.lap - 1) + b.lapProgress) - ((a.lap - 1) + a.lapProgress));

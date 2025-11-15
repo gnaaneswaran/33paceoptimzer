@@ -16,6 +16,7 @@ export type AnyDriver = (LeaderboardDriver | FELaderboardDriver) & {
     tyreAge?: number;
     speedBoost?: number;
     tyre?: 'S' | 'M' | 'H';
+    targetPitLap?: number;
 };
 export type WeatherCondition = "Sunny" | "Overcast" | "Light Rain";
 
@@ -56,6 +57,13 @@ interface SimulationContextType {
 }
 
 const SimulationContext = createContext<SimulationContextType | undefined>(undefined);
+
+const tyreWearLimits = {
+    'S': { base: 18, window: 4 }, // Pits around lap 18 +/- 2
+    'M': { base: 28, window: 6 }, // Pits around lap 28 +/- 3
+    'H': { base: 40, window: 8 }, // Pits around lap 40 +/- 4
+};
+
 
 export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   const [selectedSeries, _setSelectedSeries] = useState<Series | null>(null);
@@ -102,18 +110,25 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
       driverPool = JSON.parse(JSON.stringify(initialLeaderboardDrivers));
     }
 
-    const driversToShow = driverPool.slice(0, config.numCars).map((driver, index) => ({
-      ...driver,
-      pos: index + 1,
-      change: 'none',
-      gap: '+0.000',
-      lapProgress: 0, 
-      pitStatus: 'none',
-      pitStopTimer: 0,
-      tyreAge: 0,
-      speedBoost: 1,
-      tyre: config.tyrePreset,
-    }));
+    const driversToShow = driverPool.slice(0, config.numCars).map((driver, index) => {
+        const tyre = config.tyrePreset;
+        const tyreLimits = tyreWearLimits[tyre];
+        const targetPitLap = tyreLimits.base + Math.floor(Math.random() * tyreLimits.window) - (tyreLimits.window / 2);
+        
+        return {
+          ...driver,
+          pos: index + 1,
+          change: 'none',
+          gap: '+0.000',
+          lapProgress: 0, 
+          pitStatus: 'none',
+          pitStopTimer: 0,
+          tyreAge: 0,
+          speedBoost: 1,
+          tyre,
+          targetPitLap,
+        };
+    });
     setDrivers(driversToShow);
     
     const newCircuit = circuits.find(c => c.id === config.trackId) || circuits[0];
