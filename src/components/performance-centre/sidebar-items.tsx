@@ -25,10 +25,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const menuItems = [
-  { id: "performance-centre", label: "Performance Centre", href: "/performance-centre", icon: <GaugeCircle /> },
-  { id: "reports", label: "Reports", href: "/reports", icon: <FileBarChart /> },
-  { id: "drivers", label: "Driver Analysis", href: "/driver-analysis", icon: <Users /> },
-  { id: "system-info", label: "System Info", href: "/system-info", icon: <Info /> },
+  { id: "performance-centre", label: "Performance Centre", href: "/performance-centre", icon: <GaugeCircle />, description: "Full-screen racing dashboard with live telemetry, pit strategy, and decision divergence." },
+  { id: "reports", label: "Reports", href: "/reports", icon: <FileBarChart />, description: "Post-race analytics including race summary, stint breakdowns, pitstop audits, and tyre degradation." },
+  { id: "driver-analysis", label: "Driver Analysis", href: "/driver-analysis", icon: <Users />, description: "Driver performance scoring: pace, consistency, aggression index, tyre/energy management, and mistake detection." },
+  { id: "system-info", label: "System Info", href: "/system-info", icon: <Info />, description: "Live diagnostics of simulation engine, telemetry stream health, ΔD model status, and Firebase usage." },
 ];
 
 export default function PerformanceSidebarItems() {
@@ -57,7 +57,7 @@ export default function PerformanceSidebarItems() {
                 <SidebarMenuButton
                   asChild
                   isActive={pathname === item.href}
-                  tooltip={{ children: item.label }}
+                  tooltip={{ children: item.description }}
                 >
                   <Link href={item.href}>
                     {item.icon}
