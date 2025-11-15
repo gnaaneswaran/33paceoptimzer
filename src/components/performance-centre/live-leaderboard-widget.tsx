@@ -4,12 +4,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useSimulation } from "@/context/simulation-context";
 import { motion, AnimatePresence } from "framer-motion";
+import React from "react";
 
 export const LiveLeaderboardWidget = () => {
     const { drivers } = useSimulation();
 
-    // Sort drivers by their current rank from the simulation
-    const sortedDrivers = [...drivers].sort((a: any, b: any) => (a.rank || a.pos) - (b.rank || b.pos));
+    // Use useMemo to re-calculate and re-sort the drivers array ONLY when the drivers state changes.
+    // This creates a new sorted array, which is crucial for React to detect the change and re-render the component.
+    const sortedDrivers = React.useMemo(() => {
+        return [...drivers].sort((a: any, b: any) => (a.rank || a.pos) - (b.rank || b.pos));
+    }, [drivers]);
 
     const getGap = (driver: any, leader: any) => {
         if (!leader || driver.rank === 1) return 'Leader';
@@ -21,7 +25,7 @@ export const LiveLeaderboardWidget = () => {
         return '+0.000';
     };
 
-    const leader = sortedDrivers.find(d => d.rank === 1);
+    const leader = sortedDrivers[0];
 
     return (
         <Card className="h-full flex flex-col">
