@@ -31,7 +31,7 @@ export const TelemetryStreamWidget = () => (
                     <TelemetryDataPoint label="Tyre Temp FL" value="98°C" />
                     <TelemetryDataPoint label="Tyre Temp FR" value="99°C" />
                     <TelemetryDataPoint label="Tyre Temp RL" value="102°C" />
-                    <TelemetryDataİtem label="Tyre Temp RR" value="103°C" />
+                    <TelemetryDataPoint label="Tyre Temp RR" value="103°C" />
                 </div>
             </ScrollArea>
         </CardContent>
