@@ -181,7 +181,7 @@ const Sidebar = React.forwardRef<
       return (
         <div
           className={cn(
-            "flex h-full w-full flex-col bg-card text-card-foreground",
+            "flex h-full flex-col bg-card text-card-foreground",
             className
           )}
           ref={ref}
@@ -215,7 +215,7 @@ const Sidebar = React.forwardRef<
     return (
       <div
         ref={ref}
-        className={cn("group hidden md:flex h-full w-full flex-col bg-card text-card-foreground", className)}
+        className={cn("group hidden md:flex h-full flex-col bg-card text-card-foreground", className)}
         data-state={state}
         data-collapsible={state === "collapsed" ? collapsible : ""}
         data-variant={variant}
@@ -292,7 +292,7 @@ const SidebarInset = React.forwardRef<
     <main
       ref={ref}
       className={cn(
-        "relative flex flex-1 flex-col bg-background h-full overflow-hidden",
+        "relative flex flex-1 flex-col bg-background h-full",
         className
       )}
       {...props}
@@ -342,7 +342,7 @@ const SidebarFooter = React.forwardRef<
     <div
       ref={ref}
       data-sidebar="footer"
-      className={cn("flex flex-col gap-2 p-2", className)}
+      className={cn("flex flex-col gap-2 p-2 mt-auto", className)}
       {...props}
     />
   )

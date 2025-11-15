@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -27,7 +26,7 @@ export const DecisionDivergenceWidget = () => (
                 0.82
             </div>
              <p className="text-sm text-muted-foreground mb-6">High Divergence - Pit stop overdue</p>
-            <div className="w-full h-24">
+            <div className="w-full h-32">
                 <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={data}>
                         <defs>

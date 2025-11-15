@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -21,7 +20,7 @@ export const OptimalPitstopsWidget = () => (
         </CardHeader>
         <CardContent className="flex-1 -ml-6">
             <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={data}>
+                <AreaChart data={data} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
                     <defs>
                         <linearGradient id="color1Stop" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="5%" stopColor="hsl(var(--chart-1))" stopOpacity={0.8}/>
@@ -40,7 +39,7 @@ export const OptimalPitstopsWidget = () => (
                             borderColor: "hsl(var(--border))",
                         }}
                     />
-                    <Legend iconType="circle" />
+                    <Legend wrapperStyle={{fontSize: "12px"}} iconSize={10} />
                     <Area type="monotone" dataKey="1-Stop" stroke="hsl(var(--chart-1))" fill="url(#color1Stop)" />
                     <Area type="monotone" dataKey="2-Stop" stroke="hsl(var(--chart-2))" fill="url(#color2Stop)" />
                 </AreaChart>

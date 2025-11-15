@@ -10,31 +10,28 @@ import { DecisionDivergenceWidget } from "@/components/performance-centre/decisi
 
 export default function PerformanceCentrePage() {
   return (
-    <div className="flex flex-col min-h-screen bg-background text-foreground">
+    <div className="flex flex-col h-screen bg-background text-foreground overflow-hidden">
         <Header />
-        <main className="flex-1 flex pt-16">
+        <main className="flex-1 flex pt-16 overflow-hidden">
             <SidebarProvider>
-                <div className="flex w-full min-h-[calc(100vh-8rem)]">
-                    <div className="w-[20%] border-r border-border">
-                        <Sidebar>
-                            <PerformanceSidebarItems />
-                        </Sidebar>
-                    </div>
-                    <SidebarInset className="w-[80%] flex-1">
-                        <div className="p-4 md:p-6 h-full overflow-y-auto">
-                            <h1 className="text-3xl font-bold tracking-tight mb-6">Performance Centre</h1>
-                            <div className="grid grid-cols-12 gap-6 h-full">
-                                <div className="col-span-12 lg:col-span-4 lg:row-span-6">
+                <div className="flex w-full h-full">
+                    <Sidebar>
+                        <PerformanceSidebarItems />
+                    </Sidebar>
+                    <SidebarInset>
+                        <div className="p-4 md:p-6 h-full">
+                            <div className="h-full grid grid-cols-12 grid-rows-6 gap-6">
+                                <div className="col-span-12 lg:col-span-4 row-span-6">
                                     <LiveLeaderboardWidget />
                                 </div>
-                                <div className="col-span-12 md:col-span-6 lg:col-span-4 lg:row-span-4">
+                                <div className="col-span-12 md:col-span-6 lg:col-span-4 row-span-3">
                                     <OptimalPitstopsWidget />
                                 </div>
-                                <div className="col-span-12 md:col-span-6 lg:col-span-4 lg:row-span-6 lg:col-start-9">
-                                    <DecisionDivergenceWidget />
-                                </div>
-                                <div className="col-span-12 lg:col-span-4 lg:row-span-6 lg:col-start-5">
+                                <div className="col-span-12 md:col-span-6 lg:col-span-4 row-span-3">
                                     <TelemetryStreamWidget />
+                                </div>
+                                <div className="col-span-12 lg:col-span-4 row-span-6">
+                                    <DecisionDivergenceWidget />
                                 </div>
                             </div>
                         </div>
@@ -42,7 +39,6 @@ export default function PerformanceCentrePage() {
                 </div>
             </SidebarProvider>
         </main>
-        <Footer />
     </div>
   );
 }
