@@ -64,10 +64,10 @@ export const TelemetryStreamWidget = () => {
                         <TelemetryDataPoint label="Gear" value={driver.gear || 8} />
                         <TelemetryDataPoint label="ERS Mode" value="Hotlap" />
                         <TelemetryDataPoint label="ERS Charge" value="92%" />
-                        <TelemetryDataPoint label="Tyre Temp FL" value={`${tyreTemp.FL}°C`} />
-                        <TelemetryDataPoint label="Tyre Temp FR" value={`${tyreTemp.FR}°C`} />
-                        <TelemetryDataPoint label="Tyre Temp RL" value={`${tyreTemp.RL}°C`} />
-                        <TelemetryDataPoint label="Tyre Temp RR" value={`${tyreTemp.RR}°C`} />
+                        <TelemetryDataPoint label="Tyre Temp FL" value={`${tyreTemp.FL.toFixed(0)}°C`} />
+                        <TelemetryDataPoint label="Tyre Temp FR" value={`${tyreTemp.FR.toFixed(0)}°C`} />
+                        <TelemetryDataPoint label="Tyre Temp RL" value={`${tyreTemp.RL.toFixed(0)}°C`} />
+                        <TelemetryDataPoint label="Tyre Temp RR" value={`${tyreTemp.RR.toFixed(0)}°C`} />
                     </motion.div>
                 </AnimatePresence>
             </CardContent>
