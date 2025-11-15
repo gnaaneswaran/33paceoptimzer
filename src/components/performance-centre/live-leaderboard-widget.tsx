@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useSimulation } from "@/context/simulation-context";
+import { motion, AnimatePresence } from "framer-motion";
 
 export const LiveLeaderboardWidget = () => {
     const { drivers } = useSimulation();
@@ -14,6 +15,8 @@ export const LiveLeaderboardWidget = () => {
     const getGap = (driver: any, leader: any) => {
         if (!leader || driver.shortName === leader.shortName) return 'Leader';
         if (typeof driver.gap === 'number') {
+            // Handle race start where gap is 0 but not leader
+            if (driver.gap === 0 && driver.rank > 1) return '+0.000';
             return `+${driver.gap.toFixed(3)}`;
         }
         return driver.gap || '+0.000';
@@ -28,29 +31,36 @@ export const LiveLeaderboardWidget = () => {
             </CardHeader>
             <CardContent className="flex-1 overflow-hidden p-0">
                 <ScrollArea className="h-full">
-                    <Table>
-                        <TableHeader className="sticky top-0 bg-card z-10">
-                            <TableRow>
-                                <TableHead className="w-[50px] p-4">Pos</TableHead>
-                                <TableHead className="p-4">Driver</TableHead>
-                                <TableHead className="text-right p-4">Gap</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {sortedDrivers.map((driver: any) => (
-                                <TableRow key={driver.shortName}>
-                                    <TableCell className="font-medium p-4">{driver.rank || driver.pos}</TableCell>
-                                    <TableCell className="p-4">
-                                        <div className="flex items-center gap-2">
-                                            <div className="w-1.5 h-4 rounded-full" style={{ backgroundColor: driver.teamColor }}></div>
-                                            {driver.shortName}
+                    <div className="sim-leaderboard p-0 m-0 border-0 shadow-none bg-transparent h-full w-full rounded-none">
+                        <div className="sim-lb-header px-4">
+                            <div className="pos">Pos</div>
+                            <div className="driver flex-1">Driver</div>
+                            <div className="gap">Gap</div>
+                        </div>
+                         <AnimatePresence>
+                            <motion.div layout className="space-y-1 px-2">
+                                {sortedDrivers.map((driver: any) => (
+                                    <motion.div 
+                                        layoutId={`leaderboard-${driver.shortName}`} 
+                                        key={driver.shortName}
+                                        className="sim-lb-row h-10 bg-card/50"
+                                        initial={{ opacity: 0, y: 20 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={{ opacity: 0, y: -20 }}
+                                    >
+                                        <div className="team-bar" style={{background: driver.teamColor}}></div>
+                                        <div className="pos">{driver.rank || driver.pos}</div>
+                                        <div className="driver flex-1">
+                                            <div className="flex items-center gap-2">
+                                                {driver.shortName}
+                                            </div>
                                         </div>
-                                    </TableCell>
-                                    <TableCell className="text-right font-mono p-4">{getGap(driver, leader)}</TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
+                                        <div className="gap font-mono">{getGap(driver, leader)}</div>
+                                    </motion.div>
+                                ))}
+                            </motion.div>
+                        </AnimatePresence>
+                    </div>
                 </ScrollArea>
             </CardContent>
         </Card>
