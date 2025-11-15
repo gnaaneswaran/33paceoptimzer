@@ -155,17 +155,20 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
       driverPool = JSON.parse(JSON.stringify(initialLeaderboardDrivers));
     }
 
-    const defaultDriverConfig: DriverConfig = {
-        tyreCompound: "Medium",
-        aggression: "Balanced",
-        strategy: "Overcut",
-        thermalEfficiency: "Optimal",
-    };
-
     const initialConfigs: Record<string, DriverConfig> = {};
     const driversToShow = driverPool.slice(0, config.numCars).map((driver, index) => {
-        initialConfigs[driver.shortName] = defaultDriverConfig;
-        const tyreShort = tyreCompoundMap[config.tyrePreset];
+        const driverConfig = driverConfigs[driver.shortName] || {
+            tyreCompound: config.tyrePreset,
+            aggression: "Balanced",
+            strategy: "Overcut",
+            thermalEfficiency: "Optimal",
+        };
+
+        if (!driverConfigs[driver.shortName]) {
+            initialConfigs[driver.shortName] = driverConfig;
+        }
+
+        const tyreShort = tyreCompoundMap[driverConfig.tyreCompound] || 'M';
         const tyreLimits = tyreWearLimits[tyreShort];
         const targetPitLap = tyreLimits.base + Math.floor(Math.random() * tyreLimits.window) - (tyreLimits.window / 2);
         
@@ -188,7 +191,9 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
         };
     });
 
-    setDriverConfigs(initialConfigs);
+    if (Object.keys(initialConfigs).length > 0) {
+        setDriverConfigs(prev => ({...prev, ...initialConfigs}));
+    }
     setDrivers(driversToShow);
     
     const newCircuit = circuits.find(c => c.id === config.trackId) || circuits[0];
@@ -326,4 +331,5 @@ export const useSimulation = () => {
   return context;
 };
 
+    
     
