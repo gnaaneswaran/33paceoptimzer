@@ -9,7 +9,7 @@ export const LiveLeaderboardWidget = () => {
     const { drivers } = useSimulation();
 
     // Sort drivers by their current rank from the simulation
-    const sortedDrivers = [...drivers].sort((a: any, b: any) => a.rank - b.rank);
+    const sortedDrivers = [...drivers].sort((a: any, b: any) => (a.rank || a.pos) - (b.rank || b.pos));
 
     const getGap = (driver: any, leader: any) => {
         if (!leader || driver.rank === 1) return 'Leader';
@@ -46,6 +46,7 @@ export const LiveLeaderboardWidget = () => {
                                         initial={{ opacity: 0, y: 20 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, y: -20 }}
+                                        transition={{ duration: 0.5, type: "spring" }}
                                     >
                                         <div className="team-bar" style={{background: driver.teamColor}}></div>
                                         <div className="pos">{driver.rank || driver.pos}</div>
