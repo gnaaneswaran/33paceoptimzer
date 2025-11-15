@@ -1,6 +1,5 @@
 
 import Header from "@/components/layout/header";
-import Footer from "@/components/layout/footer";
 import { Sidebar, SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import PerformanceSidebarItems from "@/components/performance-centre/sidebar-items";
 import { LiveLeaderboardWidget } from "@/components/performance-centre/live-leaderboard-widget";
