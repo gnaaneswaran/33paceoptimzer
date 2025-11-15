@@ -38,7 +38,7 @@ export const TelemetryStreamWidget = () => {
     }
     
     const driver = selectedDriver;
-    const tyreTemp = driver.tyreTemps || { FL: 98, FR: 99, RL: 102, RR: 103 };
+    const tyreTemp = driver.tyreTemps || { FL: 0, FR: 0, RL: 0, RR: 0 };
 
 
     return (
@@ -61,7 +61,7 @@ export const TelemetryStreamWidget = () => {
                         <TelemetryDataPoint label="Throttle" value={`${Math.round(driver.throttle || 0)}%`} valueColor="text-green-400" />
                         <TelemetryDataPoint label="Brake" value={`${Math.round(driver.brake || 0)}%`} valueColor="text-red-400" />
                         <TelemetryDataPoint label="DRS" value={driver.drsOpen ? 'OPEN' : 'CLOSED'} valueColor={driver.drsOpen ? "text-cyan-400" : ""} />
-                        <TelemetryDataPoint label="Gear" value={driver.gear || 8} />
+                        <TelemetryDataPoint label="Gear" value={driver.gear || 0} />
                         <TelemetryDataPoint label="ERS Mode" value="Hotlap" />
                         <TelemetryDataPoint label="ERS Charge" value="92%" />
                         <TelemetryDataPoint label="Tyre Temp FL" value={`${tyreTemp.FL.toFixed(0)}°C`} />

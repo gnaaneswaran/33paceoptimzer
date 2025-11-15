@@ -309,18 +309,17 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   }, [simulationState]);
   
   // Update selected driver if the list changes
-    useEffect(() => {
-        if (drivers.length > 0 && !drivers.find(d => d.shortName === selectedDriver?.shortName)) {
-            setSelectedDriver(drivers[0]);
-        }
-        if(drivers.length > 0 && selectedDriver) {
-            const updatedSelectedDriver = drivers.find(d => d.shortName === selectedDriver.shortName);
-            if(updatedSelectedDriver) {
-                setSelectedDriver(updatedSelectedDriver);
-            }
-        }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [drivers]);
+  useEffect(() => {
+      if (selectedDriver) {
+          const updatedSelectedDriver = drivers.find(d => d.shortName === selectedDriver.shortName);
+          if (updatedSelectedDriver) {
+              setSelectedDriver(updatedSelectedDriver);
+          }
+      } else if (drivers.length > 0) {
+          setSelectedDriver(drivers[0]);
+      }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [drivers]);
 
 
   return (
