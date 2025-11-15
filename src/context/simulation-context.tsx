@@ -64,6 +64,12 @@ const tyreWearLimits = {
     'H': { base: 40, window: 8 }, // Pits around lap 40 +/- 4
 };
 
+const tyreCompoundMap = {
+    "Soft": "S",
+    "Medium": "M",
+    "Hard": "H"
+};
+
 
 export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   const [selectedSeries, _setSelectedSeries] = useState<Series | null>(null);
@@ -111,8 +117,8 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
     }
 
     const driversToShow = driverPool.slice(0, config.numCars).map((driver, index) => {
-        const tyre = config.tyrePreset;
-        const tyreLimits = tyreWearLimits[tyre];
+        const tyreShort = tyreCompoundMap[config.tyrePreset] as 'S' | 'M' | 'H';
+        const tyreLimits = tyreWearLimits[tyreShort];
         const targetPitLap = tyreLimits.base + Math.floor(Math.random() * tyreLimits.window) - (tyreLimits.window / 2);
         
         return {
@@ -125,7 +131,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
           pitStopTimer: 0,
           tyreAge: 0,
           speedBoost: 1,
-          tyre,
+          tyre: tyreShort,
           targetPitLap,
         };
     });
