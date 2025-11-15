@@ -1,6 +1,6 @@
 
 "use client";
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import type { LeaderboardDriver } from '@/data/leaderboard';
 import { useSimulation } from '@/context/simulation-context';
 import { motion } from 'framer-motion';
@@ -19,32 +19,45 @@ export const GillesVilleneuveCircuit = ({ drivers: contextDrivers }: { drivers: 
     const isReversed = selectedCircuit.direction === 'counter-clockwise';
     const [drivers, setDrivers] = useState(contextDrivers.map((d, i) => ({ ...d, time: 0, lap: 1, initialPos: i + 1, gain: 0, gap: 0, tyre: 'M' })));
     const [isMounted, setIsMounted] = useState(false);
-
+    const animationFrameIdRef = useRef<number>();
+    
     useEffect(() => {
         setIsMounted(true);
-        // This is a simplified simulation loop for this specific SVG animation.
-        // It doesn't use the same state management as the other circuits.
+    }, []);
+
+    const renderLoop = useCallback(() => {
+        let maxLap = 0;
+        setDrivers(prev => {
+            const updated = prev.map(d => {
+                let newTime = d.time;
+                if(Math.random() > 0.95) { //~once per lap
+                     newTime = 75000 + (Math.random() * 4000);
+                }
+                if(d.lap > maxLap) maxLap = d.lap;
+                return { ...d, time: newTime }
+            });
+             if (maxLap > currentLap) {
+                Promise.resolve().then(() => setCurrentLap(maxLap));
+            }
+            return updated.sort((a,b) => b.time - a.time);
+        });
+        animationFrameIdRef.current = requestAnimationFrame(renderLoop);
+    }, [currentLap, setCurrentLap]);
+
+    useEffect(() => {
         if (isRunning && !isPaused) {
-            const interval = setInterval(() => {
-                let maxLap = 0;
-                setDrivers(prev => {
-                    const updated = prev.map(d => {
-                        let newTime = d.time;
-                        if(Math.random() > 0.95) { //~once per lap
-                             newTime = 75000 + (Math.random() * 4000);
-                        }
-                        if(d.lap > maxLap) maxLap = d.lap;
-                        return { ...d, time: newTime }
-                    });
-                     if (maxLap > currentLap) {
-                        Promise.resolve().then(() => setCurrentLap(maxLap));
-                    }
-                    return updated.sort((a,b) => b.time - a.time);
-                });
-            }, 2000 / simulationSpeed);
-            return () => clearInterval(interval);
+            animationFrameIdRef.current = requestAnimationFrame(renderLoop);
+        } else {
+            if (animationFrameIdRef.current) {
+                cancelAnimationFrame(animationFrameIdRef.current);
+            }
         }
-    }, [isRunning, isPaused, simulationSpeed, currentLap, setCurrentLap]);
+        return () => {
+             if (animationFrameIdRef.current) {
+                cancelAnimationFrame(animationFrameIdRef.current);
+            }
+        }
+    }, [isRunning, isPaused, renderLoop]);
 
 
     const sortedDrivers = isMounted ? drivers : [];
@@ -136,5 +149,7 @@ export const GillesVilleneuveCircuit = ({ drivers: contextDrivers }: { drivers: 
         </div>
     );
 }
+
+    
 
     

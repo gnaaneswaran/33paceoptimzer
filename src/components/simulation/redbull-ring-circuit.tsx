@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import type { LeaderboardDriver } from '@/data/leaderboard';
 import { useSimulation } from '@/context/simulation-context';
 import { motion } from 'framer-motion';
@@ -50,6 +50,7 @@ const RedBullRingDashboard = () => {
 
     const pathRef = useRef<SVGPathElement>(null);
     const lastUpdate = useRef<number>();
+    const animationFrameIdRef = useRef<number>();
     const [isMounted, setIsMounted] = useState(false);
 
     useEffect(() => {
@@ -57,174 +58,189 @@ const RedBullRingDashboard = () => {
     }, []);
     
 
-    useEffect(() => {
-        if (!isMounted) return;
+    const renderLoop = useCallback((now: number) => {
+        if (lastUpdate.current === undefined) {
+            lastUpdate.current = now;
+        }
+        const dtMs = now - lastUpdate.current;
+        const dt = dtMs / 1000;
+        lastUpdate.current = now;
 
         const pathLen = pathRef.current?.getTotalLength();
-        if (!pathLen) return;
+        if (!pathLen) {
+            animationFrameIdRef.current = requestAnimationFrame(renderLoop);
+            return;
+        }
 
-        let animationFrameId: number;
+        if (flagStatus !== 'Red Flag') {
+            setDrivers(prevDrivers => {
+                let racePaceMultiplier = 1;
+                if (flagStatus === 'Safety Car' || flagStatus === 'Double Yellow') {
+                    racePaceMultiplier = 0.5;
+                } else if (flagStatus === 'Yellow Flag') {
+                    racePaceMultiplier = 0.8;
+                }
 
-        const render = (now: number) => {
-            if (lastUpdate.current === undefined) {
-                lastUpdate.current = now;
-            }
-            const dtMs = now - lastUpdate.current;
-            const dt = dtMs / 1000;
-            lastUpdate.current = now;
+                if (safetyCar) {
+                     let { lapProgress, lap } = safetyCar;
+                     const base = 0.015 * 0.5; // SC speed
+                     lapProgress += base * dt * simulationSpeed;
+                     if (lapProgress >= 1) {
+                         lapProgress -= 1;
+                         lap += 1;
+                     }
+                     setSafetyCar({ ...safetyCar, lap, lapProgress });
+                     const scElement = document.getElementById(`car-SC`);
+                     if (scElement && pathRef.current) {
+                        const p = pathRef.current.getPointAtLength(((lapProgress % 1 + 1) % 1) * pathLen);
+                        scElement.setAttribute('transform', `translate(${p.x},${p.y})`);
+                     }
+                }
 
-            if (isRunning && !isPaused && flagStatus !== 'Red Flag') {
-                setDrivers(prevDrivers => {
-                    let racePaceMultiplier = 1;
-                    if (flagStatus === 'Safety Car' || flagStatus === 'Double Yellow') {
-                        racePaceMultiplier = 0.5;
-                    } else if (flagStatus === 'Yellow Flag') {
-                        racePaceMultiplier = 0.8;
-                    }
+                const updatedDrivers = prevDrivers.map((d: any, idx) => {
+                    let { lapProgress, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost, tyre, targetPitLap, pitStopsMade, pitStops, status } = d;
+                    
+                    // Telemetry simulation
+                    const speedFluctuation = (Math.sin(performance.now() / 500 + idx * 5) * 40) + (Math.random() * 20);
+                    const speed = Math.max(80, Math.min(330, 250 + speedFluctuation * racePaceMultiplier));
+                    const throttle = speed > 300 ? 100 : 80 + Math.random() * 20;
+                    const brake = speed < 120 ? 100 : Math.random() * 10;
+                    const gear = Math.min(8, Math.floor(speed/40) + 1);
+                    const rpm = 8000 + (speed/330) * 4000 + Math.random() * 500;
+                    const drsOpen = speed > 300 && racePaceMultiplier > 0.9;
+                    const tyreTemps = {
+                        FL: 95 + (speed/330 * 10) + Math.random() * 5,
+                        FR: 96 + (speed/330 * 10) + Math.random() * 5,
+                        RL: 100 + (speed/330 * 15) + Math.random() * 5,
+                        RR: 101 + (speed/330 * 15) + Math.random() * 5,
+                    };
 
-                    if (safetyCar) {
-                         let { lapProgress, lap } = safetyCar;
-                         const base = 0.015 * 0.5; // SC speed
-                         lapProgress += base * dt * simulationSpeed;
-                         if (lapProgress >= 1) {
-                             lapProgress -= 1;
-                             lap += 1;
-                         }
-                         setSafetyCar({ ...safetyCar, lap, lapProgress });
-                         const scElement = document.getElementById(`car-SC`);
-                         if (scElement && pathRef.current) {
-                            const p = pathRef.current.getPointAtLength(((lapProgress % 1 + 1) % 1) * pathLen);
-                            scElement.setAttribute('transform', `translate(${p.x},${p.y})`);
-                         }
-                    }
-
-                    const updatedDrivers = prevDrivers.map((d: any, idx) => {
-                        let { lapProgress, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost, tyre, targetPitLap, pitStopsMade, pitStops, status } = d;
-                        
-                        // Telemetry simulation
-                        const speedFluctuation = (Math.sin(performance.now() / 500 + idx * 5) * 40) + (Math.random() * 20);
-                        const speed = Math.max(80, Math.min(330, 250 + speedFluctuation * racePaceMultiplier));
-                        const throttle = speed > 300 ? 100 : 80 + Math.random() * 20;
-                        const brake = speed < 120 ? 100 : Math.random() * 10;
-                        const gear = Math.min(8, Math.floor(speed/40) + 1);
-                        const rpm = 8000 + (speed/330) * 4000 + Math.random() * 500;
-                        const drsOpen = speed > 300 && racePaceMultiplier > 0.9;
-                        const tyreTemps = {
-                            FL: 95 + (speed/330 * 10) + Math.random() * 5,
-                            FR: 96 + (speed/330 * 10) + Math.random() * 5,
-                            RL: 100 + (speed/330 * 15) + Math.random() * 5,
-                            RR: 101 + (speed/330 * 15) + Math.random() * 5,
-                        };
-
-                        if (status === 'crashed') {
-                            const p = pathRef.current?.getPointAtLength(((lapProgress % 1 + 1) % 1) * pathLen);
-                            const g = document.getElementById(`car-${d.shortName}`);
-                             if (g && p) {
-                                g.setAttribute('transform', `translate(${p.x},${p.y})`);
-                            }
-                           return {...d, speed: 0, rpm: 0, throttle: 0, brake: 100};
-                        }
-
-                        const basePitTime = 20000;
-                        const dynamicPitTime = basePitTime / simulationSpeed;
-
-                        if (pitStatus === 'pitting') {
-                            pitStopTimer -= dtMs;
-                            if (pitStopTimer <= 0) {
-                                pitStatus = 'exiting';
-                                tyreAge = 0;
-                                speedBoost = 1.2;
-                                tyre = 'H';
-                                pitStopsMade = (pitStopsMade || 0) + 1;
-                                pitStops.push({ lap: lap, pitTime: dynamicPitTime });
-                                
-                                const nextTyreLimits = tyreWearLimits[tyre as keyof typeof tyreWearLimits];
-                                targetPitLap = lap + nextTyreLimits.base + Math.floor(Math.random() * nextTyreLimits.window) - (nextTyreLimits.window / 2);
-                            }
-                        } else if (pitStatus === 'exiting') {
-                            speedBoost -= dt / 5;
-                            if (speedBoost <= 1) {
-                                speedBoost = 1;
-                                pitStatus = 'none';
-                            }
-                        }
-                        
-                        if (pitStatus !== 'pitting') {
-                            const tyreWearFactor = 1 - Math.min(0.2, (tyreAge || 0) * 0.005);
-                            const base = (0.015 + Math.sin((performance.now() / 2000) + idx * 2) * 0.002) * (speedBoost || 1) * tyreWearFactor;
-                            
-                            lapProgress += base * dt * simulationSpeed * racePaceMultiplier;
-
-                            if (lapProgress >= 1) {
-                                lapProgress -= 1;
-                                lap = (lap || 1) + 1;
-                                time = 65000 + (Math.random() * 4000);
-                                tyreAge = (tyreAge || 0) + 1;
-
-                                if ((lap >= targetPitLap || flagStatus === 'Safety Car') && pitStatus === 'none' && (lap < simulationConfig.totalLaps - 5)) {
-                                     if(Math.random() > (flagStatus === 'Safety Car' ? 0.3 : 0.8)) {
-                                        pitStatus = 'requested';
-                                    }
-                                }
-
-                                if (pitStatus === 'requested') {
-                                    pitStatus = 'pitting';
-                                    pitStopTimer = dynamicPitTime; 
-                                    lapProgress = 0.001;
-                                }
-                            }
-                        }
-                        
+                    if (status === 'crashed') {
                         const p = pathRef.current?.getPointAtLength(((lapProgress % 1 + 1) % 1) * pathLen);
                         const g = document.getElementById(`car-${d.shortName}`);
-                        if (g && p) {
+                         if (g && p) {
                             g.setAttribute('transform', `translate(${p.x},${p.y})`);
                         }
+                       return {...d, speed: 0, rpm: 0, throttle: 0, brake: 100};
+                    }
 
-                        return { ...d, lapProgress, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost, tyre, targetPitLap, pitStopsMade, pitStops, speed, rpm, throttle, brake, gear, drsOpen, tyreTemps };
-                    });
-                    
-                    const sortedForRank = [...updatedDrivers].filter(d => d.status !== 'crashed').sort((a:any,b:any) => ((b.lap - 1) + b.lapProgress) - ((a.lap - 1) + a.lapProgress));
-                    
-                    const finalDrivers = updatedDrivers.map((driver: any, index: number) => {
-                        if (driver.status === 'crashed') return { ...driver, rank: 99, gap: -1 };
+                    const basePitTime = 20000;
+                    const dynamicPitTime = basePitTime / simulationSpeed;
 
-                        const rank = sortedForRank.findIndex(d => d.shortName === driver.shortName);
-                        const leader = sortedForRank[0];
-                        
-                        let gap = 0;
-                        if (rank > 0) {
-                            const leaderTotalProgress = (leader.lap - 1) + leader.lapProgress;
-                            const currentTotalProgress = (driver.lap - 1) + driver.lapProgress;
-                            gap = (leaderTotalProgress - currentTotalProgress) * 65;
+                    if (pitStatus === 'pitting') {
+                        pitStopTimer -= dtMs;
+                        if (pitStopTimer <= 0) {
+                            pitStatus = 'exiting';
+                            tyreAge = 0;
+                            speedBoost = 1.2;
+                            tyre = 'H';
+                            pitStopsMade = (pitStopsMade || 0) + 1;
+                            pitStops.push({ lap: lap, pitTime: dynamicPitTime });
+                            
+                            const nextTyreLimits = tyreWearLimits[tyre as keyof typeof tyreWearLimits];
+                            targetPitLap = lap + nextTyreLimits.base + Math.floor(Math.random() * nextTyreLimits.window) - (nextTyreLimits.window / 2);
                         }
-                        
-                        return {
-                            ...driver,
-                            rank: rank + 1,
-                            gain: (driver.initialPos || index + 1) - (rank + 1),
-                            gap: gap,
-                        };
-                    });
-
-                    const maxLap = Math.max(0, ...finalDrivers.filter(d => d.status !== 'crashed').map((d: any) => d.lap || 0));
-                    if (maxLap > currentLap) {
-                        Promise.resolve().then(() => setCurrentLap(maxLap));
+                    } else if (pitStatus === 'exiting') {
+                        speedBoost -= dt / 5;
+                        if (speedBoost <= 1) {
+                            speedBoost = 1;
+                            pitStatus = 'none';
+                        }
                     }
                     
-                    return finalDrivers;
+                    if (pitStatus !== 'pitting') {
+                        const tyreWearFactor = 1 - Math.min(0.2, (tyreAge || 0) * 0.005);
+                        const base = (0.015 + Math.sin((performance.now() / 2000) + idx * 2) * 0.002) * (speedBoost || 1) * tyreWearFactor;
+                        
+                        lapProgress += base * dt * simulationSpeed * racePaceMultiplier;
+
+                        if (lapProgress >= 1) {
+                            lapProgress -= 1;
+                            lap = (lap || 1) + 1;
+                            time = 65000 + (Math.random() * 4000);
+                            tyreAge = (tyreAge || 0) + 1;
+
+                            if ((lap >= targetPitLap || flagStatus === 'Safety Car') && pitStatus === 'none' && (lap < simulationConfig.totalLaps - 5)) {
+                                 if(Math.random() > (flagStatus === 'Safety Car' ? 0.3 : 0.8)) {
+                                    pitStatus = 'requested';
+                                }
+                            }
+
+                            if (pitStatus === 'requested') {
+                                pitStatus = 'pitting';
+                                pitStopTimer = dynamicPitTime; 
+                                lapProgress = 0.001;
+                            }
+                        }
+                    }
+                    
+                    const p = pathRef.current?.getPointAtLength(((lapProgress % 1 + 1) % 1) * pathLen);
+                    const g = document.getElementById(`car-${d.shortName}`);
+                    if (g && p) {
+                        g.setAttribute('transform', `translate(${p.x},${p.y})`);
+                    }
+
+                    return { ...d, lapProgress, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost, tyre, targetPitLap, pitStopsMade, pitStops, speed, rpm, throttle, brake, gear, drsOpen, tyreTemps };
                 });
+                
+                const sortedForRank = [...updatedDrivers].filter(d => d.status !== 'crashed').sort((a:any,b:any) => ((b.lap - 1) + b.lapProgress) - ((a.lap - 1) + a.lapProgress));
+                
+                const finalDrivers = updatedDrivers.map((driver: any, index: number) => {
+                    if (driver.status === 'crashed') return { ...driver, rank: 99, gap: -1 };
+
+                    const rank = sortedForRank.findIndex(d => d.shortName === driver.shortName);
+                    const leader = sortedForRank[0];
+                    
+                    let gap = 0;
+                    if (rank > 0) {
+                        const leaderTotalProgress = (leader.lap - 1) + leader.lapProgress;
+                        const currentTotalProgress = (driver.lap - 1) + driver.lapProgress;
+                        gap = (leaderTotalProgress - currentTotalProgress) * 65;
+                    }
+                    
+                    return {
+                        ...driver,
+                        rank: rank + 1,
+                        gain: (driver.initialPos || index + 1) - (rank + 1),
+                        gap: gap,
+                    };
+                });
+
+                const maxLap = Math.max(0, ...finalDrivers.filter(d => d.status !== 'crashed').map((d: any) => d.lap || 0));
+                if (maxLap > currentLap) {
+                    Promise.resolve().then(() => setCurrentLap(maxLap));
+                }
+                
+                return finalDrivers;
+            });
+        } else {
+             // If paused, still update car positions on SVG without changing data
+             drivers.forEach(d => {
+                const p = pathRef.current?.getPointAtLength(((d.lapProgress! % 1 + 1) % 1) * pathLen);
+                const g = document.getElementById(`car-${d.shortName}`);
+                if (g && p) {
+                    g.setAttribute('transform', `translate(${p.x},${p.y})`);
+                }
+             });
+        }
+        animationFrameIdRef.current = requestAnimationFrame(renderLoop);
+    }, [setDrivers, simulationSpeed, flagStatus, safetyCar, setSafetyCar, simulationConfig.totalLaps, currentLap, setCurrentLap, drivers]);
+
+    useEffect(() => {
+        if (isRunning && !isPaused) {
+            lastUpdate.current = performance.now();
+            animationFrameIdRef.current = requestAnimationFrame(renderLoop);
+        } else {
+             if (animationFrameIdRef.current) {
+                cancelAnimationFrame(animationFrameIdRef.current);
             }
-            
-            animationFrameId = requestAnimationFrame(render);
-        };
-        
-        animationFrameId = requestAnimationFrame(render);
+        }
         return () => {
-            cancelAnimationFrame(animationFrameId);
-            lastUpdate.current = undefined;
+             if (animationFrameIdRef.current) {
+                cancelAnimationFrame(animationFrameIdRef.current);
+            }
         };
-    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap, setDrivers, simulationConfig, flagStatus, safetyCar, setSafetyCar, clearWreck]);
+    }, [isRunning, isPaused, renderLoop]);
 
     const sortedDrivers = isMounted ? [...drivers].sort((a:any,b:any) => a.rank - b.rank) : [];
     const hasCrashedCars = drivers.some(d => d.status === 'crashed');
@@ -343,3 +359,5 @@ const RedBullRingCircuit: React.FC<{ drivers: LeaderboardDriver[] }> = () => {
 };
 
 export { RedBullRingCircuit };
+
+    
