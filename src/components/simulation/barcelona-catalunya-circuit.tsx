@@ -339,3 +339,5 @@ export const BarcelonaCatalunyaCircuit: React.FC<{ drivers: LeaderboardDriver[] 
 };
 
     
+
+    
