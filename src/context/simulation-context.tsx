@@ -15,6 +15,7 @@ export type AnyDriver = (LeaderboardDriver | FELaderboardDriver) & {
     pitStopTimer?: number;
     tyreAge?: number;
     speedBoost?: number;
+    tyre?: 'S' | 'M' | 'H';
 };
 export type WeatherCondition = "Sunny" | "Overcast" | "Light Rain";
 
@@ -106,11 +107,12 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
       pos: index + 1,
       change: 'none',
       gap: '+0.000',
-      lapProgress: 0, // All cars start at the same point
+      lapProgress: 0, 
       pitStatus: 'none',
       pitStopTimer: 0,
       tyreAge: 0,
-      speedBoost: 1
+      speedBoost: 1,
+      tyre: config.tyrePreset,
     }));
     setDrivers(driversToShow);
     
@@ -126,7 +128,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   const requestPitStop = (driverShortName: string) => {
     setDrivers(prevDrivers =>
       prevDrivers.map(d =>
-        d.shortName === driverShortName ? { ...d, pitStatus: 'requested' } : d
+        d.shortName === driverShortName && d.pitStatus === 'none' ? { ...d, pitStatus: 'requested' } : d
       )
     );
   };
