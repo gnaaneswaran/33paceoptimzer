@@ -72,7 +72,7 @@ interface SimulationContextType {
   simulationSpeed: number;
   runSimulation: () => void;
   pauseSimulation: () => void;
-  resetSimulation: (series?: Series | null, config?: SimulationConfig) => void;
+  resetSimulation: (series?: Series | null, config?: SimulationConfig, currentDriverConfigs?: Record<string, DriverConfig>) => void;
   setSimulationSpeed: (speed: number) => void;
   currentLap: number;
   setCurrentLap: React.Dispatch<React.SetStateAction<number>>;
@@ -141,7 +141,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
     setIsPaused(true);
   };
   
-  const resetSimulation = useCallback((series: Series | null = selectedSeries, config: SimulationConfig = simulationConfig) => {
+  const resetSimulation = useCallback((series: Series | null = selectedSeries, config: SimulationConfig = simulationConfig, currentDriverConfigs: Record<string, DriverConfig> = driverConfigs) => {
     setIsRunning(false);
     setIsPaused(true);
     setCurrentLap(0);
@@ -157,14 +157,14 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
 
     const initialConfigs: Record<string, DriverConfig> = {};
     const driversToShow = driverPool.slice(0, config.numCars).map((driver, index) => {
-        const driverConfig = driverConfigs[driver.shortName] || {
+        const driverConfig = currentDriverConfigs[driver.shortName] || {
             tyreCompound: config.tyrePreset,
             aggression: "Balanced",
             strategy: "Overcut",
             thermalEfficiency: "Optimal",
         };
 
-        if (!driverConfigs[driver.shortName]) {
+        if (!currentDriverConfigs[driver.shortName]) {
             initialConfigs[driver.shortName] = driverConfig;
         }
 
@@ -205,8 +205,18 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
     const newCircuit = circuits.find(c => c.id === config.trackId) || circuits[0];
     const newConfig = { ...config, totalLaps: newCircuit.totalLaps };
     _setSimulationConfig(newConfig);
-    resetSimulation(selectedSeries, newConfig);
+    
+    // Pass the latest driver configs directly to reset
+    resetSimulation(selectedSeries, newConfig, driverConfigs);
   };
+  
+  useEffect(() => {
+    if (simulationState === 'dashboard') {
+        resetSimulation(selectedSeries, simulationConfig, driverConfigs);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [simulationState]);
+
 
   const requestPitStop = (driverShortName: string) => {
     setDrivers(prevDrivers =>
@@ -266,7 +276,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
     localStorage.setItem('selectedCircuit', circuit.id);
     const newConfig = { ...simulationConfig, trackId: circuit.id, totalLaps: circuit.totalLaps };
     _setSimulationConfig(newConfig);
-    resetSimulation(selectedSeries, newConfig);
+    resetSimulation(selectedSeries, newConfig, driverConfigs);
   };
 
   const setSelectedSeries = (series: Series | null) => {
@@ -331,5 +341,6 @@ export const useSimulation = () => {
   return context;
 };
 
+    
     
     
