@@ -2,7 +2,7 @@
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import { Sidebar, SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
-import SidebarItems from "@/components/simulation/sidebar-items";
+import PerformanceSidebarItems from "@/components/performance-centre/sidebar-items";
 import { LiveLeaderboardWidget } from "@/components/performance-centre/live-leaderboard-widget";
 import { OptimalPitstopsWidget } from "@/components/performance-centre/optimal-pitstops-widget";
 import { TelemetryStreamWidget } from "@/components/performance-centre/telemetry-stream-widget";
@@ -17,7 +17,7 @@ export default function PerformanceCentrePage() {
                 <div className="flex w-full min-h-[calc(100vh-8rem)]">
                     <div className="w-[20%] border-r border-border">
                         <Sidebar>
-                            <SidebarItems />
+                            <PerformanceSidebarItems />
                         </Sidebar>
                     </div>
                     <SidebarInset className="w-[80%] flex-1">

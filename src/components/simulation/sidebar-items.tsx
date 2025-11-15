@@ -28,7 +28,6 @@ import Link from "next/link";
 
 const menuItems = [
   { id: "simulate", label: "Simulate Race", icon: <LayoutGrid /> },
-  { id: "performance-centre", label: "Performance Centre", icon: <GaugeCircle /> },
   { id: "drivers", label: "Drivers Info", icon: <Users /> },
   { id: "constructors", label: "Constructors Info", icon: <Car /> },
   { id: "leaderboard", label: "F1 2025 Leaderboard", icon: <Trophy />, series: "F1" },
@@ -39,14 +38,6 @@ const menuItems = [
 export default function SidebarItems() {
   const { selectedSeries, currentView, setCurrentView } = useSimulation();
 
-  const handleNavigation = (view: string) => {
-    if (view === 'performance-centre') {
-        window.location.href = '/performance-centre';
-        return;
-    }
-    setCurrentView(view);
-  };
-  
   return (
     <>
       <SidebarHeader>
@@ -61,7 +52,7 @@ export default function SidebarItems() {
             (!item.series || item.series === selectedSeries) && (
               <SidebarMenuItem key={`${item.id}-${item.series || 'common'}`}>
                 <SidebarMenuButton
-                  onClick={() => handleNavigation(item.id)}
+                  onClick={() => setCurrentView(item.id)}
                   isActive={currentView === item.id}
                   tooltip={{ children: item.label }}
                 >
@@ -71,6 +62,14 @@ export default function SidebarItems() {
               </SidebarMenuItem>
             )
           )}
+           <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip={{children: "Performance Centre"}}>
+                    <Link href="/performance-centre">
+                        <GaugeCircle />
+                        <span>Performance Centre</span>
+                    </Link>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter>
