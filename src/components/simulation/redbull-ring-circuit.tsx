@@ -100,6 +100,21 @@ const RedBullRingDashboard = () => {
 
                     const updatedDrivers = prevDrivers.map((d: any, idx) => {
                         let { lapProgress, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost, tyre, targetPitLap, pitStopsMade, pitStops, status } = d;
+                        
+                        // Telemetry simulation
+                        const speedFluctuation = (Math.sin(performance.now() / 500 + idx * 5) * 40) + (Math.random() * 20);
+                        const speed = Math.max(80, Math.min(330, 250 + speedFluctuation * racePaceMultiplier));
+                        const throttle = speed > 300 ? 100 : 80 + Math.random() * 20;
+                        const brake = speed < 120 ? 100 : Math.random() * 10;
+                        const gear = Math.min(8, Math.floor(speed/40) + 1);
+                        const rpm = 8000 + (speed/330) * 4000 + Math.random() * 500;
+                        const drsOpen = speed > 300 && racePaceMultiplier > 0.9;
+                        const tyreTemps = {
+                            FL: 95 + (speed/330 * 10) + Math.random() * 5,
+                            FR: 96 + (speed/330 * 10) + Math.random() * 5,
+                            RL: 100 + (speed/330 * 15) + Math.random() * 5,
+                            RR: 101 + (speed/330 * 15) + Math.random() * 5,
+                        };
 
                         if (status === 'crashed') {
                             const p = pathRef.current?.getPointAtLength(((lapProgress % 1 + 1) % 1) * pathLen);
@@ -107,7 +122,7 @@ const RedBullRingDashboard = () => {
                              if (g && p) {
                                 g.setAttribute('transform', `translate(${p.x},${p.y})`);
                             }
-                            return d;
+                           return {...d, speed: 0, rpm: 0, throttle: 0, brake: 100};
                         }
 
                         const basePitTime = 20000;
@@ -166,7 +181,7 @@ const RedBullRingDashboard = () => {
                             g.setAttribute('transform', `translate(${p.x},${p.y})`);
                         }
 
-                        return { ...d, lapProgress, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost, tyre, targetPitLap, pitStopsMade, pitStops };
+                        return { ...d, lapProgress, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost, tyre, targetPitLap, pitStopsMade, pitStops, speed, rpm, throttle, brake, gear, drsOpen, tyreTemps };
                     });
                     
                     const sortedForRank = [...updatedDrivers].filter(d => d.status !== 'crashed').sort((a:any,b:any) => ((b.lap - 1) + b.lapProgress) - ((a.lap - 1) + a.lapProgress));
@@ -209,7 +224,7 @@ const RedBullRingDashboard = () => {
             cancelAnimationFrame(animationFrameId);
             lastUpdate.current = undefined;
         };
-    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap, setDrivers, simulationConfig, flagStatus, safetyCar, setSafetyCar]);
+    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap, setDrivers, simulationConfig, flagStatus, safetyCar, setSafetyCar, clearWreck]);
 
     const sortedDrivers = isMounted ? [...drivers].sort((a:any,b:any) => a.rank - b.rank) : [];
     const hasCrashedCars = drivers.some(d => d.status === 'crashed');
@@ -328,5 +343,3 @@ const RedBullRingCircuit: React.FC<{ drivers: LeaderboardDriver[] }> = () => {
 };
 
 export { RedBullRingCircuit };
-
-    

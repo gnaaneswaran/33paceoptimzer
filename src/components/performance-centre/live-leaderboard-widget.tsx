@@ -8,23 +8,17 @@ import { motion, AnimatePresence } from "framer-motion";
 import React from "react";
 
 export const LiveLeaderboardWidget = () => {
-    const { drivers } = useSimulation();
+    const { drivers, setSelectedDriver, selectedDriver } = useSimulation();
 
-    // The useMemo hook ensures that the drivers are re-sorted only when the `drivers` prop changes.
-    // This is crucial for performance and for React's reconciliation process to correctly detect changes.
     const sortedDrivers = React.useMemo(() => {
-        // Create a new sorted array from the drivers prop.
-        // Sorting is based on the `rank` property, which is updated in real-time by the simulation.
         return [...drivers].sort((a: any, b: any) => (a.rank || a.pos) - (b.rank || b.pos));
     }, [drivers]);
 
     const getGap = (driver: any, leader: any) => {
-        if (!leader || driver.rank === 1) return 'Leader'; // The leader has no gap.
+        if (!leader || driver.rank === 1) return 'Leader';
         if (typeof driver.gap === 'number' && driver.gap > 0) {
-            // Format the gap to three decimal places.
             return `+${driver.gap.toFixed(3)}`;
         }
-        // Fallback for when the gap is not available or is zero.
         return '+0.000';
     };
 
@@ -49,11 +43,12 @@ export const LiveLeaderboardWidget = () => {
                                     <motion.div 
                                         layoutId={`leaderboard-${driver.shortName}`} 
                                         key={driver.shortName}
-                                        className="sim-lb-row h-10 bg-card/50"
+                                        className={`sim-lb-row h-10 cursor-pointer ${selectedDriver?.shortName === driver.shortName ? 'bg-primary/10' : 'bg-card/50'}`}
                                         initial={{ opacity: 0, y: 20 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, y: -20 }}
                                         transition={{ duration: 0.5, type: "spring" }}
+                                        onClick={() => setSelectedDriver(driver)}
                                     >
                                         <div className="team-bar" style={{background: driver.teamColor}}></div>
                                         <div className="pos">{driver.rank || driver.pos}</div>

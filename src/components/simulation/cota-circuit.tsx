@@ -101,25 +101,40 @@ const CotaDashboard = () => {
                     const updatedDrivers = prevDrivers.map((d, idx) => {
                        let { lapProgress, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost, tyre, targetPitLap, pitStopsMade, pitStops, status } = d as any;
                         
+                        // Telemetry simulation
+                        const speedFluctuation = (Math.sin(performance.now() / 500 + idx * 5) * 40) + (Math.random() * 20);
+                        const speed = Math.max(80, Math.min(330, 250 + speedFluctuation * racePaceMultiplier));
+                        const throttle = speed > 300 ? 100 : 80 + Math.random() * 20;
+                        const brake = speed < 120 ? 100 : Math.random() * 10;
+                        const gear = Math.min(8, Math.floor(speed/40) + 1);
+                        const rpm = 8000 + (speed/330) * 4000 + Math.random() * 500;
+                        const drsOpen = speed > 300 && racePaceMultiplier > 0.9;
+                        const tyreTemps = {
+                            FL: 95 + (speed/330 * 10) + Math.random() * 5,
+                            FR: 96 + (speed/330 * 10) + Math.random() * 5,
+                            RL: 100 + (speed/330 * 15) + Math.random() * 5,
+                            RR: 101 + (speed/330 * 15) + Math.random() * 5,
+                        };
+
                         if (status === 'crashed') {
-                             const p = pathRef.current?.getPointAtLength(((lapProgress % 1 + 1) % 1) * pathLen);
+                            const p = pathRef.current?.getPointAtLength(((lapProgress % 1 + 1) % 1) * pathLen);
                             const g = document.getElementById(`car-${d.shortName}`);
                              if (g && p) {
                                 g.setAttribute('transform', `translate(${p.x},${p.y})`);
                             }
-                            return d;
+                            return {...d, speed: 0, rpm: 0, throttle: 0, brake: 100};
                         }
 
-                        const basePitTime = 20000; // 20 seconds at 1x speed
+                        const basePitTime = 20000;
                         const dynamicPitTime = basePitTime / simulationSpeed;
 
                         if (pitStatus === 'pitting') {
                             pitStopTimer -= dtMs;
                             if (pitStopTimer <= 0) {
                                 pitStatus = 'exiting';
-                                tyreAge = 0; // Fresh tyres
-                                speedBoost = 1.2; // 20% speed boost
-                                tyre = 'H'; // Assume they pit for Hards
+                                tyreAge = 0;
+                                speedBoost = 1.2;
+                                tyre = 'H';
                                 pitStopsMade = (pitStopsMade || 0) + 1;
                                 pitStops.push({ lap: lap, pitTime: dynamicPitTime });
 
@@ -143,7 +158,7 @@ const CotaDashboard = () => {
                             if (lapProgress >= 1) {
                                 lapProgress -= 1;
                                 lap = (lap || 1) + 1;
-                                time = 95000 + (Math.random() * 5000); // COTA has a longer lap time
+                                time = 95000 + (Math.random() * 5000);
                                 tyreAge = (tyreAge || 0) + 1;
 
                                 if ((lap >= targetPitLap || flagStatus === 'Safety Car') && pitStatus === 'none' && (lap < simulationConfig.totalLaps - 5)) {
@@ -166,7 +181,7 @@ const CotaDashboard = () => {
                             g.setAttribute('transform', `translate(${p.x},${p.y})`);
                         }
 
-                        return { ...d, lapProgress, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost, tyre, targetPitLap, pitStopsMade, pitStops };
+                        return { ...d, lapProgress, lap, time, tyreAge, pitStatus, pitStopTimer, speedBoost, tyre, targetPitLap, pitStopsMade, pitStops, speed, rpm, throttle, brake, gear, drsOpen, tyreTemps };
                     });
                     
                     const sortedForRank = [...updatedDrivers].filter(d => d.status !== 'crashed').sort((a:any,b:any) => ((b.lap - 1) + b.lapProgress) - ((a.lap - 1) + a.lapProgress));
@@ -209,7 +224,7 @@ const CotaDashboard = () => {
             cancelAnimationFrame(animationFrameId);
             lastUpdate.current = undefined;
         };
-    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap, setDrivers, simulationConfig, flagStatus, safetyCar, setSafetyCar]);
+    }, [isRunning, isPaused, simulationSpeed, isMounted, currentLap, setCurrentLap, setDrivers, simulationConfig, flagStatus, safetyCar, setSafetyCar, clearWreck]);
 
     const sortedDrivers = isMounted ? [...drivers].sort((a:any,b:any) => a.rank - b.rank) : [];
     const hasCrashedCars = drivers.some(d => d.status === 'crashed');
@@ -327,5 +342,3 @@ const CotaDashboard = () => {
 export const CotaCircuit: React.FC<{ drivers: LeaderboardDriver[] }> = () => {
     return <CotaDashboard />;
 };
-
-    

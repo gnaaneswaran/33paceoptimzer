@@ -30,6 +30,14 @@ export type AnyDriver = (LeaderboardDriver | FELaderboardDriver) & {
     pitStopsMade?: number;
     totalLaps?: number;
     status?: DriverStatus;
+    // Telemetry
+    speed?: number;
+    rpm?: number;
+    throttle?: number;
+    brake?: number;
+    gear?: number;
+    drsOpen?: boolean;
+    tyreTemps?: { FL: number, FR: number, RL: number, RR: number };
 };
 export type WeatherCondition = "Sunny" | "Overcast" | "Light Rain";
 
@@ -86,6 +94,8 @@ interface SimulationContextType {
   safetyCar: SafetyCar | null;
   setSafetyCar: React.Dispatch<React.SetStateAction<SafetyCar | null>>;
   clearWreck: () => void;
+  selectedDriver: AnyDriver | null;
+  setSelectedDriver: (driver: AnyDriver | null) => void;
 }
 
 const SimulationContext = createContext<SimulationContextType | undefined>(undefined);
@@ -109,7 +119,8 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   const [simulationState, setSimulationState] = useState<SimulationState>('selection');
   const [selectedCircuit, _setSelectedCircuit] = useState<Circuit>(circuits[0]);
 
-  const [drivers, setDrivers] = useState<AnyDriver[]>(initialLeaderboardDrivers);
+  const [drivers, setDrivers] = useState<AnyDriver[]>([]);
+  const [selectedDriver, setSelectedDriver] = useState<AnyDriver | null>(null);
   const [isRunning, setIsRunning] = useState(false);
   const [isPaused, setIsPaused] = useState(true);
   const [simulationSpeed, setSimulationSpeed] = useState(1);
@@ -188,6 +199,13 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
           pitStops: [],
           pitStopsMade: 0,
           status: 'on_track',
+          speed: 0,
+          rpm: 0,
+          throttle: 0,
+          brake: 0,
+          gear: 1,
+          drsOpen: false,
+          tyreTemps: { FL: 85, FR: 85, RL: 85, RR: 85 },
         };
     });
 
@@ -195,6 +213,7 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
         setDriverConfigs(prev => ({...prev, ...initialConfigs}));
     }
     setDrivers(driversToShow);
+    setSelectedDriver(driversToShow[0] || null);
     
     const newCircuit = circuits.find(c => c.id === config.trackId) || circuits[0];
     _setSelectedCircuit(newCircuit);
@@ -206,12 +225,11 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
     const newConfig = { ...config, totalLaps: newCircuit.totalLaps };
     _setSimulationConfig(newConfig);
     
-    // Pass the latest driver configs directly to reset
     resetSimulation(selectedSeries, newConfig, driverConfigs);
   };
   
   useEffect(() => {
-    if (simulationState === 'dashboard') {
+    if (simulationState === 'dashboard' && drivers.length === 0) {
         resetSimulation(selectedSeries, simulationConfig, driverConfigs);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -236,11 +254,10 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
     }
     
     if (status !== 'None') {
-        // Random chance of incident
         if (Math.random() < 0.4) { // 40% chance of incident
             const activeDrivers = drivers.filter(d => d.status === 'on_track');
             if (activeDrivers.length > 2) {
-                const numToCrash = Math.random() < 0.7 ? 2 : 3; // 70% chance of 2 cars, 30% for 3
+                const numToCrash = Math.random() < 0.7 ? 2 : 3;
                 const shuffled = activeDrivers.sort(() => 0.5 - Math.random());
                 const crashedDrivers = shuffled.slice(0, numToCrash).map(d => d.shortName);
                 
@@ -266,9 +283,6 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
          _setSimulationConfig(prev => ({ ...prev, trackId: storedCircuit.id, numCars: prev.numCars || 10, totalLaps: storedCircuit.totalLaps }));
       }
     }
-    // Initialize with default config
-    resetSimulation(selectedSeries, simulationConfig);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const setSelectedCircuit = (circuit: Circuit) => {
@@ -282,7 +296,6 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
   const setSelectedSeries = (series: Series | null) => {
     _setSelectedSeries(series);
     if (series) {
-      // Don't reset here, wait for config submission
       setSimulationState('configuring');
     } else {
       setSimulationState('selection');
@@ -294,6 +307,20 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
       _setSelectedSeries(null);
     }
   }, [simulationState]);
+  
+  // Update selected driver if the list changes
+    useEffect(() => {
+        if (drivers.length > 0 && !drivers.find(d => d.shortName === selectedDriver?.shortName)) {
+            setSelectedDriver(drivers[0]);
+        }
+        if(drivers.length > 0 && selectedDriver) {
+            const updatedSelectedDriver = drivers.find(d => d.shortName === selectedDriver.shortName);
+            if(updatedSelectedDriver) {
+                setSelectedDriver(updatedSelectedDriver);
+            }
+        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [drivers]);
 
 
   return (
@@ -326,7 +353,9 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
       setFlagStatus,
       safetyCar,
       setSafetyCar,
-      clearWreck
+      clearWreck,
+      selectedDriver,
+      setSelectedDriver
     }}>
       {children}
     </SimulationContext.Provider>
@@ -340,7 +369,3 @@ export const useSimulation = () => {
   }
   return context;
 };
-
-    
-    
-    
